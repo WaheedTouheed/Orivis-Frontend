@@ -9,10 +9,7 @@ import '../../../../core/services/listing_state_service.dart';
 import '../../../../core/services/notifications_state_service.dart';
 import '../../../../core/services/orders_state_service.dart';
 import '../../../../core/services/payments_state_service.dart';
-import '../../../home/presentation/screens/grower_dashboard_screen.dart';
-import '../../../home/presentation/screens/profile_screen.dart';
-import '../../../scan/presentation/screens/scan_orchard_screen.dart';
-import '../../../scan/presentation/screens/scan_history_screen.dart';
+import '../../../home/presentation/widgets/grower_bottom_navigation.dart';
 
 class ReceivedBidsScreen extends StatefulWidget {
   const ReceivedBidsScreen({super.key});
@@ -22,8 +19,6 @@ class ReceivedBidsScreen extends StatefulWidget {
 }
 
 class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
-  int _selectedBottomIndex = 3; // Bids tab is selected
-
   String _formatAmount(double amount) {
     final regex = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
     return amount
@@ -31,7 +26,35 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
         .replaceAllMapped(regex, (match) => '${match[1]},');
   }
 
+  ListingModel? _listingForBid(BidItem bid) {
+    for (final vendorBid in ListingStateService().vendorBids) {
+      if (vendorBid.id == bid.id) {
+        return ListingStateService().getById(vendorBid.listingId);
+      }
+    }
+    return ListingStateService().getById(bid.listingId);
+  }
+
+  void _showAcceptanceBlockedMessage(BidItem bid, ListingModel? listing) {
+    final message = listing == null
+        ? 'This bid cannot be accepted because its listing and asking price could not be verified.'
+        : 'This bid cannot be accepted. PKR ${_formatAmount(bid.amount)} is below the asking price of PKR ${_formatAmount(listing.askingPrice)}.';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.errorRed,
+        duration: const Duration(seconds: 4),
+      ),
+    );
+  }
+
   void _showConfirmationDialog({required BidItem bid, required bool isAccept}) {
+    final listing = _listingForBid(bid);
+    if (isAccept && (listing == null || bid.amount < listing.askingPrice)) {
+      _showAcceptanceBlockedMessage(bid, listing);
+      return;
+    }
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -75,17 +98,27 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
               ),
             ),
             onPressed: () {
+              final currentListing = isAccept ? _listingForBid(bid) : null;
+              if (isAccept &&
+                  (currentListing == null ||
+                      bid.amount < currentListing.askingPrice)) {
+                Navigator.of(context).pop();
+                _showAcceptanceBlockedMessage(bid, currentListing);
+                return;
+              }
+
               Navigator.of(context).pop();
               if (isAccept) {
+                final orchardName = currentListing!.orchardName;
                 OrdersStateService().reflectAcceptedBid(
                   bidId: bid.id,
-                  orchardName: 'Kinnow Block A',
+                  orchardName: orchardName,
                   amount: bid.amount,
                   quantity: bid.quantity,
                   growerName: 'Grower account',
                 );
                 PaymentsStateService().syncAcceptedBid(
-                  orchardName: 'Kinnow Block A',
+                  orchardName: orchardName,
                   totalAmount: bid.amount,
                   growerName: 'Grower account',
                 );
@@ -98,7 +131,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                     id: 'notif_${DateTime.now().millisecondsSinceEpoch}',
                     title: 'Bid Accepted!',
                     description:
-                        'You accepted ${bid.companyName}\'s bid of PKR ${_formatAmount(bid.amount)} for Kinnow Block A.',
+                        'You accepted ${bid.companyName}\'s bid of PKR ${_formatAmount(bid.amount)} for $orchardName.',
                     time: 'Just now',
                     category: 'Bids',
                     iconData: Icons.check_circle_outline,
@@ -149,12 +182,6 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  void _showDemoMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message.tr), duration: const Duration(seconds: 1)),
     );
   }
 
@@ -231,9 +258,11 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                 Expanded(
                   child: ListView(
                     physics: const ClampingScrollPhysics(),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20.w,
-                      vertical: 8.h,
+                    padding: EdgeInsets.only(
+                      left: 20.w,
+                      right: 20.w,
+                      top: 8.h,
+                      bottom: 100.h,
                     ),
                     children: [
                       // Orchard Summary Card
@@ -355,65 +384,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
               ],
             ),
 
-            // ==========================================
-            // 3. FIXED BOTTOM NAVIGATION BAR
-            // ==========================================
-            bottomNavigationBar: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(24.r),
-                  topRight: Radius.circular(24.r),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 16,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
-              ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 8.h,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _buildBottomNavItem(
-                        index: 0,
-                        iconData: Icons.home_outlined,
-                        activeIconData: Icons.home_rounded,
-                        label: 'Home'.tr,
-                      ),
-                      _buildBottomNavItem(
-                        index: 1,
-                        iconData: Icons.access_time_outlined,
-                        activeIconData: Icons.access_time_filled_rounded,
-                        label: 'History'.tr,
-                      ),
-                      // Center Elevated Scan Action
-                      _buildCenterScanNavItem(),
-                      _buildBottomNavItem(
-                        index: 3,
-                        iconData: Icons.local_offer_outlined,
-                        activeIconData: Icons.local_offer_rounded,
-                        label: 'Bids'.tr,
-                      ),
-                      _buildBottomNavItem(
-                        index: 4,
-                        iconData: Icons.person_outline_rounded,
-                        activeIconData: Icons.person_rounded,
-                        label: 'Profile'.tr,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            bottomNavigationBar: const GrowerBottomNavigation(selectedIndex: 3),
           ),
         );
       },
@@ -620,107 +591,4 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
     );
   }
 
-  Widget _buildBottomNavItem({
-    required int index,
-    required IconData iconData,
-    required IconData activeIconData,
-    required String label,
-  }) {
-    final isSelected = _selectedBottomIndex == index;
-
-    return InkWell(
-      onTap: () {
-        if (index == 0) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const GrowerDashboardScreen()),
-            (route) => false,
-          );
-        } else if (index == 1) {
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const ScanHistoryScreen()));
-        } else if (index == 3) {
-          setState(() => _selectedBottomIndex = index);
-        } else if (index == 4) {
-          Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
-        } else {
-          setState(() => _selectedBottomIndex = index);
-          _showDemoMessage('Demo mode: $label tab is not connected yet.');
-        }
-      },
-      borderRadius: BorderRadius.circular(14.r),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE3EFE6) : Colors.transparent,
-          borderRadius: BorderRadius.circular(14.r),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isSelected ? activeIconData : iconData,
-              size: 22.r,
-              color: isSelected ? AppColors.darkGreen : AppColors.secondaryText,
-            ),
-            SizedBox(height: 2.h),
-            Text(
-              label.tr,
-              style: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected
-                    ? AppColors.darkGreen
-                    : AppColors.secondaryText,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCenterScanNavItem() {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => const ScanOrchardScreen()));
-      },
-      borderRadius: BorderRadius.circular(18.r),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF99A20), // Prominent Orange (#F99A20)
-          borderRadius: BorderRadius.circular(18.r),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFF99A20).withValues(alpha: 0.35),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.camera_alt_outlined,
-              size: 22.r,
-              color: AppColors.primaryText,
-            ),
-            SizedBox(height: 2.h),
-            Text(
-              'Scan'.tr,
-              style: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primaryText,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

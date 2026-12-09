@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -8,6 +9,7 @@ class BidItem {
   final String initials;
   final String quantity;
   final double amount;
+  final String listingId;
   String status; // 'Pending', 'Accepted', 'Rejected'
   bool isHighest;
 
@@ -18,6 +20,7 @@ class BidItem {
     required this.quantity,
     required this.amount,
     required this.status,
+    required this.listingId,
     this.isHighest = false,
   });
 
@@ -28,6 +31,7 @@ class BidItem {
       'initials': initials,
       'quantity': quantity,
       'amount': amount,
+      'listingId': listingId,
       'status': status,
       'isHighest': isHighest,
     };
@@ -40,6 +44,7 @@ class BidItem {
       initials: json['initials'] ?? 'AT',
       quantity: json['quantity'] ?? '0 tons',
       amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+      listingId: json['listingId'] ?? '',
       status: json['status'] ?? 'Pending',
       isHighest: json['isHighest'] ?? false,
     );
@@ -62,6 +67,7 @@ class BidsStateService extends ChangeNotifier {
       quantity: '4 tons',
       amount: 182000,
       status: 'Pending',
+      listingId: 'lst_001',
       isHighest: true,
     ),
     BidItem(
@@ -71,6 +77,7 @@ class BidsStateService extends ChangeNotifier {
       quantity: '3.5 tons',
       amount: 176500,
       status: 'Pending',
+      listingId: 'lst_001',
       isHighest: false,
     ),
     BidItem(
@@ -80,6 +87,7 @@ class BidsStateService extends ChangeNotifier {
       quantity: '4 tons',
       amount: 168000,
       status: 'Pending',
+      listingId: 'lst_001',
       isHighest: false,
     ),
   ];
@@ -129,8 +137,9 @@ class BidsStateService extends ChangeNotifier {
   void addBid(BidItem bid) {
     _bids.insert(0, bid);
     if (_bids.isNotEmpty) {
-      final maxAmount =
-          _bids.map((b) => b.amount).reduce((a, b) => a > b ? a : b);
+      final maxAmount = _bids
+          .map((b) => b.amount)
+          .reduce((a, b) => a > b ? a : b);
       for (var b in _bids) {
         b.isHighest = (b.amount == maxAmount);
       }
@@ -142,8 +151,9 @@ class BidsStateService extends ChangeNotifier {
   void removeBid(String id) {
     _bids.removeWhere((b) => b.id == id);
     if (_bids.isNotEmpty) {
-      final maxAmount =
-          _bids.map((b) => b.amount).reduce((a, b) => a > b ? a : b);
+      final maxAmount = _bids
+          .map((b) => b.amount)
+          .reduce((a, b) => a > b ? a : b);
       for (var b in _bids) {
         b.isHighest = (b.amount == maxAmount);
       }

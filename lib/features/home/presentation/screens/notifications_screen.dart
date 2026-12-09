@@ -7,10 +7,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/notifications_state_service.dart';
 import '../../../marketplace/presentation/screens/received_bids_screen.dart';
 import '../../../scan/presentation/screens/scan_report_screen.dart';
-import '../../../scan/presentation/screens/scan_orchard_screen.dart';
-import '../../../scan/presentation/screens/scan_history_screen.dart';
-import 'grower_dashboard_screen.dart';
-import 'profile_screen.dart';
+import '../widgets/grower_bottom_navigation.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -21,7 +18,6 @@ class NotificationsScreen extends StatefulWidget {
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
   String _selectedCategory = 'All';
-  int _selectedBottomIndex = 0; // Home tab
 
   final List<String> _categories = [
     'All',
@@ -371,7 +367,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         )
                       : ListView.builder(
                           physics: const ClampingScrollPhysics(),
-                          padding: EdgeInsets.symmetric(horizontal: 20.w),
+                          padding: EdgeInsets.only(
+                            left: 20.w,
+                            right: 20.w,
+                            top: 8.h,
+                            bottom: 100.h,
+                          ),
                           itemCount: filteredNotifications.length,
                           itemBuilder: (context, index) {
                             final notification = filteredNotifications[index];
@@ -385,62 +386,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             // ==========================================
             // 4. FIXED BOTTOM NAVIGATION BAR
             // ==========================================
-            bottomNavigationBar: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(24.r),
-                  topRight: Radius.circular(24.r),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 16,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
-              ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 8.h,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _buildBottomNavItem(
-                        index: 0,
-                        iconData: Icons.home_outlined,
-                        activeIconData: Icons.home_rounded,
-                        label: 'Home'.tr,
-                      ),
-                      _buildBottomNavItem(
-                        index: 1,
-                        iconData: Icons.access_time_outlined,
-                        activeIconData: Icons.access_time_filled_rounded,
-                        label: 'History'.tr,
-                      ),
-                      // Center Elevated Scan Action
-                      _buildCenterScanNavItem(),
-                      _buildBottomNavItem(
-                        index: 3,
-                        iconData: Icons.local_offer_outlined,
-                        activeIconData: Icons.local_offer_rounded,
-                        label: 'Bids'.tr,
-                      ),
-                      _buildBottomNavItem(
-                        index: 4,
-                        iconData: Icons.person_outline_rounded,
-                        activeIconData: Icons.person_rounded,
-                        label: 'Profile'.tr,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            bottomNavigationBar: const GrowerBottomNavigation(selectedIndex: 0),
           ),
         );
       },
@@ -547,110 +493,4 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
-  Widget _buildBottomNavItem({
-    required int index,
-    required IconData iconData,
-    required IconData activeIconData,
-    required String label,
-  }) {
-    final isSelected = _selectedBottomIndex == index;
-
-    return InkWell(
-      onTap: () {
-        if (index == 0) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const GrowerDashboardScreen()),
-            (route) => false,
-          );
-        } else if (index == 1) {
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const ScanHistoryScreen()));
-        } else if (index == 3) {
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const ReceivedBidsScreen()));
-        } else if (index == 4) {
-          Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
-        } else {
-          setState(() {
-            _selectedBottomIndex = index;
-          });
-        }
-      },
-      borderRadius: BorderRadius.circular(14.r),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE3EFE6) : Colors.transparent,
-          borderRadius: BorderRadius.circular(14.r),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isSelected ? activeIconData : iconData,
-              size: 22.r,
-              color: isSelected ? AppColors.darkGreen : AppColors.secondaryText,
-            ),
-            SizedBox(height: 2.h),
-            Text(
-              label.tr,
-              style: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected
-                    ? AppColors.darkGreen
-                    : AppColors.secondaryText,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCenterScanNavItem() {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => const ScanOrchardScreen()));
-      },
-      borderRadius: BorderRadius.circular(18.r),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF99A20), // Prominent Orange (#F99A20)
-          borderRadius: BorderRadius.circular(18.r),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFF99A20).withValues(alpha: 0.35),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.camera_alt_outlined,
-              size: 22.r,
-              color: AppColors.primaryText,
-            ),
-            SizedBox(height: 2.h),
-            Text(
-              'Scan'.tr,
-              style: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primaryText,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

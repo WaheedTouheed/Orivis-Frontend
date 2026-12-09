@@ -121,6 +121,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
             '${(widget.listing.estimatedFruitCount / 300).toStringAsFixed(1)} tons',
         amount: bidAmount,
         status: 'Pending',
+        listingId: widget.listing.id,
       ),
     );
     NotificationsStateService().addNotification(
@@ -149,6 +150,8 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
         ),
         backgroundColor: AppColors.darkGreen,
         duration: const Duration(seconds: 3),
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.only(bottom: 20.h, left: 16.w, right: 16.w),
       ),
     );
 
@@ -174,7 +177,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
             top: topPadding > 0 ? topPadding + 8.h : 16.h,
             left: 20.w,
             right: 20.w,
-            bottom: 32.h,
+            bottom: 60.h,
           ),
           child: Form(
             key: _formKey,
@@ -392,6 +395,10 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                       return 'Bid must be at least PKR ${_formatAmount(listing.minimumBid)}.'
                           .tr;
                     }
+                    if (parsed > 1000000) {
+                      return 'Bid amount cannot exceed PKR 10 Lac (1,000,000).'
+                          .tr;
+                    }
                     return null;
                   },
                 ),
@@ -399,7 +406,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                 SizedBox(height: 8.h),
 
                 Text(
-                  'Minimum bid for this listing: PKR ${_formatAmount(listing.minimumBid)}'
+                  'Minimum bid: PKR ${_formatAmount(listing.minimumBid)} · Maximum bid: PKR 10 Lac (1,000,000)'
                       .tr,
                   style: TextStyle(
                     fontSize: 12.sp,
@@ -468,9 +475,8 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                           final current =
                               double.tryParse(_bidController.text) ??
                               listing.minimumBid;
-                          _bidController.text = (current + 10000)
-                              .toInt()
-                              .toString();
+                          final newVal = (current + 10000).clamp(0, 1000000);
+                          _bidController.text = newVal.toInt().toString();
                         });
                       },
                     ),

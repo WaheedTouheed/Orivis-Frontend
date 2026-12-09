@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/equal_width_navigation_row.dart';
 import '../../../home/presentation/screens/grower_dashboard_screen.dart';
 import '../../../home/presentation/screens/profile_screen.dart';
 import '../../../marketplace/presentation/screens/create_listing_screen.dart';
@@ -787,12 +788,10 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
         // 9. PERSISTENT BOTTOM NAVIGATION BAR
         // ==========================================
         bottomNavigationBar: Container(
+          margin: EdgeInsets.fromLTRB(12.w, 0, 12.w, 8.h),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(24.r),
-              topRight: Radius.circular(24.r),
-            ),
+            borderRadius: BorderRadius.circular(24.r),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.08),
@@ -804,9 +803,8 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+              child: EqualWidthNavigationRow(
                 children: [
                   _buildBottomNavItem(
                     index: 0,
@@ -938,7 +936,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
       },
       borderRadius: BorderRadius.circular(14.r),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+        padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 6.h),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFFE3EFE6) : Colors.transparent,
           borderRadius: BorderRadius.circular(14.r),
@@ -976,7 +974,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
       },
       borderRadius: BorderRadius.circular(18.r),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
         decoration: BoxDecoration(
           color: const Color(0xFFF99A20), // Prominent Orange (#F99A20)
           borderRadius: BorderRadius.circular(18.r),

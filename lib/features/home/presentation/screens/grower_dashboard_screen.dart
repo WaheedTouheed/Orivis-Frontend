@@ -16,6 +16,7 @@ import '../../../scan/presentation/screens/scan_orchard_screen.dart';
 import '../../../scan/presentation/screens/scan_history_screen.dart';
 import '../../../scan/presentation/screens/scan_report_screen.dart';
 import 'add_orchard_screen.dart';
+import '../widgets/grower_bottom_navigation.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import 'payment_schedule_screen.dart';
@@ -28,7 +29,6 @@ class GrowerDashboardScreen extends StatefulWidget {
 }
 
 class _GrowerDashboardScreenState extends State<GrowerDashboardScreen> {
-  int _selectedBottomIndex = 0;
   final ValueNotifier<double> _headerScrollOffset = ValueNotifier(0);
 
   @override
@@ -227,16 +227,6 @@ class _GrowerDashboardScreenState extends State<GrowerDashboardScreen> {
     return amount
         .toStringAsFixed(0)
         .replaceAllMapped(regex, (match) => '${match[1]},');
-  }
-
-  void _showDemoMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message.tr),
-        backgroundColor: AppColors.darkGreen,
-        duration: const Duration(seconds: 2),
-      ),
-    );
   }
 
   void _navigateToScanOrchard() {
@@ -1017,59 +1007,7 @@ class _GrowerDashboardScreenState extends State<GrowerDashboardScreen> {
             // ==========================================
             // 10. PERSISTENT BOTTOM NAVIGATION BAR
             // ==========================================
-            bottomNavigationBar: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(24.r),
-                  topRight: Radius.circular(24.r),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 16,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
-              ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _buildBottomNavItem(
-                        index: 0,
-                        iconData: Icons.home_outlined,
-                        activeIconData: Icons.home_rounded,
-                        label: 'Home'.tr,
-                      ),
-                      _buildBottomNavItem(
-                        index: 1,
-                        iconData: Icons.access_time_outlined,
-                        activeIconData: Icons.access_time_filled_rounded,
-                        label: 'History'.tr,
-                      ),
-                      // Center Elevated Scan Action
-                      _buildCenterScanNavItem(),
-                      _buildBottomNavItem(
-                        index: 3,
-                        iconData: Icons.local_offer_outlined,
-                        activeIconData: Icons.local_offer_rounded,
-                        label: 'Bids'.tr,
-                      ),
-                      _buildBottomNavItem(
-                        index: 4,
-                        iconData: Icons.person_outline_rounded,
-                        activeIconData: Icons.person_rounded,
-                        label: 'Profile'.tr,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            bottomNavigationBar: const GrowerBottomNavigation(selectedIndex: 0),
           ),
         );
       },
@@ -1531,105 +1469,4 @@ class _GrowerDashboardScreenState extends State<GrowerDashboardScreen> {
     );
   }
 
-  Widget _buildBottomNavItem({
-    required int index,
-    required IconData iconData,
-    required IconData activeIconData,
-    required String label,
-  }) {
-    final isSelected = _selectedBottomIndex == index;
-
-    return InkWell(
-      onTap: () {
-        if (index == 1) {
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const ScanHistoryScreen()));
-        } else if (index == 3) {
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const ReceivedBidsScreen()));
-        } else if (index == 4) {
-          Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
-        } else {
-          setState(() {
-            _selectedBottomIndex = index;
-          });
-          if (index != 0) {
-            _showDemoMessage('Demo mode: $label tab is not connected yet.');
-          }
-        }
-      },
-      borderRadius: BorderRadius.circular(14.r),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 6.h),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE3EFE6) : Colors.transparent,
-          borderRadius: BorderRadius.circular(14.r),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isSelected ? activeIconData : iconData,
-              size: 22.r,
-              color: isSelected ? AppColors.darkGreen : AppColors.secondaryText,
-            ),
-            SizedBox(height: 2.h),
-            Text(
-              label.tr,
-              style: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected
-                    ? AppColors.darkGreen
-                    : AppColors.secondaryText,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCenterScanNavItem() {
-    return InkWell(
-      onTap: _navigateToScanOrchard,
-      borderRadius: BorderRadius.circular(18.r),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF99A20), // Prominent Orange (#F99A20)
-          borderRadius: BorderRadius.circular(18.r),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFF99A20).withValues(alpha: 0.35),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.camera_alt_outlined,
-              size: 22.r,
-              color: AppColors.primaryText,
-            ),
-            SizedBox(height: 2.h),
-            Text(
-              'Scan'.tr,
-              style: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primaryText,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
