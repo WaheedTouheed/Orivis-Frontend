@@ -13,7 +13,13 @@ class AuthRepository {
     required String password,
     String role = 'grower',
   }) async {
-    final payload = {'email': email, 'password': password};
+    // 'role' tells the backend which portal this login came from, so it can
+    // reject a vendor account on the grower page (and vice versa).
+    final payload = {
+      'email': email,
+      'password': password,
+      'role': role.toLowerCase(),
+    };
 
     final endpointsToTry = [ApiEndpoints.login, '/api/v1/auth/login'];
 

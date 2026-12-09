@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/network/api_exceptions.dart';
 import '../../../../core/utils/system_insets.dart';
 import '../../../../core/services/profile_state_service.dart';
 import '../../data/repositories/auth_repository.dart';
@@ -110,7 +111,11 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Registration failed: ${e.toString()}'.tr),
+          content: Text(
+            (e is ApiException && e.isEmailAlreadyRegistered)
+                ? e.message.tr
+                : 'Registration failed: ${e.toString()}'.tr,
+          ),
           backgroundColor: AppColors.errorRed,
           duration: const Duration(seconds: 3),
         ),
