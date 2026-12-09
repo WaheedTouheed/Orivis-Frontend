@@ -36,6 +36,8 @@ class ApiEndpoints {
   static const String profileUploadPicture = '/profile/upload-picture';
   static const String profileDeletePicture = '/profile/profile-picture';
   static const String logout = '/auth/logout';
+  static const String googleLogin = '/auth/google';
+  static const String googleCompleteSignup = '/auth/google/complete-signup';
 
   // Storage Endpoints
   static const String storageUpload = '/storage/upload';

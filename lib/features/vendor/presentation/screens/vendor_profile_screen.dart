@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/profile_state_service.dart';
+import '../../../../core/services/google_auth_service.dart';
 import '../../../../core/storage/secure_storage_service.dart';
 import '../../../../core/widgets/profile_picture_viewer.dart';
 import '../../../../core/utils/system_insets.dart';
@@ -718,6 +719,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                                   Icons.logout_rounded,
                                   'Sign Out',
                                   () async {
+                                    await GoogleAuthService().signOut();
                                     await SecureStorageService().clearAll();
                                     await ProfileStateService().clearProfile();
                                     if (!context.mounted) return;

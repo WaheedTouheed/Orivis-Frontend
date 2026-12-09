@@ -6,10 +6,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/api_exceptions.dart';
+import '../../../../core/services/google_auth_service.dart';
 import '../../../../core/services/profile_state_service.dart';
 import '../../../../core/utils/system_insets.dart';
 import '../../../../core/widgets/role_mismatch_dialog.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../../home/presentation/screens/grower_dashboard_screen.dart';
+import '../../../vendor/presentation/screens/vendor_dashboard_screen.dart';
+import 'google_onboarding_screen.dart';
 import 'forgot_password_screen.dart';
 import 'grower_create_account_screen.dart';
 import 'grower_login_screen.dart';
@@ -33,6 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _obscurePassword = true;
   bool _isLoading = false;
+  bool _isGoogleLoading = false;
 
   @override
   void initState() {
@@ -117,6 +122,80 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Continue with Google. The backend verifies the Google account and its
+  /// role; we navigate only after it approves this portal.
+  Future<void> _handleGoogleSignIn() async {
+    if (_isGoogleLoading || _isLoading) return; // one request at a time
+    final role = widget.role == 'vendor' ? 'vendor' : 'grower';
+    setState(() => _isGoogleLoading = true);
+
+    try {
+      final result = await AuthRepository().signInWithGoogle(role: role);
+      if (!mounted) return;
+
+      if (result.needsOnboarding) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) =>
+                GoogleOnboardingScreen(role: role, info: result.onboarding!),
+          ),
+        );
+        return;
+      }
+
+      await ProfileStateService().fetchProfileFromBackend();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            (role == 'vendor'
+                    ? 'Welcome to Vendor Portal.'
+                    : 'Welcome to Grower Portal.')
+                .tr,
+          ),
+          backgroundColor: AppColors.darkGreen,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => role == 'vendor'
+              ? const VendorDashboardScreen()
+              : const GrowerDashboardScreen(),
+        ),
+        (route) => false,
+      );
+    } on GoogleSignInCancelled {
+      // User closed the account picker: stay on this page quietly.
+    } on GoogleSignInFailure catch (e) {
+      _showGoogleError(e.message);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.isRoleMismatch) {
+        // Show the message and offer the correct login page. Never open the
+        // other portal's dashboard.
+        await _handleRoleMismatch(e);
+      } else {
+        _showGoogleError(e.message);
+      }
+    } catch (_) {
+      _showGoogleError('Google sign-in failed. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isGoogleLoading = false);
+    }
+  }
+
+  void _showGoogleError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message.tr),
+        backgroundColor: AppColors.errorRed,
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
   /// Account belongs to the other portal: show popup and offer to switch.
   Future<void> _handleRoleMismatch(ApiException e) async {
     final accountRole = e.accountRole ?? 'grower';
@@ -144,16 +223,6 @@ class _LoginScreenState extends State<LoginScreen> {
           role: widget.role == 'vendor' ? 'Vendor' : 'Account',
           initialEmail: _emailController.text.trim(),
         ),
-      ),
-    );
-  }
-
-  void _showDemoMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message.tr),
-        backgroundColor: AppColors.secondaryGreen,
-        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -563,7 +632,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                       borderRadius: BorderRadius.circular(14.r),
                                     ),
                                   ),
-                                  onPressed: _isLoading ? null : _handleLogin,
+                                  onPressed: (_isLoading || _isGoogleLoading)
+                                      ? null
+                                      : _handleLogin,
                                   child: _isLoading
                                       ? SizedBox(
                                           height: 20.r,
@@ -627,17 +698,24 @@ class _LoginScreenState extends State<LoginScreen> {
                               // ----------------------------------------
                               _buildSocialButton(
                                 label: 'Continue with Google'.tr,
-                                iconWidget: Text(
-                                  'G',
-                                  style: TextStyle(
-                                    fontSize: 20.sp,
-                                    fontWeight: FontWeight.w900,
-                                    color: const Color(0xFFDB4437),
-                                  ),
-                                ),
-                                onTap: () => _showDemoMessage(
-                                  'Social login will be available later.',
-                                ),
+                                iconWidget: _isGoogleLoading
+                                    ? SizedBox(
+                                        width: 20.w,
+                                        height: 20.w,
+                                        child: const CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          color: AppColors.darkGreen,
+                                        ),
+                                      )
+                                    : Text(
+                                        'G',
+                                        style: TextStyle(
+                                          fontSize: 20.sp,
+                                          fontWeight: FontWeight.w900,
+                                          color: const Color(0xFFDB4437),
+                                        ),
+                                      ),
+                                onTap: _handleGoogleSignIn,
                               ),
 
                               SizedBox(height: 20.h),

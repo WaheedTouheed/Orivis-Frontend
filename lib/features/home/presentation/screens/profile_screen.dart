@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/language_state_service.dart';
 import '../../../../core/services/profile_state_service.dart';
+import '../../../../core/services/google_auth_service.dart';
 import '../../../../core/storage/secure_storage_service.dart';
 import '../../../../core/utils/system_insets.dart';
 import '../../../../core/widgets/profile_picture_viewer.dart';
@@ -528,6 +529,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () async {
               Navigator.of(context).pop();
               final storageService = SecureStorageService();
+              await GoogleAuthService().signOut();
               await storageService.clearAll();
               await ProfileStateService().clearProfile();
               if (!mounted) return;
