@@ -4,7 +4,25 @@ class ApiException implements Exception {
   final String message;
   final int? statusCode;
 
-  ApiException({required this.message, this.statusCode});
+  /// Machine-readable error code from the backend, e.g. 'ROLE_MISMATCH'
+  /// or 'EMAIL_ALREADY_REGISTERED'. Null for plain errors.
+  final String? code;
+
+  /// Extra fields sent with a structured error (e.g. 'account_role').
+  final Map<String, dynamic>? details;
+
+  ApiException({
+    required this.message,
+    this.statusCode,
+    this.code,
+    this.details,
+  });
+
+  bool get isRoleMismatch => code == 'ROLE_MISMATCH';
+  bool get isEmailAlreadyRegistered => code == 'EMAIL_ALREADY_REGISTERED';
+
+  /// 'grower' or 'vendor' — the role the account actually belongs to.
+  String? get accountRole => details?['account_role']?.toString();
 
   factory ApiException.fromDioException(DioException dioException) {
     switch (dioException.type) {
@@ -26,6 +44,16 @@ class ApiException implements Exception {
           if (data is Map<String, dynamic>) {
             final detail = data['detail'] ?? data['message'] ?? data['error'];
             if (detail != null) {
+              // Structured error: {"code": ..., "message": ..., ...}
+              if (detail is Map) {
+                final map = Map<String, dynamic>.from(detail);
+                return ApiException(
+                  message: (map['message'] ?? 'Request failed.').toString(),
+                  statusCode: statusCode,
+                  code: map['code']?.toString(),
+                  details: map,
+                );
+              }
               if (detail is List && detail.isNotEmpty) {
                 final firstErr = detail.first;
                 if (firstErr is Map && firstErr['msg'] != null) {

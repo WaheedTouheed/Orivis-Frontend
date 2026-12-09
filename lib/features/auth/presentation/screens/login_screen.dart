@@ -8,16 +8,19 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/api_exceptions.dart';
 import '../../../../core/services/profile_state_service.dart';
 import '../../../../core/utils/system_insets.dart';
+import '../../../../core/widgets/role_mismatch_dialog.dart';
 import '../../data/repositories/auth_repository.dart';
 import 'forgot_password_screen.dart';
 import 'grower_create_account_screen.dart';
+import 'grower_login_screen.dart';
 import 'otp_verification_screen.dart';
 import 'vendor_create_account_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   final String? role;
+  final String? initialEmail;
 
-  const LoginScreen({super.key, this.role});
+  const LoginScreen({super.key, this.role, this.initialEmail});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -30,6 +33,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _obscurePassword = true;
   bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialEmail != null) {
+      _emailController.text = widget.initialEmail!;
+    }
+  }
 
   @override
   void dispose() {
@@ -78,6 +89,10 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     } on ApiException catch (e) {
       if (!mounted) return;
+      if (e.isRoleMismatch) {
+        await _handleRoleMismatch(e);
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.message.tr),
@@ -100,6 +115,26 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  /// Account belongs to the other portal: show popup and offer to switch.
+  Future<void> _handleRoleMismatch(ApiException e) async {
+    final accountRole = e.accountRole ?? 'grower';
+    final goThere = await showRoleMismatchDialog(
+      context,
+      accountRole: accountRole,
+      message: e.message,
+    );
+    if (!goThere || !mounted) return;
+
+    final email = _emailController.text.trim();
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => accountRole == 'vendor'
+            ? LoginScreen(role: 'vendor', initialEmail: email)
+            : GrowerLoginScreen(initialEmail: email),
+      ),
+    );
   }
 
   void _navigateToForgotPassword() {
