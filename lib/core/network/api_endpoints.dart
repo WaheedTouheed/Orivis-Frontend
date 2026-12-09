@@ -10,19 +10,17 @@ class ApiEndpoints {
     }
     // Preferred mobile URL (Supports USB adb reverse & Wi-Fi)
     if (!kIsWeb && Platform.isAndroid) {
-      return 'http://127.0.0.1:8000';
+      return 'http://192.168.1.46:8000';
     }
-    return 'http://192.168.137.23:8000';
+    return 'http://127.0.0.1:8000';
   }
 
   static List<String> get candidateBaseUrls => [
         if (dotenv.env['BASE_URL'] != null && dotenv.env['BASE_URL']!.isNotEmpty)
           dotenv.env['BASE_URL']!,
-        'http://192.168.137.23:8000/api/v1',
-        'http://192.168.137.23:8000',
-        'http://192.168.137.1:8000',
-        'http://10.0.2.2:8000',
+        'http://192.168.1.46:8000',
         'http://127.0.0.1:8000',
+        'http://10.0.2.2:8000',
         'http://localhost:8000',
       ];
 
@@ -34,6 +32,14 @@ class ApiEndpoints {
   static const String verifyOtp = '/auth/verify-otp';
   static const String forgotPassword = '/auth/forgot-password';
   static const String resetPassword = '/auth/reset-password';
-  static const String profile = '/users/me';
+  static const String profile = '/profile/me';
+  static const String profileUploadPicture = '/profile/upload-picture';
+  static const String profileDeletePicture = '/profile/profile-picture';
   static const String logout = '/auth/logout';
+
+  // Storage Endpoints
+  static const String storageUpload = '/storage/upload';
+  static const String storageMyFiles = '/storage/my-files';
+  static const String storageSignedUrl = '/storage/signed-url';
+  static const String storageDelete = '/storage/my-files';
 }

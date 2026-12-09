@@ -40,13 +40,13 @@ class _AddOrchardScreenState extends State<AddOrchardScreen> {
     final variety = _varietyController.text.trim();
     final area = double.tryParse(_areaController.text.trim()) ?? 10.0;
 
-    OrchardStateService().addOrchard(
-      name: name,
-      location: location,
-      variety: variety,
-      area: area,
-      areaUnit: _selectedAreaUnit,
-    );
+      OrchardStateService().addOrchard(
+        name: name,
+        location: location,
+        variety: variety,
+        area: area,
+        areaUnit: _selectedAreaUnit,
+      );
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -58,7 +58,7 @@ class _AddOrchardScreenState extends State<AddOrchardScreen> {
       ),
     );
 
-    Navigator.of(context).pop();
+      Navigator.of(context).pop();
   }
 
   @override

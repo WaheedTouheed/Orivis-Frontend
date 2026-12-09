@@ -16,6 +16,48 @@ void showProfilePictureViewer({
   final displayName = userName ?? name;
   if (context == null) return;
 
+  Widget buildImageWidget() {
+    if (imageFile is File) {
+      return Image.file(
+        imageFile,
+        width: 280.r,
+        height: 280.r,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _defaultAvatar(),
+      );
+    } else if (imageFile is String && imageFile.isNotEmpty) {
+      if (imageFile.startsWith('http://') || imageFile.startsWith('https://')) {
+        return Image.network(
+          imageFile,
+          width: 280.r,
+          height: 280.r,
+          fit: BoxFit.cover,
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return Container(
+              width: 280.r,
+              height: 280.r,
+              color: const Color(0xFFE3EFE6),
+              child: const Center(
+                child: CircularProgressIndicator(color: AppColors.darkGreen),
+              ),
+            );
+          },
+          errorBuilder: (context, error, stackTrace) => _defaultAvatar(),
+        );
+      } else {
+        return Image.file(
+          File(imageFile),
+          width: 280.r,
+          height: 280.r,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _defaultAvatar(),
+        );
+      }
+    }
+    return _defaultAvatar();
+  }
+
   showDialog(
     context: context,
     builder: (dialogContext) {
@@ -33,25 +75,7 @@ void showProfilePictureViewer({
             ),
             ClipRRect(
               borderRadius: BorderRadius.circular(20.r),
-              child: imageFile is File
-                  ? Image.file(
-                      imageFile,
-                      width: 280.r,
-                      height: 280.r,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
-                          _defaultAvatar(),
-                    )
-                  : (imageFile is String && imageFile.isNotEmpty)
-                  ? Image.file(
-                      File(imageFile),
-                      width: 280.r,
-                      height: 280.r,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
-                          _defaultAvatar(),
-                    )
-                  : _defaultAvatar(),
+              child: buildImageWidget(),
             ),
             if (displayName != null && displayName.isNotEmpty) ...[
               SizedBox(height: 16.h),

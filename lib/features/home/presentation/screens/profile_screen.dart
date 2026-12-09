@@ -135,7 +135,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Navigator.pop(ctx);
                 showProfilePictureViewer(
                   context: context,
-                  imageFile: ProfileStateService().profileImageFile,
+                  imageFile: ProfileStateService().hasProfileImage
+                      ? ProfileStateService().profileImageUrl
+                      : ProfileStateService().profileImageFile,
                   name: ProfileStateService().userName,
                   onChangePhoto: _showImageSourceModal,
                 );
@@ -249,6 +251,60 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _pickProfileImage(ImageSource.gallery);
               },
             ),
+            if (ProfileStateService().hasProfileImage) ...[
+              const Divider(color: AppColors.cardBorder, height: 1),
+              ListTile(
+                leading: Container(
+                  padding: EdgeInsets.all(10.r),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFFEBEE),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.errorRed,
+                    size: 20.r,
+                  ),
+                ),
+                title: Text(
+                  'Remove Photo'.tr,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.errorRed,
+                  ),
+                ),
+                subtitle: Text(
+                  'Delete current profile picture'.tr,
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    color: AppColors.secondaryText,
+                  ),
+                ),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  try {
+                    await ProfileStateService().deleteProfileImage();
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Profile picture removed successfully.'.tr),
+                        backgroundColor: AppColors.darkGreen,
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  } catch (e) {
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Could not remove photo: $e'.tr),
+                        backgroundColor: AppColors.errorRed,
+                      ),
+                    );
+                  }
+                },
+              ),
+            ],
             SizedBox(height: 10.h),
           ],
         ),
@@ -575,24 +631,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                             ),
                                           ),
                                           child: ClipOval(
-                                            child: imageFile != null
-                                                ? Image.file(
-                                                    imageFile,
-                                                    fit: BoxFit.cover,
-                                                    width: 96.r,
-                                                    height: 96.r,
-                                                  )
-                                                : Center(
-                                                    child: Text(
-                                                      initials,
-                                                      style: TextStyle(
-                                                        fontSize: 32.sp,
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        color: Colors.white,
-                                                      ),
+                                            child: profileState.isUploadingImage
+                                                ? const Center(
+                                                    child: CircularProgressIndicator(
+                                                      color: Colors.white,
+                                                      strokeWidth: 3,
                                                     ),
-                                                  ),
+                                                  )
+                                                : profileState.hasProfileImage
+                                                    ? Image.network(
+                                                        profileState.profileImageUrl!,
+                                                        key: ValueKey('profile_img_${profileState.imageVersion}'),
+                                                        fit: BoxFit.cover,
+                                                        width: 96.r,
+                                                        height: 96.r,
+                                                        errorBuilder: (context, error, stackTrace) {
+                                                          profileState.refreshSignedUrlIfNeeded();
+                                                          return Center(
+                                                            child: Text(
+                                                              initials,
+                                                              style: TextStyle(
+                                                                fontSize: 32.sp,
+                                                                fontWeight: FontWeight.bold,
+                                                                color: Colors.white,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        },
+                                                      )
+                                                    : Center(
+                                                        child: Text(
+                                                          initials,
+                                                          style: TextStyle(
+                                                            fontSize: 32.sp,
+                                                            fontWeight: FontWeight.bold,
+                                                            color: Colors.white,
+                                                          ),
+                                                        ),
+                                                      ),
                                           ),
                                         ),
                                       ),

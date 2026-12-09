@@ -66,7 +66,9 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
   void _openVendorDashboardProfileViewer() {
     showProfilePictureViewer(
       context: context,
-      imageFile: ProfileStateService().profileImageFile,
+      imageFile: ProfileStateService().hasProfileImage
+          ? ProfileStateService().profileImageUrl
+          : ProfileStateService().profileImageFile,
       name: ProfileStateService().userName.contains('Grower')
           ? 'Al-Noor Traders'
           : ProfileStateService().userName,
@@ -122,7 +124,9 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                 Navigator.pop(ctx);
                 showProfilePictureViewer(
                   context: context,
-                  imageFile: ProfileStateService().profileImageFile,
+                  imageFile: ProfileStateService().hasProfileImage
+                      ? ProfileStateService().profileImageUrl
+                      : ProfileStateService().profileImageFile,
                   name: ProfileStateService().userName.contains('Grower')
                       ? 'Al-Noor Traders'
                       : ProfileStateService().userName,
@@ -160,7 +164,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                 _pickVendorImage(ImageSource.gallery);
               },
             ),
-            if (ProfileStateService().profileImageFile != null)
+            if (ProfileStateService().hasProfileImage)
               ListTile(
                 leading: Icon(
                   Icons.delete_outline_rounded,
@@ -177,7 +181,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                 ),
                 onTap: () async {
                   Navigator.pop(ctx);
-                  await ProfileStateService().clearProfileImage();
+                  await ProfileStateService().deleteProfileImage();
                 },
               ),
             ListTile(
@@ -536,7 +540,6 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
       builder: (context, _) {
         final service = ListingStateService();
         final profileService = ProfileStateService();
-        final vendorImageFile = profileService.profileImageFile;
         final vendorNameDisplay = profileService.userName.contains('Grower')
             ? 'Al-Noor Traders'
             : profileService.userName;
@@ -640,14 +643,33 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                                                                 25.r,
                                                               ),
                                                           child:
-                                                              vendorImageFile !=
-                                                                  null
-                                                              ? Image.file(
-                                                                  vendorImageFile,
-                                                                  fit: BoxFit
-                                                                      .cover,
+                                                              profileService.isUploadingImage
+                                                              ? const Center(
+                                                                  child: CircularProgressIndicator(
+                                                                    color: Colors.white,
+                                                                    strokeWidth: 2,
+                                                                  ),
+                                                                )
+                                                              : profileService.hasProfileImage
+                                                              ? Image.network(
+                                                                  profileService.profileImageUrl!,
+                                                                  key: ValueKey('vendor_dash_${profileService.imageVersion}'),
+                                                                  fit: BoxFit.cover,
                                                                   width: 50.r,
                                                                   height: 50.r,
+                                                                  errorBuilder: (context, error, stackTrace) {
+                                                                    profileService.refreshSignedUrlIfNeeded();
+                                                                    return Center(
+                                                                      child: Text(
+                                                                        'AN'.tr,
+                                                                        style: TextStyle(
+                                                                          fontSize: 18.sp,
+                                                                          fontWeight: FontWeight.bold,
+                                                                          color: Colors.white,
+                                                                        ),
+                                                                      ),
+                                                                    );
+                                                                  },
                                                                 )
                                                               : Center(
                                                                   child: Text(

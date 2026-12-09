@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/api_exceptions.dart';
+import '../../../../core/services/profile_state_service.dart';
 import '../../../../core/storage/secure_storage_service.dart';
 import '../../../home/presentation/screens/grower_dashboard_screen.dart';
 import '../../../vendor/presentation/screens/vendor_dashboard_screen.dart';
@@ -172,6 +173,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
     await storageService.saveToken(token);
     await storageService.saveUserRole(widget.role.toLowerCase());
+    await ProfileStateService().fetchProfileFromBackend();
 
     if (!mounted) return;
 

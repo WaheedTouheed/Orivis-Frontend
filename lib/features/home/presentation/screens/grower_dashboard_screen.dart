@@ -66,7 +66,9 @@ class _GrowerDashboardScreenState extends State<GrowerDashboardScreen> {
   void _openDashboardProfileViewer() {
     showProfilePictureViewer(
       context: context,
-      imageFile: ProfileStateService().profileImageFile,
+      imageFile: ProfileStateService().hasProfileImage
+          ? ProfileStateService().profileImageUrl
+          : ProfileStateService().profileImageFile,
       name: ProfileStateService().userName,
       onChangePhoto: _showPhotoOptionsModal,
     );
@@ -120,7 +122,9 @@ class _GrowerDashboardScreenState extends State<GrowerDashboardScreen> {
                 Navigator.pop(ctx);
                 showProfilePictureViewer(
                   context: context,
-                  imageFile: ProfileStateService().profileImageFile,
+                  imageFile: ProfileStateService().hasProfileImage
+                      ? ProfileStateService().profileImageUrl
+                      : ProfileStateService().profileImageFile,
                   name: ProfileStateService().userName,
                   onChangePhoto: _showPhotoOptionsModal,
                 );
@@ -156,7 +160,7 @@ class _GrowerDashboardScreenState extends State<GrowerDashboardScreen> {
                 _pickDashboardImage(ImageSource.gallery);
               },
             ),
-            if (ProfileStateService().profileImageFile != null)
+            if (ProfileStateService().hasProfileImage)
               ListTile(
                 leading: Icon(
                   Icons.delete_outline_rounded,
@@ -173,7 +177,7 @@ class _GrowerDashboardScreenState extends State<GrowerDashboardScreen> {
                 ),
                 onTap: () async {
                   Navigator.pop(ctx);
-                  await ProfileStateService().clearProfileImage();
+                  await ProfileStateService().deleteProfileImage();
                 },
               ),
             ListTile(
@@ -1019,7 +1023,6 @@ class _GrowerDashboardScreenState extends State<GrowerDashboardScreen> {
       animation: ProfileStateService(),
       builder: (context, child) {
         final profileService = ProfileStateService();
-        final imageFile = profileService.profileImageFile;
         final userName = profileService.userName;
         final initials = userName.isNotEmpty
             ? userName
@@ -1046,18 +1049,44 @@ class _GrowerDashboardScreenState extends State<GrowerDashboardScreen> {
                       shape: BoxShape.circle,
                     ),
                     child: ClipOval(
-                      child: imageFile != null
-                          ? Image.file(imageFile, fit: BoxFit.cover)
-                          : Center(
-                              child: Text(
-                                initials,
-                                style: TextStyle(
-                                  fontSize: 18.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
+                      child: profileService.isUploadingImage
+                          ? const Center(
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
                               ),
-                            ),
+                            )
+                          : profileService.hasProfileImage
+                              ? Image.network(
+                                  profileService.profileImageUrl!,
+                                  key: ValueKey('grower_dash_${profileService.imageVersion}'),
+                                  fit: BoxFit.cover,
+                                  width: 48.r,
+                                  height: 48.r,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    profileService.refreshSignedUrlIfNeeded();
+                                    return Center(
+                                      child: Text(
+                                        initials,
+                                        style: TextStyle(
+                                          fontSize: 18.sp,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                )
+                              : Center(
+                                  child: Text(
+                                    initials,
+                                    style: TextStyle(
+                                      fontSize: 18.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
                     ),
                   ),
                   Positioned(

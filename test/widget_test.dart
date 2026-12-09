@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:orivis_fyp/core/constants/app_colors.dart';
 import 'package:orivis_fyp/core/services/language_state_service.dart';
@@ -13,12 +15,18 @@ import 'package:orivis_fyp/features/auth/presentation/screens/grower_create_acco
 import 'package:orivis_fyp/features/auth/presentation/screens/vendor_create_account_screen.dart';
 import 'package:orivis_fyp/features/home/presentation/screens/grower_dashboard_screen.dart';
 import 'package:orivis_fyp/features/home/presentation/screens/profile_screen.dart';
+import 'package:orivis_fyp/features/auth/presentation/screens/welcome_role_screen.dart';
 import 'package:orivis_fyp/main.dart';
 import 'package:orivis_fyp/features/splash/presentation/screens/splash_screen.dart';
 
 void main() {
   setUp(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+    if (!dotenv.isInitialized) {
+      dotenv.testLoad(fileInput: 'API_BASE_URL=http://127.0.0.1:8000');
+    }
   });
 
   testWidgets('App renders splash screen test', (WidgetTester tester) async {
@@ -49,7 +57,7 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
-    final context = tester.element(find.byType(SplashScreen));
+    final context = tester.element(find.byType(WelcomeRoleScreen));
     expect(Directionality.of(context), TextDirection.rtl);
 
     await LanguageStateService().setLanguage('English');

@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+
+
 import 'api_endpoints.dart';
 import 'api_exceptions.dart';
 import 'api_interceptors.dart';
@@ -22,13 +24,12 @@ class ApiClient {
   }
 
   List<String> get _candidateUrls => [
-        ApiEndpoints.baseUrl,
-        'http://127.0.0.1:8000',
-        'http://localhost:8000',
-        'http://192.168.137.23:8000',
-        'http://192.168.137.1:8000',
-        'http://10.0.2.2:8000',
-      ];
+    ApiEndpoints.baseUrl,
+    'http://192.168.1.46:8000',
+    'http://127.0.0.1:8000',
+    'http://10.0.2.2:8000',
+    'http://localhost:8000',
+  ];
 
   Future<Response> _executeWithFallback(
     Future<Response> Function(String base) requestFn,
@@ -83,21 +84,32 @@ class ApiClient {
     );
   }
 
-  Future<Response> put(
-    String path, {
-    dynamic data,
-  }) async {
-    return await _executeWithFallback(
-      (_) => _dio.put(path, data: data),
-    );
+  Future<Response> put(String path, {dynamic data}) async {
+    return await _executeWithFallback((_) => _dio.put(path, data: data));
   }
 
-  Future<Response> delete(
+  Future<Response> patch(String path, {dynamic data}) async {
+    return await _executeWithFallback((_) => _dio.patch(path, data: data));
+  }
+
+  Future<Response> delete(String path, {dynamic data}) async {
+    return await _executeWithFallback((_) => _dio.delete(path, data: data));
+  }
+
+  Future<Response> postMultipart(
     String path, {
-    dynamic data,
+    required FormData formData,
+    void Function(int sent, int total)? onSendProgress,
   }) async {
     return await _executeWithFallback(
-      (_) => _dio.delete(path, data: data),
+      (_) => _dio.post(
+        path,
+        data: formData,
+        options: Options(
+          contentType: 'multipart/form-data',
+        ),
+        onSendProgress: onSendProgress,
+      ),
     );
   }
 }

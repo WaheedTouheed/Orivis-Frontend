@@ -7,6 +7,8 @@ class UserModel {
   final String? location;
   final String? businessName;
   final String? avatarUrl;
+  final String? profileImagePath;
+  final String? profileImageBucket;
   final String? token;
 
   UserModel({
@@ -18,6 +20,8 @@ class UserModel {
     this.location,
     this.businessName,
     this.avatarUrl,
+    this.profileImagePath,
+    this.profileImageBucket,
     this.token,
   });
 
@@ -27,7 +31,8 @@ class UserModel {
         : json;
 
     return UserModel(
-      id: userData['id'] ??
+      id: userData['account_id'] ??
+          userData['id'] ??
           userData['user_id'] ??
           userData['_id'] ??
           DateTime.now().millisecondsSinceEpoch,
@@ -40,9 +45,13 @@ class UserModel {
               : 'User'),
       role: userData['role'] ?? json['role'] ?? 'grower',
       phone: userData['phone'] ?? userData['phone_number'],
-      location: userData['location'],
+      location: userData['business_location'] ?? userData['location'],
       businessName: userData['business_name'] ?? userData['company_name'],
-      avatarUrl: userData['avatar_url'] ?? userData['profile_picture'],
+      avatarUrl: userData['profile_image_url'] ??
+          userData['avatar_url'] ??
+          userData['profile_picture'],
+      profileImagePath: userData['profile_image_path']?.toString(),
+      profileImageBucket: userData['profile_image_bucket']?.toString(),
       token: json['access_token'] ??
           json['token'] ??
           userData['access_token'] ??
@@ -59,7 +68,9 @@ class UserModel {
       if (phone != null) 'phone': phone,
       if (location != null) 'location': location,
       if (businessName != null) 'business_name': businessName,
-      if (avatarUrl != null) 'avatar_url': avatarUrl,
+      if (avatarUrl != null) 'profile_image_url': avatarUrl,
+      if (profileImagePath != null) 'profile_image_path': profileImagePath,
+      if (profileImageBucket != null) 'profile_image_bucket': profileImageBucket,
       if (token != null) 'access_token': token,
     };
   }

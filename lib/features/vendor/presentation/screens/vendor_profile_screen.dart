@@ -179,7 +179,9 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 Navigator.pop(ctx);
                 showProfilePictureViewer(
                   context: context,
-                  imageFile: ProfileStateService().profileImageFile,
+                  imageFile: ProfileStateService().hasProfileImage
+                      ? ProfileStateService().profileImageUrl
+                      : ProfileStateService().profileImageFile,
                   name: ProfileStateService().userName.contains('Grower')
                       ? 'Al-Noor Traders'
                       : ProfileStateService().userName,
@@ -295,6 +297,60 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 _pickImage(ImageSource.gallery);
               },
             ),
+            if (ProfileStateService().hasProfileImage) ...[
+              const Divider(color: AppColors.cardBorder, height: 1),
+              ListTile(
+                leading: Container(
+                  padding: EdgeInsets.all(10.r),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFFEBEE),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.errorRed,
+                    size: 20.r,
+                  ),
+                ),
+                title: Text(
+                  'Remove Photo'.tr,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.errorRed,
+                  ),
+                ),
+                subtitle: Text(
+                  'Delete current vendor profile picture'.tr,
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    color: AppColors.secondaryText,
+                  ),
+                ),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  try {
+                    await ProfileStateService().deleteProfileImage();
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Vendor profile picture removed successfully.'.tr),
+                        backgroundColor: AppColors.darkGreen,
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  } catch (e) {
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Could not remove photo: $e'.tr),
+                        backgroundColor: AppColors.errorRed,
+                      ),
+                    );
+                  }
+                },
+              ),
+            ],
             SizedBox(height: 10.h),
           ],
         ),
@@ -367,23 +423,44 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                                         ),
                                       ),
                                       child: ClipOval(
-                                        child: vendorImageFile != null
-                                            ? Image.file(
-                                                vendorImageFile,
-                                                fit: BoxFit.cover,
-                                                width: 84.r,
-                                                height: 84.r,
-                                              )
-                                            : Center(
-                                                child: Text(
-                                                  'AN'.tr,
-                                                  style: TextStyle(
-                                                    fontSize: 28.sp,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: Colors.white,
-                                                  ),
+                                        child: profileState.isUploadingImage
+                                            ? const Center(
+                                                child: CircularProgressIndicator(
+                                                  color: Colors.white,
+                                                  strokeWidth: 3,
                                                 ),
-                                              ),
+                                              )
+                                            : profileState.hasProfileImage
+                                                ? Image.network(
+                                                    profileState.profileImageUrl!,
+                                                    key: ValueKey('vendor_img_${profileState.imageVersion}'),
+                                                    fit: BoxFit.cover,
+                                                    width: 84.r,
+                                                    height: 84.r,
+                                                    errorBuilder: (context, error, stackTrace) {
+                                                      profileState.refreshSignedUrlIfNeeded();
+                                                      return Center(
+                                                        child: Text(
+                                                          'AN'.tr,
+                                                          style: TextStyle(
+                                                            fontSize: 28.sp,
+                                                            fontWeight: FontWeight.bold,
+                                                            color: Colors.white,
+                                                          ),
+                                                        ),
+                                                      );
+                                                    },
+                                                  )
+                                                : Center(
+                                                    child: Text(
+                                                      'AN'.tr,
+                                                      style: TextStyle(
+                                                        fontSize: 28.sp,
+                                                        fontWeight: FontWeight.bold,
+                                                        color: Colors.white,
+                                                      ),
+                                                    ),
+                                                  ),
                                       ),
                                     ),
                                   ),
