@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../auth/presentation/screens/forgot_password_screen.dart';
-import '../widgets/vendor_bottom_navigation.dart';
 import 'vendor_dashboard_screen.dart';
 
 class VendorChangePasswordScreen extends StatefulWidget {

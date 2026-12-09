@@ -27,6 +27,7 @@ class CreateListingScreen extends StatefulWidget {
 
 class _CreateListingScreenState extends State<CreateListingScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _minBidFieldKey = GlobalKey<FormFieldState<String>>();
   final _varietyController = TextEditingController(text: 'Kinnow');
   final _askingPriceController = TextEditingController();
   final _minBidController = TextEditingController();
@@ -56,12 +57,11 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   }
 
   void _handlePublishListing() {
-    if (!_formKey.currentState!.validate()) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    // Parse values
-    final askingPrice =
-        double.tryParse(_askingPriceController.text.trim()) ?? 0;
-    final minBid = double.tryParse(_minBidController.text.trim()) ?? 0;
+    final askingPrice = int.parse(_askingPriceController.text.trim())
+        .toDouble();
+    final minBid = int.parse(_minBidController.text.trim()).toDouble();
 
     double ripenessVal = 52.0;
     final ripeMatch = RegExp(r'(\d+)').firstMatch(widget.dominantStage);
@@ -273,8 +273,8 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                         ),
                         validator: (value) =>
                             value == null || value.trim().isEmpty
-                                ? 'Please enter fruit variety.'.tr
-                                : null,
+                            ? 'Please enter fruit variety.'.tr
+                            : null,
                       ),
 
                       SizedBox(height: 18.h),
@@ -297,6 +297,11 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                         decoration: _buildInputDecoration(
                           hintText: 'e.g. 200000 (Max 10 Lac)'.tr,
                         ),
+                        onChanged: (_) {
+                          if (_minBidController.text.trim().isNotEmpty) {
+                            _minBidFieldKey.currentState?.validate();
+                          }
+                        },
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Please enter asking price.'.tr;
@@ -306,7 +311,8 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                             return 'Please enter a valid asking price.'.tr;
                           }
                           if (parsed < 1000) {
-                            return 'Asking price must be at least PKR 1,000.'.tr;
+                            return 'Asking price must be at least PKR 1,000.'
+                                .tr;
                           }
                           if (parsed > 1000000) {
                             return 'Asking price cannot exceed PKR 10 Lac (1,000,000).'
@@ -324,6 +330,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                       _buildFieldLabel('Minimum bid (PKR)', isRequired: true),
                       SizedBox(height: 8.h),
                       TextFormField(
+                        key: _minBidFieldKey,
                         controller: _minBidController,
                         keyboardType: TextInputType.number,
                         inputFormatters: [
@@ -452,9 +459,8 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                             backgroundColor: const Color(0xFFF99A20),
                             foregroundColor: AppColors.primaryText,
                             elevation: 2,
-                            shadowColor: const Color(0xFFF99A20).withValues(
-                              alpha: 0.35,
-                            ),
+                            shadowColor: const Color(0xFFF99A20)
+                                .withValues(alpha: 0.35),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16.r),
                             ),

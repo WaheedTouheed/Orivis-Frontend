@@ -603,7 +603,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       horizontal: 10.w,
                                     ),
                                     child: Text(
-                                      'or continue with'.tr,
+                                      'or'.tr,
                                       style: TextStyle(
                                         fontSize: 12.sp,
                                         color: AppColors.dividerText,
@@ -623,62 +623,21 @@ class _LoginScreenState extends State<LoginScreen> {
                               SizedBox(height: 18.h),
 
                               // ----------------------------------------
-                              // F. SOCIAL LOGIN BUTTONS (Google, Apple, Facebook)
+                              // F. GOOGLE SIGN IN
                               // ----------------------------------------
-                              Row(
-                                children: [
-                                  // 1. Google
-                                  Expanded(
-                                    child: _buildSocialButton(
-                                      label: 'Google'.tr,
-                                      iconWidget: Text(
-                                        'G'.tr,
-                                        style: TextStyle(
-                                          fontSize: 20.sp,
-                                          fontWeight: FontWeight.w900,
-                                          color: const Color(0xFFDB4437),
-                                        ),
-                                      ),
-                                      onTap: () => _showDemoMessage(
-                                        'Social login will be available later.',
-                                      ),
-                                    ),
+                              _buildSocialButton(
+                                label: 'Continue with Google'.tr,
+                                iconWidget: Text(
+                                  'G',
+                                  style: TextStyle(
+                                    fontSize: 20.sp,
+                                    fontWeight: FontWeight.w900,
+                                    color: const Color(0xFFDB4437),
                                   ),
-
-                                  SizedBox(width: 10.w),
-
-                                  // 2. Apple
-                                  Expanded(
-                                    child: _buildSocialButton(
-                                      label: 'Apple'.tr,
-                                      iconWidget: Icon(
-                                        Icons.apple,
-                                        size: 24.r,
-                                        color: Colors.black,
-                                      ),
-                                      onTap: () => _showDemoMessage(
-                                        'Social login will be available later.',
-                                      ),
-                                    ),
-                                  ),
-
-                                  SizedBox(width: 10.w),
-
-                                  // 3. Facebook
-                                  Expanded(
-                                    child: _buildSocialButton(
-                                      label: 'Facebook'.tr,
-                                      iconWidget: Icon(
-                                        Icons.facebook,
-                                        size: 24.r,
-                                        color: const Color(0xFF1877F2),
-                                      ),
-                                      onTap: () => _showDemoMessage(
-                                        'Social login will be available later.',
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                                ),
+                                onTap: () => _showDemoMessage(
+                                  'Social login will be available later.',
+                                ),
                               ),
 
                               SizedBox(height: 20.h),
@@ -775,27 +734,29 @@ class _LoginScreenState extends State<LoginScreen> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14.r),
       child: Container(
-        height: 76.h,
+        height: 56.h,
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14.r),
           border: Border.all(color: AppColors.cardBorder, width: 1.w),
         ),
-        child: Column(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
-              height: 24.r,
-              width: 24.r,
+              height: 26.r,
+              width: 26.r,
               child: Center(child: iconWidget),
             ),
-            SizedBox(height: 6.h),
-            Text(
-              label.tr,
-              style: TextStyle(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primaryText,
+            SizedBox(width: 10.w),
+            Flexible(
+              child: Text(
+                label.tr,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primaryText,
+                ),
               ),
             ),
           ],

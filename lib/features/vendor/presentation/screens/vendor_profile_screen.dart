@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
@@ -35,7 +33,6 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
   bool _bidAlerts = true;
   bool _listingAlerts = true;
   bool _paymentAlerts = true;
-  File? _profileImage;
 
   Future<void> _startEditBusinessDetailsFlow() async {
     final verified = await Navigator.of(context).push<bool>(
@@ -64,6 +61,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
         email: em,
         phone: ph,
       );
+      if (!mounted) return;
       setState(() {
         _vendorName = comp;
         _location = result['region'] ?? _location;
@@ -88,9 +86,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
       if (!mounted) return;
       if (pickedFile != null) {
         await ProfileStateService().updateProfileImage(pickedFile.path);
-        setState(() {
-          _profileImage = File(pickedFile.path);
-        });
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Vendor profile picture updated successfully.'.tr),

@@ -754,9 +754,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // ==========================================
             // FIXED BOTTOM NAVIGATION BAR
             // ==========================================
-            bottomNavigationBar: const GrowerBottomNavigation(
-              key: ValueKey('profile-bottom-navigation'),
-              selectedIndex: 4,
+            bottomNavigationBar: ColoredBox(
+              color: AppColors.warmCream,
+              child: const GrowerBottomNavigation(
+                key: ValueKey('profile-bottom-navigation'),
+                selectedIndex: 4,
+              ),
             ),
           ),
         );
