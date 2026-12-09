@@ -9,6 +9,7 @@ import '../../../../core/network/api_exceptions.dart';
 import '../../../../core/utils/system_insets.dart';
 import '../../../../core/services/profile_state_service.dart';
 import '../../data/repositories/auth_repository.dart';
+import 'legal_information_screen.dart';
 import 'otp_verification_screen.dart';
 
 class GrowerCreateAccountScreen extends StatefulWidget {
@@ -123,16 +124,6 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
-  }
-
-  void _showDemoMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message.tr),
-        backgroundColor: AppColors.secondaryGreen,
-        duration: const Duration(seconds: 2),
-      ),
-    );
   }
 
   @override
@@ -489,8 +480,9 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                       onChanged: (val) {
                                         setState(() {
                                           _agreedToTerms = val ?? false;
-                                          if (_agreedToTerms)
+                                          if (_agreedToTerms) {
                                             _showTermsError = false;
+                                          }
                                         });
                                       },
                                     ),
@@ -501,8 +493,9 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                       onTap: () {
                                         setState(() {
                                           _agreedToTerms = !_agreedToTerms;
-                                          if (_agreedToTerms)
+                                          if (_agreedToTerms) {
                                             _showTermsError = false;
+                                          }
                                         });
                                       },
                                       child: Text.rich(
@@ -517,8 +510,16 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                             ),
                                             WidgetSpan(
                                               child: InkWell(
-                                                onTap: () => _showDemoMessage(
-                                                  'Terms of Service page will be available later.',
+                                                onTap: () =>
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (_) =>
+                                                            const LegalInformationScreen(
+                                                              document:
+                                                                  LegalDocument
+                                                                      .terms,
+                                                            ),
+                                                      ),
                                                 ),
                                                 child: Text(
                                                   'Terms of Service'.tr,
@@ -540,8 +541,16 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                             ),
                                             WidgetSpan(
                                               child: InkWell(
-                                                onTap: () => _showDemoMessage(
-                                                  'Privacy Policy page will be available later.',
+                                                onTap: () =>
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (_) =>
+                                                            const LegalInformationScreen(
+                                                              document:
+                                                                  LegalDocument
+                                                                      .privacy,
+                                                            ),
+                                                      ),
                                                 ),
                                                 child: Text(
                                                   'Privacy Policy.'.tr,
