@@ -1,6 +1,9 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
+
 import '../constants/app_colors.dart';
 
 void showProfilePictureViewer({
@@ -40,15 +43,15 @@ void showProfilePictureViewer({
                           _defaultAvatar(),
                     )
                   : (imageFile is String && imageFile.isNotEmpty)
-                      ? Image.file(
-                          File(imageFile),
-                          width: 280.r,
-                          height: 280.r,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              _defaultAvatar(),
-                        )
-                      : _defaultAvatar(),
+                  ? Image.file(
+                      File(imageFile),
+                      width: 280.r,
+                      height: 280.r,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          _defaultAvatar(),
+                    )
+                  : _defaultAvatar(),
             ),
             if (displayName != null && displayName.isNotEmpty) ...[
               SizedBox(height: 16.h),
@@ -76,7 +79,7 @@ void showProfilePictureViewer({
                   onChangePhoto();
                 },
                 icon: const Icon(Icons.camera_alt_rounded, size: 18),
-                label: const Text('Change Photo'),
+                label: Text('Change Photo'.tr),
               ),
             ],
           ],
@@ -91,10 +94,6 @@ Widget _defaultAvatar() {
     width: 280.r,
     height: 280.r,
     color: const Color(0xFFE3EFE6),
-    child: Icon(
-      Icons.person_rounded,
-      size: 120.r,
-      color: AppColors.darkGreen,
-    ),
+    child: Icon(Icons.person_rounded, size: 120.r, color: AppColors.darkGreen),
   );
 }

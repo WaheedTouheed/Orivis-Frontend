@@ -1,9 +1,12 @@
 import 'dart:io';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import 'scan_processing_screen.dart';
 
@@ -78,7 +81,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
   void _showDemoMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(message.tr),
         backgroundColor: AppColors.darkGreen,
         duration: const Duration(seconds: 2),
       ),
@@ -175,7 +178,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Select Orchard',
+                'Select Orchard'.tr,
                 style: TextStyle(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
@@ -184,7 +187,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
               ),
               SizedBox(height: 16.h),
               ListTile(
-                title: const Text('Kinnow Block A'),
+                title: Text('Kinnow Block A'.tr),
                 trailing: _selectedOrchard == 'Kinnow Block A'
                     ? const Icon(Icons.check, color: AppColors.darkGreen)
                     : null,
@@ -195,7 +198,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
               ),
               const Divider(),
               ListTile(
-                title: const Text('Block C'),
+                title: Text('Block C'.tr),
                 trailing: _selectedOrchard == 'Block C'
                     ? const Icon(Icons.check, color: AppColors.darkGreen)
                     : null,
@@ -226,7 +229,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -238,7 +241,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
         backgroundColor: AppColors.warmCream,
         body: SafeArea(
           child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+            physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.only(
               top: topPadding > 0 ? topPadding + 8.h : 16.h,
               left: 20.w,
@@ -276,7 +279,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                       ),
                     ),
                     Text(
-                      'Scan orchard',
+                      'Scan orchard'.tr,
                       style: TextStyle(
                         fontSize: 22.sp,
                         fontWeight: FontWeight.bold,
@@ -307,7 +310,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                 // 2. ORCHARD SELECTOR CARD
                 // ==========================================
                 Text(
-                  'Orchard',
+                  'Orchard'.tr,
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
@@ -323,10 +326,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(14.r),
-                    border: Border.all(
-                      color: AppColors.cardBorder,
-                      width: 1.w,
-                    ),
+                    border: Border.all(color: AppColors.cardBorder, width: 1.w),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -343,7 +343,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                         onTap: _showOrchardChangeDialog,
                         borderRadius: BorderRadius.circular(6.r),
                         child: Text(
-                          'Change ›',
+                          'Change ›'.tr,
                           style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w600,
@@ -361,7 +361,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                 // 3. SOURCE SELECTOR (Photo / Video / Gallery)
                 // ==========================================
                 Text(
-                  'Source',
+                  'Source'.tr,
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
@@ -374,7 +374,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                     Expanded(
                       child: _buildSourceTab(
                         modeKey: 'Photo',
-                        label: 'Photo',
+                        label: 'Photo'.tr,
                         iconData: Icons.camera_alt_outlined,
                       ),
                     ),
@@ -382,7 +382,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                     Expanded(
                       child: _buildSourceTab(
                         modeKey: 'Video',
-                        label: 'Video',
+                        label: 'Video'.tr,
                         iconData: Icons.videocam_outlined,
                       ),
                     ),
@@ -390,7 +390,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                     Expanded(
                       child: _buildSourceTab(
                         modeKey: 'Gallery',
-                        label: 'Gallery',
+                        label: 'Gallery'.tr,
                         iconData: Icons.image_outlined,
                       ),
                     ),
@@ -434,7 +434,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                                     ),
                                     SizedBox(height: 8.h),
                                     Text(
-                                      'Photo Captured',
+                                      'Photo Captured'.tr,
                                       style: TextStyle(
                                         fontSize: 16.sp,
                                         fontWeight: FontWeight.bold,
@@ -443,7 +443,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                                     ),
                                     SizedBox(height: 4.h),
                                     Text(
-                                      'Tap Submit scan to analyze.',
+                                      'Tap Submit scan to analyze.'.tr,
                                       style: TextStyle(
                                         fontSize: 12.sp,
                                         color: AppColors.subtitleLight,
@@ -484,7 +484,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                                 ),
                                 SizedBox(height: 10.h),
                                 Text(
-                                  'Camera Ready',
+                                  'Camera Ready'.tr,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 16.sp,
@@ -494,7 +494,8 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                                 ),
                                 SizedBox(height: 6.h),
                                 Text(
-                                  'Tap the orange capture button to take a photo.',
+                                  'Tap the orange capture button to take a photo.'
+                                      .tr,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 12.sp,
@@ -619,7 +620,8 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFF99A20).withValues(alpha: 0.4),
+                              color: const Color(0xFFF99A20)
+                                  .withValues(alpha: 0.4),
                               blurRadius: 10,
                               offset: const Offset(0, 4),
                             ),
@@ -665,7 +667,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                 // Guidance Text
                 Center(
                   child: Text(
-                    'Shoot in even daylight and avoid fast movement.',
+                    'Shoot in even daylight and avoid fast movement.'.tr,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12.sp,
@@ -694,7 +696,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
                     ),
                     onPressed: _handleSubmitScan,
                     child: Text(
-                      'Submit scan',
+                      'Submit scan'.tr,
                       style: TextStyle(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w700,
@@ -717,19 +719,15 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: isActive
-            ? const Color(0xFFFFE8C7)
-            : const Color(0xFFEAF1E9),
+        color: isActive ? const Color(0xFFFFE8C7) : const Color(0xFFEAF1E9),
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Text(
-        label,
+        label.tr,
         style: TextStyle(
           fontSize: 12.sp,
           fontWeight: FontWeight.bold,
-          color: isActive
-              ? const Color(0xFFB5623B)
-              : AppColors.darkGreen,
+          color: isActive ? const Color(0xFFB5623B) : AppColors.darkGreen,
         ),
       ),
     );
@@ -773,7 +771,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
             ),
             SizedBox(height: 4.h),
             Text(
-              label,
+              label.tr,
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w600,
@@ -792,10 +790,7 @@ class _ScanOrchardScreenState extends State<ScanOrchardScreen> {
       width: 28.r,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(6.r),
-        border: Border.all(
-          color: const Color(0xFFF99A20),
-          width: 2.w,
-        ),
+        border: Border.all(color: const Color(0xFFF99A20), width: 2.w),
       ),
     );
   }

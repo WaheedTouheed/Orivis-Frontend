@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/profile_state_service.dart';
 import '../../../../core/storage/secure_storage_service.dart';
 import '../../../auth/presentation/screens/welcome_role_screen.dart';
 import '../../../home/presentation/screens/grower_dashboard_screen.dart';
+import '../../../vendor/presentation/screens/vendor_dashboard_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -53,15 +57,13 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     // Step 2: Shift Row to move logo smoothly to final left position (900ms to 1700ms)
-    _rowShiftAnimation = Tween<Offset>(
-      begin: const Offset(0.28, 0.0),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.28, 0.55, curve: Curves.easeInOutCubic),
-      ),
-    );
+    _rowShiftAnimation =
+        Tween<Offset>(begin: const Offset(0.28, 0.0), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.28, 0.55, curve: Curves.easeInOutCubic),
+          ),
+        );
 
     // Step 3: Text Fade In & Slide In from right (1700ms to 2400ms)
     _textFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
@@ -71,15 +73,13 @@ class _SplashScreenState extends State<SplashScreen>
       ),
     );
 
-    _textSlideAnimation = Tween<Offset>(
-      begin: const Offset(0.3, 0.0),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.55, 0.78, curve: Curves.easeOutCubic),
-      ),
-    );
+    _textSlideAnimation =
+        Tween<Offset>(begin: const Offset(0.3, 0.0), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.55, 0.78, curve: Curves.easeOutCubic),
+          ),
+        );
 
     // Status listener to navigate once animation completes
     _controller.addStatusListener((status) {
@@ -97,21 +97,33 @@ class _SplashScreenState extends State<SplashScreen>
 
     final SecureStorageService storageService = SecureStorageService();
     final token = await storageService.getToken();
+    final role = await storageService.getUserRole();
+    final isPlaceholderToken = token == 'orivis_access_token';
+
+    if (isPlaceholderToken) {
+      await storageService.deleteToken();
+    }
 
     if (!mounted) return;
 
-    final Widget targetScreen = (token != null && token.isNotEmpty)
-        ? const GrowerDashboardScreen()
-        : const WelcomeRoleScreen();
+    final isAuthenticated =
+        token != null && token.isNotEmpty && !isPlaceholderToken;
+    if (isAuthenticated) {
+      await ProfileStateService().loadProfile();
+      if (!mounted) return;
+    }
+
+    final Widget targetScreen = !isAuthenticated
+        ? const WelcomeRoleScreen()
+        : role?.toLowerCase() == 'vendor'
+        ? const VendorDashboardScreen()
+        : const GrowerDashboardScreen();
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) => targetScreen,
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(
-            opacity: animation,
-            child: child,
-          );
+          return FadeTransition(opacity: animation, child: child);
         },
         transitionDuration: const Duration(milliseconds: 600),
       ),
@@ -168,7 +180,7 @@ class _SplashScreenState extends State<SplashScreen>
                       child: SlideTransition(
                         position: _textSlideAnimation,
                         child: Text(
-                          'ORIVIS',
+                          'ORIVIS'.tr,
                           style: TextStyle(
                             fontSize: 36.sp,
                             fontWeight: FontWeight.w800,

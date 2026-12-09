@@ -1,7 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import 'scan_report_screen.dart';
 
@@ -40,41 +43,40 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
   }
 
   void _startSimulatedProcessing() {
-    _processingTimer = Timer.periodic(
-      const Duration(milliseconds: 1400),
-      (timer) {
-        if (!mounted || _isCancelled) {
-          timer.cancel();
-          return;
-        }
+    _processingTimer = Timer.periodic(const Duration(milliseconds: 1400), (
+      timer,
+    ) {
+      if (!mounted || _isCancelled) {
+        timer.cancel();
+        return;
+      }
 
-        var allDone = false;
-        setState(() {
-          // Mark current step as Completed
-          _stepStates[_currentStepIndex] = 2;
+      var allDone = false;
+      setState(() {
+        // Mark current step as Completed
+        _stepStates[_currentStepIndex] = 2;
 
-          // Move to next step if available
-          if (_currentStepIndex < _stepTitles.length - 1) {
-            _currentStepIndex++;
-            _stepStates[_currentStepIndex] = 1; // Mark next step In Progress
-          } else {
-            allDone = true; // All 4 steps completed
-          }
-        });
-        if (allDone) {
-          timer.cancel();
-          _handleProcessingComplete();
+        // Move to next step if available
+        if (_currentStepIndex < _stepTitles.length - 1) {
+          _currentStepIndex++;
+          _stepStates[_currentStepIndex] = 1; // Mark next step In Progress
+        } else {
+          allDone = true; // All 4 steps completed
         }
-      },
-    );
+      });
+      if (allDone) {
+        timer.cancel();
+        _handleProcessingComplete();
+      }
+    });
   }
 
   void _handleProcessingComplete() {
     if (!mounted || _isCancelled) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Demo mode: AI analysis is not connected yet.'),
+      SnackBar(
+        content: Text('Demo mode: AI analysis is not connected yet.'.tr),
         backgroundColor: AppColors.darkGreen,
         duration: Duration(seconds: 2),
       ),
@@ -111,7 +113,7 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -123,7 +125,7 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
         backgroundColor: AppColors.warmCream,
         body: SafeArea(
           child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+            physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.only(
               top: topPadding > 0 ? topPadding + 8.h : 16.h,
               left: 20.w,
@@ -161,7 +163,7 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
                       ),
                     ),
                     Text(
-                      'Processing',
+                      'Processing'.tr,
                       style: TextStyle(
                         fontSize: 22.sp,
                         fontWeight: FontWeight.bold,
@@ -183,10 +185,7 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24.r),
-                    border: Border.all(
-                      color: AppColors.cardBorder,
-                      width: 1.w,
-                    ),
+                    border: Border.all(color: AppColors.cardBorder, width: 1.w),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.05),
@@ -219,7 +218,7 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
 
                       // Heading
                       Text(
-                        'Analysing your scan',
+                        'Analysing your scan'.tr,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 20.sp,
@@ -232,7 +231,8 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
 
                       // Subtitle Description
                       Text(
-                        'Video can take longer than a photo. Your report will also appear in History.',
+                        'Video can take longer than a photo. Your report will also appear in History.'
+                            .tr,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13.sp,
@@ -278,7 +278,7 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
                           ),
                           onPressed: _handleCancel,
                           child: Text(
-                            'Cancel',
+                            'Cancel'.tr,
                             style: TextStyle(
                               fontSize: 15.sp,
                               fontWeight: FontWeight.bold,
@@ -358,12 +358,7 @@ class _ScanProcessingScreenState extends State<ScanProcessingScreen> {
             child: Center(child: iconWidget),
           ),
           SizedBox(width: 12.w),
-          Expanded(
-            child: Text(
-              title,
-              style: textStyle,
-            ),
-          ),
+          Expanded(child: Text(title.tr, style: textStyle)),
         ],
       ),
     );

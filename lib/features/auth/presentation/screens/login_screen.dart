@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/api_exceptions.dart';
+import '../../../../core/services/profile_state_service.dart';
+import '../../../../core/utils/system_insets.dart';
 import '../../data/repositories/auth_repository.dart';
 import 'forgot_password_screen.dart';
 import 'grower_create_account_screen.dart';
@@ -49,6 +53,16 @@ class _LoginScreenState extends State<LoginScreen> {
         role: widget.role == 'vendor' ? 'vendor' : 'grower',
       );
 
+      final displayName = user.name.isNotEmpty
+          ? user.name
+          : (email.contains('@') ? email.split('@').first : email);
+
+      await ProfileStateService().updateProfile(
+        name: displayName,
+        email: user.email.isNotEmpty ? user.email : email,
+        phone: user.phone,
+      );
+
       if (!mounted) return;
 
       Navigator.of(context).push(
@@ -58,6 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ? user.role
                 : (widget.role == 'vendor' ? 'Vendor' : 'Grower'),
             email: email,
+            pendingToken: user.token,
           ),
         ),
       );
@@ -65,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.message),
+          content: Text(e.message.tr),
           backgroundColor: AppColors.errorRed,
           duration: const Duration(seconds: 3),
         ),
@@ -73,9 +88,10 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Invalid email or password. Please check your credentials and try again.',
+            'Invalid email or password. Please check your credentials and try again.'
+                .tr,
           ),
           backgroundColor: AppColors.errorRed,
           duration: Duration(seconds: 3),
@@ -100,7 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void _showDemoMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(message.tr),
         backgroundColor: AppColors.secondaryGreen,
         duration: const Duration(seconds: 2),
       ),
@@ -110,36 +126,36 @@ class _LoginScreenState extends State<LoginScreen> {
   void _navigateToCreateAccount() {
     if (widget.role == 'vendor') {
       Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const VendorCreateAccountScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const VendorCreateAccountScreen()),
       );
     } else {
       Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const GrowerCreateAccountScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const GrowerCreateAccountScreen()),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final accountTypeLabel =
-        widget.role == 'vendor' ? 'Vendor account' : 'Account login';
-    final topPadding = MediaQuery.paddingOf(context).top;
-
+    final accountTypeLabel = widget.role == 'vendor'
+        ? 'Vendor account'
+        : 'Account login';
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light, // White status bar icons on Android
-        statusBarBrightness: Brightness.dark,      // White status bar text on iOS
+        statusBarIconBrightness:
+            Brightness.light, // White status bar icons on Android
+        statusBarBrightness: Brightness.dark, // White status bar text on iOS
       ),
       child: Scaffold(
-        backgroundColor: AppColors.warmCream,
-        body: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
+        backgroundColor: AppColors.darkGreen,
+        body: safeAreaBelowStatusBar(
+          context,
+          ColoredBox(
+            color: AppColors.warmCream,
+            child: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: Column(
             children: [
               // ==========================================
               // 1. GREEN HEADER SECTION (~245 px height)
@@ -155,7 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 child: Padding(
                   padding: EdgeInsets.only(
-                    top: topPadding > 0 ? topPadding + 8.h : 16.h,
+                    top: 8.h,
                     left: 20.w,
                     right: 20.w,
                   ),
@@ -207,7 +223,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       // Main Heading
                       Text(
-                        'Welcome back',
+                        'Welcome back'.tr,
                         style: TextStyle(
                           fontSize: 28.sp,
                           fontWeight: FontWeight.w700,
@@ -220,7 +236,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       // Subtitle (e.g. "Vendor account")
                       Text(
-                        accountTypeLabel,
+                        accountTypeLabel.tr,
                         style: TextStyle(
                           fontSize: 15.sp,
                           fontWeight: FontWeight.w400,
@@ -272,7 +288,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 TextSpan(
                                   children: [
                                     TextSpan(
-                                      text: 'Email ',
+                                      text: 'Email '.tr,
                                       style: TextStyle(
                                         fontSize: 13.sp,
                                         fontWeight: FontWeight.w600,
@@ -280,7 +296,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                     ),
                                     TextSpan(
-                                      text: '*',
+                                      text: '*'.tr,
                                       style: TextStyle(
                                         fontSize: 13.sp,
                                         fontWeight: FontWeight.w600,
@@ -300,7 +316,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: InputDecoration(
-                                  hintText: 'name@example.com',
+                                  hintText: 'name@example.com'.tr,
                                   hintStyle: TextStyle(
                                     fontSize: 15.sp,
                                     color: AppColors.placeholderColor,
@@ -347,10 +363,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Please enter your email';
+                                    return 'Please enter your email'.tr;
                                   }
-                                  if (!value.contains('@') || !value.contains('.')) {
-                                    return 'Please enter a valid email address';
+                                  if (!value.contains('@') ||
+                                      !value.contains('.')) {
+                                    return 'Please enter a valid email address'
+                                        .tr;
                                   }
                                   return null;
                                 },
@@ -365,7 +383,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 TextSpan(
                                   children: [
                                     TextSpan(
-                                      text: 'Password ',
+                                      text: 'Password '.tr,
                                       style: TextStyle(
                                         fontSize: 13.sp,
                                         fontWeight: FontWeight.w600,
@@ -373,7 +391,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                     ),
                                     TextSpan(
-                                      text: '*',
+                                      text: '*'.tr,
                                       style: TextStyle(
                                         fontSize: 13.sp,
                                         fontWeight: FontWeight.w600,
@@ -393,7 +411,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: InputDecoration(
-                                  hintText: 'At least 8 characters',
+                                  hintText: 'At least 8 characters'.tr,
                                   hintStyle: TextStyle(
                                     fontSize: 15.sp,
                                     color: AppColors.placeholderColor,
@@ -454,10 +472,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Please enter your password';
+                                    return 'Please enter your password'.tr;
                                   }
                                   if (value.trim().length < 8) {
-                                    return 'Password must be at least 8 characters';
+                                    return 'Password must be at least 8 characters'
+                                        .tr;
                                   }
                                   return null;
                                 },
@@ -474,9 +493,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                   onTap: _navigateToForgotPassword,
                                   borderRadius: BorderRadius.circular(4.r),
                                   child: Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 2.h),
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 2.h,
+                                    ),
                                     child: Text(
-                                      'Forgot password?',
+                                      'Forgot password?'.tr,
                                       style: TextStyle(
                                         fontSize: 13.sp,
                                         fontWeight: FontWeight.w600,
@@ -500,7 +521,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                     backgroundColor: AppColors.darkGreen,
                                     foregroundColor: Colors.white,
                                     elevation: 2,
-                                    shadowColor: Colors.black.withValues(alpha: 0.15),
+                                    shadowColor: Colors.black.withValues(
+                                      alpha: 0.15,
+                                    ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(14.r),
                                     ),
@@ -510,13 +533,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ? SizedBox(
                                           height: 20.r,
                                           width: 20.r,
-                                          child: const CircularProgressIndicator(
-                                            color: Colors.white,
-                                            strokeWidth: 2,
-                                          ),
+                                          child:
+                                              const CircularProgressIndicator(
+                                                color: Colors.white,
+                                                strokeWidth: 2,
+                                              ),
                                         )
                                       : Text(
-                                          'Sign in',
+                                          'Sign in'.tr,
                                           style: TextStyle(
                                             fontSize: 15.sp,
                                             fontWeight: FontWeight.w700,
@@ -540,9 +564,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   ),
                                   Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: 10.w),
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10.w,
+                                    ),
                                     child: Text(
-                                      'or continue with',
+                                      'or continue with'.tr,
                                       style: TextStyle(
                                         fontSize: 12.sp,
                                         color: AppColors.dividerText,
@@ -569,9 +595,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   // 1. Google
                                   Expanded(
                                     child: _buildSocialButton(
-                                      label: 'Google',
+                                      label: 'Google'.tr,
                                       iconWidget: Text(
-                                        'G',
+                                        'G'.tr,
                                         style: TextStyle(
                                           fontSize: 20.sp,
                                           fontWeight: FontWeight.w900,
@@ -589,7 +615,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   // 2. Apple
                                   Expanded(
                                     child: _buildSocialButton(
-                                      label: 'Apple',
+                                      label: 'Apple'.tr,
                                       iconWidget: Icon(
                                         Icons.apple,
                                         size: 24.r,
@@ -606,7 +632,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   // 3. Facebook
                                   Expanded(
                                     child: _buildSocialButton(
-                                      label: 'Facebook',
+                                      label: 'Facebook'.tr,
                                       iconWidget: Icon(
                                         Icons.facebook,
                                         size: 24.r,
@@ -638,7 +664,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       TextSpan(
                                         children: [
                                           TextSpan(
-                                            text: 'New here? ',
+                                            text: 'New here? '.tr,
                                             style: TextStyle(
                                               fontSize: 13.sp,
                                               fontWeight: FontWeight.w400,
@@ -646,7 +672,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                             ),
                                           ),
                                           TextSpan(
-                                            text: 'Create account',
+                                            text: 'Create account'.tr,
                                             style: TextStyle(
                                               fontSize: 13.sp,
                                               fontWeight: FontWeight.w700,
@@ -680,7 +706,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 vertical: 8.h,
                               ),
                               child: Text(
-                                'Change role',
+                                'Change role'.tr,
                                 style: TextStyle(
                                   fontSize: 14.sp,
                                   fontWeight: FontWeight.w600,
@@ -699,6 +725,8 @@ class _LoginScreenState extends State<LoginScreen> {
             ],
           ),
         ),
+        ),
+        ),
       ),
     );
   }
@@ -716,10 +744,7 @@ class _LoginScreenState extends State<LoginScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(
-            color: AppColors.cardBorder,
-            width: 1.w,
-          ),
+          border: Border.all(color: AppColors.cardBorder, width: 1.w),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -731,7 +756,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             SizedBox(height: 6.h),
             Text(
-              label,
+              label.tr,
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w600,

@@ -1,13 +1,15 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/language_state_service.dart';
 import '../../../../core/services/listing_state_service.dart';
 import '../../../../core/services/notifications_state_service.dart';
 import '../../../../core/services/profile_state_service.dart';
 import '../../../../core/widgets/profile_picture_viewer.dart';
+import '../../../../core/widgets/scroll_aware_pinned_header.dart';
 import 'vendor_notifications_screen.dart';
 import 'vendor_profile_screen.dart';
 import 'vendor_bid_screen.dart';
@@ -24,10 +26,16 @@ class VendorDashboardScreen extends StatefulWidget {
 
 class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final ValueNotifier<double> _headerScrollOffset = ValueNotifier(0);
   String _searchQuery = '';
   String _selectedCategory = 'All';
 
-  final List<String> _categories = ['All', 'Mostly ripe', 'High yield', 'Newest'];
+  final List<String> _categories = [
+    'All',
+    'Mostly ripe',
+    'High yield',
+    'Newest',
+  ];
 
   Future<void> _pickVendorImage(ImageSource source) async {
     try {
@@ -37,8 +45,8 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
         await ProfileStateService().updateProfileImage(pickedFile.path);
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Vendor profile picture updated successfully.'),
+          SnackBar(
+            content: Text('Vendor profile picture updated successfully.'.tr),
             backgroundColor: AppColors.darkGreen,
             duration: Duration(seconds: 2),
           ),
@@ -48,7 +56,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not update image: $e'),
+          content: Text('Could not update image: $e'.tr),
           backgroundColor: AppColors.errorRed,
         ),
       );
@@ -92,7 +100,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
               ),
             ),
             Text(
-              'Vendor Profile Photo Options',
+              'Vendor Profile Photo Options'.tr,
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
@@ -101,11 +109,15 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             ),
             SizedBox(height: 16.h),
             ListTile(
-              leading: Icon(Icons.fullscreen_rounded,
-                  color: const Color(0xFF1976D2), size: 22.r),
-              title: Text('View Profile Picture',
-                  style: TextStyle(
-                      fontSize: 14.sp, fontWeight: FontWeight.w600)),
+              leading: Icon(
+                Icons.fullscreen_rounded,
+                color: const Color(0xFF1976D2),
+                size: 22.r,
+              ),
+              title: Text(
+                'View Profile Picture'.tr,
+                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
+              ),
               onTap: () {
                 Navigator.pop(ctx);
                 showProfilePictureViewer(
@@ -119,22 +131,30 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
               },
             ),
             ListTile(
-              leading: Icon(Icons.camera_alt_outlined,
-                  color: AppColors.darkGreen, size: 22.r),
-              title: Text('Take Photo (Camera)',
-                  style: TextStyle(
-                      fontSize: 14.sp, fontWeight: FontWeight.w600)),
+              leading: Icon(
+                Icons.camera_alt_outlined,
+                color: AppColors.darkGreen,
+                size: 22.r,
+              ),
+              title: Text(
+                'Take Photo (Camera)'.tr,
+                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
+              ),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickVendorImage(ImageSource.camera);
               },
             ),
             ListTile(
-              leading: Icon(Icons.photo_library_outlined,
-                  color: const Color(0xFFF99A20), size: 22.r),
-              title: Text('Choose from Gallery',
-                  style: TextStyle(
-                      fontSize: 14.sp, fontWeight: FontWeight.w600)),
+              leading: Icon(
+                Icons.photo_library_outlined,
+                color: const Color(0xFFF99A20),
+                size: 22.r,
+              ),
+              title: Text(
+                'Choose from Gallery'.tr,
+                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
+              ),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickVendorImage(ImageSource.gallery);
@@ -142,29 +162,40 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
             ),
             if (ProfileStateService().profileImageFile != null)
               ListTile(
-                leading: Icon(Icons.delete_outline_rounded,
-                    color: AppColors.errorRed, size: 22.r),
-                title: Text('Remove Photo',
-                    style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.errorRed)),
+                leading: Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.errorRed,
+                  size: 22.r,
+                ),
+                title: Text(
+                  'Remove Photo'.tr,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.errorRed,
+                  ),
+                ),
                 onTap: () async {
                   Navigator.pop(ctx);
                   await ProfileStateService().clearProfileImage();
                 },
               ),
             ListTile(
-              leading: Icon(Icons.person_outline_rounded,
-                  color: AppColors.darkGreen, size: 22.r),
-              title: Text('View Full Vendor Profile',
-                  style: TextStyle(
-                      fontSize: 14.sp, fontWeight: FontWeight.w600)),
+              leading: Icon(
+                Icons.person_outline_rounded,
+                color: AppColors.darkGreen,
+                size: 22.r,
+              ),
+              title: Text(
+                'View Full Vendor Profile'.tr,
+                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
+              ),
               onTap: () {
                 Navigator.pop(ctx);
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                      builder: (_) => const VendorProfileScreen()),
+                    builder: (_) => const VendorProfileScreen(),
+                  ),
                 );
               },
             ),
@@ -177,13 +208,14 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _headerScrollOffset.dispose();
     super.dispose();
   }
 
   void _showDemoMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(message.tr),
         backgroundColor: AppColors.darkGreen,
         duration: const Duration(seconds: 2),
       ),
@@ -192,10 +224,9 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
   String _formatAmount(double amount) {
     final regex = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
-    return amount.toStringAsFixed(0).replaceAllMapped(
-          regex,
-          (match) => '${match[1]},',
-        );
+    return amount
+        .toStringAsFixed(0)
+        .replaceAllMapped(regex, (match) => '${match[1]},');
   }
 
   String _formatCount(int count) {
@@ -212,9 +243,11 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
     if (_searchQuery.isNotEmpty) {
       final q = _searchQuery.toLowerCase();
       result = result
-          .where((l) =>
-              l.orchardName.toLowerCase().contains(q) ||
-              l.location.toLowerCase().contains(q))
+          .where(
+            (l) =>
+                l.orchardName.toLowerCase().contains(q) ||
+                l.location.toLowerCase().contains(q),
+          )
           .toList();
     }
 
@@ -225,11 +258,12 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
         break;
       case 'High yield':
         result = result
-          ..sort((a, b) => b.estimatedFruitCount.compareTo(a.estimatedFruitCount));
+          ..sort(
+            (a, b) => b.estimatedFruitCount.compareTo(a.estimatedFruitCount),
+          );
         break;
       case 'Newest':
-        result = result
-          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        result = result..sort((a, b) => b.createdAt.compareTo(a.createdAt));
         break;
       default:
         break;
@@ -282,7 +316,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Filter listings',
+                      'Filter listings'.tr,
                       style: TextStyle(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.bold,
@@ -300,7 +334,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                         });
                       },
                       child: Text(
-                        'Clear filters',
+                        'Clear filters'.tr,
                         style: TextStyle(
                           fontSize: 14.sp,
                           color: AppColors.secondaryGreen,
@@ -313,7 +347,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
                 // Fruit variety
                 Text(
-                  'Fruit variety',
+                  'Fruit variety'.tr,
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
@@ -325,35 +359,39 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                   spacing: 8.w,
                   runSpacing: 8.h,
                   children: ['Kinnow', 'Mandarin', 'Mixed citrus', 'Orange']
-                      .map((v) => ChoiceChip(
-                            label: Text(v,
-                                style: TextStyle(
-                                  fontSize: 13.sp,
-                                  color: tempVariety == v
-                                      ? AppColors.darkGreen
-                                      : AppColors.secondaryText,
-                                )),
-                            selected: tempVariety == v,
-                            selectedColor: const Color(0xFFE3EFE6),
-                            backgroundColor: Colors.white,
-                            side: BorderSide(
+                      .map(
+                        (v) => ChoiceChip(
+                          label: Text(
+                            v,
+                            style: TextStyle(
+                              fontSize: 13.sp,
                               color: tempVariety == v
                                   ? AppColors.darkGreen
-                                  : AppColors.cardBorder,
+                                  : AppColors.secondaryText,
                             ),
-                            onSelected: (sel) {
-                              setModalState(() {
-                                tempVariety = sel ? v : null;
-                              });
-                            },
-                          ))
+                          ),
+                          selected: tempVariety == v,
+                          selectedColor: const Color(0xFFE3EFE6),
+                          backgroundColor: Colors.white,
+                          side: BorderSide(
+                            color: tempVariety == v
+                                ? AppColors.darkGreen
+                                : AppColors.cardBorder,
+                          ),
+                          onSelected: (sel) {
+                            setModalState(() {
+                              tempVariety = sel ? v : null;
+                            });
+                          },
+                        ),
+                      )
                       .toList(),
                 ),
                 SizedBox(height: 16.h),
 
                 // Location
                 Text(
-                  'Location',
+                  'Location'.tr,
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
@@ -365,35 +403,39 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                   spacing: 8.w,
                   runSpacing: 8.h,
                   children: ['Sargodha', 'Bhalwal', 'Lahore', 'Multan']
-                      .map((loc) => ChoiceChip(
-                            label: Text(loc,
-                                style: TextStyle(
-                                  fontSize: 13.sp,
-                                  color: tempLocation == loc
-                                      ? AppColors.darkGreen
-                                      : AppColors.secondaryText,
-                                )),
-                            selected: tempLocation == loc,
-                            selectedColor: const Color(0xFFE3EFE6),
-                            backgroundColor: Colors.white,
-                            side: BorderSide(
+                      .map(
+                        (loc) => ChoiceChip(
+                          label: Text(
+                            loc,
+                            style: TextStyle(
+                              fontSize: 13.sp,
                               color: tempLocation == loc
                                   ? AppColors.darkGreen
-                                  : AppColors.cardBorder,
+                                  : AppColors.secondaryText,
                             ),
-                            onSelected: (sel) {
-                              setModalState(() {
-                                tempLocation = sel ? loc : null;
-                              });
-                            },
-                          ))
+                          ),
+                          selected: tempLocation == loc,
+                          selectedColor: const Color(0xFFE3EFE6),
+                          backgroundColor: Colors.white,
+                          side: BorderSide(
+                            color: tempLocation == loc
+                                ? AppColors.darkGreen
+                                : AppColors.cardBorder,
+                          ),
+                          onSelected: (sel) {
+                            setModalState(() {
+                              tempLocation = sel ? loc : null;
+                            });
+                          },
+                        ),
+                      )
                       .toList(),
                 ),
                 SizedBox(height: 16.h),
 
                 // Price range
                 Text(
-                  'Price range (PKR)',
+                  'Price range (PKR)'.tr,
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
@@ -402,7 +444,8 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  'PKR ${_formatAmount(minPrice)} – PKR ${_formatAmount(maxPrice)}',
+                  'PKR ${_formatAmount(minPrice)} – PKR ${_formatAmount(maxPrice)}'
+                      .tr,
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: AppColors.secondaryText,
@@ -429,7 +472,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'AI-scanned listings only',
+                        'AI-scanned listings only'.tr,
                         style: TextStyle(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w500,
@@ -465,7 +508,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                       _showDemoMessage('Filters applied locally.');
                     },
                     child: Text(
-                      'Apply filters',
+                      'Apply filters'.tr,
                       style: TextStyle(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.bold,
@@ -483,13 +526,12 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
-
     return AnimatedBuilder(
       animation: Listenable.merge([
         ListingStateService(),
         NotificationsStateService(),
         ProfileStateService(),
+        LanguageStateService(),
       ]),
       builder: (context, _) {
         final service = ListingStateService();
@@ -513,70 +555,187 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
           ),
           child: Scaffold(
             backgroundColor: AppColors.warmCream,
-            body: Column(
+            body: Stack(
               children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // ==========================================
-                        // HEADER + BIDDING ACTIVITY CARD
-                        // ==========================================
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            // Green Header
-                            Container(
-                              width: double.infinity,
-                              padding: EdgeInsets.only(
-                                top: topPadding > 0 ? topPadding + 14.h : 20.h,
-                                left: 20.w,
-                                right: 20.w,
-                                bottom: 60.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.darkGreen,
-                                borderRadius: BorderRadius.only(
-                                  bottomLeft: Radius.circular(28.r),
-                                  bottomRight: Radius.circular(28.r),
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                Column(
+                  children: [
+                    Expanded(
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: (notification) {
+                          if (notification.depth == 0 &&
+                              notification.metrics.axis == Axis.vertical) {
+                            final offset = notification.metrics.pixels.clamp(
+                              0.0,
+                              double.infinity,
+                            );
+                            if (_headerScrollOffset.value != offset) {
+                              _headerScrollOffset.value = offset;
+                            }
+                          }
+                          return false;
+                        },
+                        child: SingleChildScrollView(
+                          physics: const ClampingScrollPhysics(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // ==========================================
+                              // HEADER + BIDDING ACTIVITY CARD
+                              // ==========================================
+                              Stack(
+                                clipBehavior: Clip.none,
                                 children: [
-                                  Row(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-                                      // Orange Avatar + Camera Badge -> Vendor Photo Viewer
-                                      Stack(
-                                        children: [
-                                          InkWell(
-                                            onTap: _openVendorDashboardProfileViewer,
-                                            borderRadius:
-                                                BorderRadius.circular(25.r),
-                                            child: Container(
-                                              height: 50.r,
-                                              width: 50.r,
-                                              decoration: const BoxDecoration(
-                                                color: Color(0xFFF99A20),
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(25.r),
-                                                child: vendorImageFile != null
-                                                    ? Image.file(
-                                                        vendorImageFile,
-                                                        fit: BoxFit.cover,
-                                                        width: 50.r,
+                                  // Green Header
+                                  Container(
+                                    width: double.infinity,
+                                    padding: EdgeInsets.only(
+                                      top: 14.h,
+                                      left: 20.w,
+                                      right: 20.w,
+                                      bottom: 60.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.darkGreen,
+                                      borderRadius: BorderRadius.only(
+                                        bottomLeft: Radius.circular(28.r),
+                                        bottomRight: Radius.circular(28.r),
+                                      ),
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        SizedBox(
+                                          height: 50.r,
+                                          child: Offstage(
+                                            child: Row(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                              children: [
+                                                // Orange Avatar + Camera Badge -> Vendor Photo Viewer
+                                                Stack(
+                                                  children: [
+                                                    InkWell(
+                                                      onTap:
+                                                          _openVendorDashboardProfileViewer,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            25.r,
+                                                          ),
+                                                      child: Container(
                                                         height: 50.r,
-                                                      )
-                                                    : Center(
-                                                        child: Text(
-                                                          'AN',
+                                                        width: 50.r,
+                                                        decoration:
+                                                            const BoxDecoration(
+                                                              color: Color(
+                                                                0xFFF99A20,
+                                                              ),
+                                                              shape: BoxShape
+                                                                  .circle,
+                                                            ),
+                                                        child: ClipRRect(
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                25.r,
+                                                              ),
+                                                          child:
+                                                              vendorImageFile !=
+                                                                  null
+                                                              ? Image.file(
+                                                                  vendorImageFile,
+                                                                  fit: BoxFit
+                                                                      .cover,
+                                                                  width: 50.r,
+                                                                  height: 50.r,
+                                                                )
+                                                              : Center(
+                                                                  child: Text(
+                                                                    'AN'.tr,
+                                                                    style: TextStyle(
+                                                                      fontSize:
+                                                                          18.sp,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .bold,
+                                                                      color: Colors
+                                                                          .white,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Positioned(
+                                                      right: 0,
+                                                      bottom: 0,
+                                                      child: InkWell(
+                                                        onTap:
+                                                            _openVendorDashboardProfileViewer,
+                                                        child: Container(
+                                                          padding:
+                                                              EdgeInsets.all(
+                                                                3.r,
+                                                              ),
+                                                          decoration:
+                                                              const BoxDecoration(
+                                                                color: Colors
+                                                                    .white,
+                                                                shape: BoxShape
+                                                                    .circle,
+                                                              ),
+                                                          child: Icon(
+                                                            Icons.camera_alt,
+                                                            size: 11.r,
+                                                            color: AppColors
+                                                                .darkGreen,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                SizedBox(width: 14.w),
+                                                // Greeting + Name -> Profile
+                                                Expanded(
+                                                  child: InkWell(
+                                                    onTap: () {
+                                                      Navigator.of(
+                                                        context,
+                                                      ).push(
+                                                        MaterialPageRoute(
+                                                          builder: (_) =>
+                                                              const VendorProfileScreen(),
+                                                        ),
+                                                      );
+                                                    },
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          8.r,
+                                                        ),
+                                                    child: Column(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: [
+                                                        Text(
+                                                          LanguageStateService()
+                                                              .tr(
+                                                                'Assalam-o-Alaikum',
+                                                              ),
+                                                          style: TextStyle(
+                                                            fontSize: 13.sp,
+                                                            fontWeight:
+                                                                FontWeight.w400,
+                                                            color: AppColors
+                                                                .subtitleLight,
+                                                          ),
+                                                        ),
+                                                        SizedBox(height: 2.h),
+                                                        Text(
+                                                          vendorNameDisplay,
                                                           style: TextStyle(
                                                             fontSize: 18.sp,
                                                             fontWeight:
@@ -584,576 +743,596 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                                                             color: Colors.white,
                                                           ),
                                                         ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                                // Notification Bell
+                                                InkWell(
+                                                  onTap: () {
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (_) =>
+                                                            const VendorNotificationsScreen(),
                                                       ),
-                                              ),
+                                                    );
+                                                  },
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        16.r,
+                                                      ),
+                                                  child: Container(
+                                                    height: 44.r,
+                                                    width: 44.r,
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.white
+                                                          .withValues(
+                                                            alpha: 0.12,
+                                                          ),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            16.r,
+                                                          ),
+                                                    ),
+                                                    child: Stack(
+                                                      alignment:
+                                                          Alignment.center,
+                                                      children: [
+                                                        Icon(
+                                                          Icons
+                                                              .notifications_none_outlined,
+                                                          size: 22.r,
+                                                          color: Colors.white,
+                                                        ),
+                                                        if (NotificationsStateService()
+                                                                .unreadCount >
+                                                            0)
+                                                          Positioned(
+                                                            top: 8.r,
+                                                            right: 8.r,
+                                                            child: Container(
+                                                              height: 15.r,
+                                                              width: 15.r,
+                                                              decoration:
+                                                                  const BoxDecoration(
+                                                                    color: Color(
+                                                                      0xFFF99A20,
+                                                                    ),
+                                                                    shape: BoxShape
+                                                                        .circle,
+                                                                  ),
+                                                              child: Center(
+                                                                child: Text(
+                                                                  '${NotificationsStateService().unreadCount}'
+                                                                      .tr,
+                                                                  style: TextStyle(
+                                                                    fontSize:
+                                                                        9.sp,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .bold,
+                                                                    color: Colors
+                                                                        .white,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                          Positioned(
-                                            right: 0,
-                                            bottom: 0,
-                                            child: InkWell(
-                                              onTap: _openVendorDashboardProfileViewer,
-                                              child: Container(
-                                                padding: EdgeInsets.all(3.r),
-                                                decoration: const BoxDecoration(
-                                                  color: Colors.white,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                                child: Icon(
-                                                  Icons.camera_alt,
-                                                  size: 11.r,
-                                                  color: AppColors.darkGreen,
-                                                ),
-                                              ),
+                                        ),
+                                        SizedBox(height: 28.h),
+                                      ],
+                                    ),
+                                  ),
+
+                                  // Bidding Activity Card (overlapping)
+                                  Positioned(
+                                    left: 20.w,
+                                    right: 20.w,
+                                    bottom: -40.h,
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 20.w,
+                                        vertical: 16.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(
+                                          20.r,
+                                        ),
+                                        border: Border.all(
+                                          color: AppColors.cardBorder,
+                                          width: 1.w,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(
+                                              alpha: 0.07,
                                             ),
+                                            blurRadius: 14,
+                                            offset: const Offset(0, 4),
                                           ),
                                         ],
                                       ),
-                                      SizedBox(width: 14.w),
-                                      // Greeting + Name -> Profile
-                                      Expanded(
-                                        child: InkWell(
-                                          onTap: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (_) =>
-                                                    const VendorProfileScreen(),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Your bidding activity'.tr,
+                                            style: TextStyle(
+                                              fontSize: 13.sp,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppColors.secondaryText,
+                                            ),
+                                          ),
+                                          SizedBox(height: 12.h),
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceAround,
+                                            children: [
+                                              InkWell(
+                                                onTap: () {
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (_) =>
+                                                          const VendorBidsHistoryScreen(),
+                                                    ),
+                                                  );
+                                                },
+                                                child: _buildBidStat(
+                                                  value: pendingBids.toString(),
+                                                  label: 'Pending bids'.tr,
+                                                ),
                                               ),
-                                            );
-                                          },
-                                          borderRadius:
-                                              BorderRadius.circular(8.r),
+                                              _buildVerticalDivider(),
+                                              InkWell(
+                                                onTap: () {
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (_) =>
+                                                          const VendorPaymentsScreen(),
+                                                    ),
+                                                  );
+                                                },
+                                                child: _buildBidStat(
+                                                  value: acceptedBids
+                                                      .toString(),
+                                                  label: 'Accepted'.tr,
+                                                ),
+                                              ),
+                                              _buildVerticalDivider(),
+                                              _buildBidStat(
+                                                value: openListings.toString(),
+                                                label: 'Open listings'.tr,
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              SizedBox(
+                                height: 56.h,
+                              ), // space for the overlapping card
+                              // Quick Payment Shortcut Banner
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                                child: InkWell(
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const VendorPaymentsScreen(),
+                                      ),
+                                    );
+                                  },
+                                  borderRadius: BorderRadius.circular(16.r),
+                                  child: Container(
+                                    padding: EdgeInsets.all(14.w),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.darkGreen,
+                                      borderRadius: BorderRadius.circular(16.r),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppColors.darkGreen.withValues(
+                                            alpha: 0.25,
+                                          ),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          height: 42.r,
+                                          width: 42.r,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.15,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              12.r,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            Icons
+                                                .account_balance_wallet_rounded,
+                                            color: const Color(0xFFF99A20),
+                                            size: 22.r,
+                                          ),
+                                        ),
+                                        SizedBox(width: 12.w),
+                                        Expanded(
                                           child: Column(
-                                            mainAxisSize: MainAxisSize.min,
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                'Assalam-o-Alaikum',
+                                                'Send Payments for Confirmed Bids'
+                                                    .tr,
                                                 style: TextStyle(
-                                                  fontSize: 13.sp,
-                                                  fontWeight: FontWeight.w400,
-                                                  color:
-                                                      AppColors.subtitleLight,
-                                                ),
-                                              ),
-                                              SizedBox(height: 2.h),
-                                              Text(
-                                                vendorNameDisplay,
-                                                style: TextStyle(
-                                                  fontSize: 18.sp,
+                                                  fontSize: 14.sp,
                                                   fontWeight: FontWeight.bold,
                                                   color: Colors.white,
                                                 ),
                                               ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      // Notification Bell
-                                      InkWell(
-                                        onTap: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (_) =>
-                                                  const VendorNotificationsScreen(),
-                                            ),
-                                          );
-                                        },
-                                        borderRadius:
-                                            BorderRadius.circular(16.r),
-                                        child: Container(
-                                          height: 44.r,
-                                          width: 44.r,
-                                          decoration: BoxDecoration(
-                                            color: Colors.white
-                                                .withValues(alpha: 0.12),
-                                            borderRadius:
-                                                BorderRadius.circular(16.r),
-                                          ),
-                                          child: Stack(
-                                            alignment: Alignment.center,
-                                            children: [
-                                              Icon(
-                                                Icons
-                                                    .notifications_none_outlined,
-                                                size: 22.r,
-                                                color: Colors.white,
-                                              ),
-                                              if (NotificationsStateService()
-                                                      .unreadCount >
-                                                  0)
-                                                Positioned(
-                                                  top: 8.r,
-                                                  right: 8.r,
-                                                  child: Container(
-                                                    height: 15.r,
-                                                    width: 15.r,
-                                                    decoration:
-                                                        const BoxDecoration(
-                                                      color: Color(0xFFF99A20),
-                                                      shape: BoxShape.circle,
-                                                    ),
-                                                    child: Center(
-                                                      child: Text(
-                                                        '${NotificationsStateService().unreadCount}',
-                                                        style: TextStyle(
-                                                          fontSize: 9.sp,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          color: Colors.white,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
+                                              SizedBox(height: 2.h),
+                                              Text(
+                                                'Pay by percentage stage via Card or Account'
+                                                    .tr,
+                                                style: TextStyle(
+                                                  fontSize: 11.sp,
+                                                  color: Colors.white
+                                                      .withValues(alpha: 0.8),
                                                 ),
+                                              ),
                                             ],
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: 28.h),
-                                ],
-                              ),
-                            ),
-
-                            // Bidding Activity Card (overlapping)
-                            Positioned(
-                              left: 20.w,
-                              right: 20.w,
-                              bottom: -40.h,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 20.w,
-                                  vertical: 16.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(20.r),
-                                  border: Border.all(
-                                    color: AppColors.cardBorder,
-                                    width: 1.w,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.07),
-                                      blurRadius: 14,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Your bidding activity',
-                                      style: TextStyle(
-                                        fontSize: 13.sp,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.secondaryText,
-                                      ),
-                                    ),
-                                    SizedBox(height: 12.h),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
-                                      children: [
-                                        InkWell(
-                                          onTap: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (_) =>
-                                                    const VendorBidsHistoryScreen(),
-                                              ),
-                                            );
-                                          },
-                                          child: _buildBidStat(
-                                            value: pendingBids.toString(),
-                                            label: 'Pending bids',
-                                          ),
-                                        ),
-                                        _buildVerticalDivider(),
-                                        InkWell(
-                                          onTap: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (_) =>
-                                                    const VendorPaymentsScreen(),
-                                              ),
-                                            );
-                                          },
-                                          child: _buildBidStat(
-                                            value: acceptedBids.toString(),
-                                            label: 'Accepted',
-                                          ),
-                                        ),
-                                        _buildVerticalDivider(),
-                                        _buildBidStat(
-                                          value: openListings.toString(),
-                                          label: 'Open listings',
+                                        Icon(
+                                          Icons.arrow_forward_ios_rounded,
+                                          color: Colors.white,
+                                          size: 16.r,
                                         ),
                                       ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
 
-                        SizedBox(height: 56.h), // space for the overlapping card
+                              SizedBox(height: 20.h),
 
-                        // Quick Payment Shortcut Banner
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.w),
-                          child: InkWell(
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const VendorPaymentsScreen(),
-                                ),
-                              );
-                            },
-                            borderRadius: BorderRadius.circular(16.r),
-                            child: Container(
-                              padding: EdgeInsets.all(14.w),
-                              decoration: BoxDecoration(
-                                color: AppColors.darkGreen,
-                                borderRadius: BorderRadius.circular(16.r),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.darkGreen.withValues(alpha: 0.25),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    height: 42.r,
-                                    width: 42.r,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(12.r),
-                                    ),
-                                    child: Icon(
-                                      Icons.account_balance_wallet_rounded,
-                                      color: const Color(0xFFF99A20),
-                                      size: 22.r,
-                                    ),
-                                  ),
-                                  SizedBox(width: 12.w),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Send Payments for Confirmed Bids',
+                              // ==========================================
+                              // SEARCH + FILTER
+                              // ==========================================
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Container(
+                                        height: 48.h,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            14.r,
+                                          ),
+                                          border: Border.all(
+                                            color: AppColors.cardBorder,
+                                            width: 1.w,
+                                          ),
+                                        ),
+                                        child: TextField(
+                                          controller: _searchController,
+                                          onChanged: (val) {
+                                            setState(() => _searchQuery = val);
+                                          },
                                           style: TextStyle(
                                             fontSize: 14.sp,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.white,
+                                            color: AppColors.primaryText,
+                                          ),
+                                          decoration: InputDecoration(
+                                            hintText:
+                                                'Search by orchard or location'
+                                                    .tr,
+                                            hintStyle: TextStyle(
+                                              fontSize: 14.sp,
+                                              color: AppColors.placeholderColor,
+                                            ),
+                                            prefixIcon: Icon(
+                                              Icons.search_rounded,
+                                              size: 20.r,
+                                              color: AppColors.secondaryText,
+                                            ),
+                                            border: InputBorder.none,
+                                            contentPadding:
+                                                EdgeInsets.symmetric(
+                                                  horizontal: 14.w,
+                                                  vertical: 14.h,
+                                                ),
                                           ),
                                         ),
-                                        SizedBox(height: 2.h),
-                                        Text(
-                                          'Pay by percentage stage via Card or Account',
+                                      ),
+                                    ),
+                                    SizedBox(width: 10.w),
+                                    InkWell(
+                                      onTap: _showFilterBottomSheet,
+                                      borderRadius: BorderRadius.circular(14.r),
+                                      child: Container(
+                                        height: 48.h,
+                                        width: 48.h,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            14.r,
+                                          ),
+                                          border: Border.all(
+                                            color: AppColors.cardBorder,
+                                            width: 1.w,
+                                          ),
+                                        ),
+                                        child: Center(
+                                          child: Icon(
+                                            Icons.tune_rounded,
+                                            size: 20.r,
+                                            color: AppColors.primaryText,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              SizedBox(height: 14.h),
+
+                              // ==========================================
+                              // HORIZONTAL CATEGORY CHIPS
+                              // ==========================================
+                              SizedBox(
+                                height: 40.h,
+                                child: ListView.separated(
+                                  scrollDirection: Axis.horizontal,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 20.w,
+                                  ),
+                                  itemCount: _categories.length,
+                                  separatorBuilder: (_, idx) =>
+                                      SizedBox(width: 10.w),
+                                  itemBuilder: (context, index) {
+                                    final cat = _categories[index];
+                                    final isSelected = _selectedCategory == cat;
+                                    return GestureDetector(
+                                      onTap: () {
+                                        setState(() => _selectedCategory = cat);
+                                      },
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 16.w,
+                                          vertical: 8.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isSelected
+                                              ? const Color(0xFFFFF3E0)
+                                              : Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            10.r,
+                                          ),
+                                          border: Border.all(
+                                            color: isSelected
+                                                ? const Color(0xFFF99A20)
+                                                : const Color(0xFFE6E0D2),
+                                            width: isSelected ? 1.5.w : 1.w,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          cat.tr,
                                           style: TextStyle(
-                                            fontSize: 11.sp,
-                                            color: Colors.white.withValues(alpha: 0.8),
+                                            fontSize: 13.sp,
+                                            fontWeight: isSelected
+                                                ? FontWeight.w600
+                                                : FontWeight.w400,
+                                            color: isSelected
+                                                ? const Color(0xFFF99A20)
+                                                : AppColors.primaryText,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+
+                              SizedBox(height: 20.h),
+
+                              // ==========================================
+                              // AVAILABLE PRODUCE SECTION
+                              // ==========================================
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                                child: Text(
+                                  'Available produce'.tr,
+                                  style: TextStyle(
+                                    fontSize: 18.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.darkGreen,
+                                  ),
+                                ),
+                              ),
+
+                              SizedBox(height: 12.h),
+
+                              if (filtered.isEmpty)
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 20.w,
+                                    vertical: 32.h,
+                                  ),
+                                  child: Center(
+                                    child: Column(
+                                      children: [
+                                        Icon(
+                                          Icons.search_off_rounded,
+                                          size: 48.r,
+                                          color: AppColors.secondaryText,
+                                        ),
+                                        SizedBox(height: 12.h),
+                                        Text(
+                                          'No listings match your search.'.tr,
+                                          style: TextStyle(
+                                            fontSize: 14.sp,
+                                            color: AppColors.secondaryText,
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  Icon(
-                                    Icons.arrow_forward_ios_rounded,
-                                    color: Colors.white,
-                                    size: 16.r,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        SizedBox(height: 20.h),
-
-                        // ==========================================
-                        // SEARCH + FILTER
-                        // ==========================================
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.w),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  height: 48.h,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14.r),
-                                    border: Border.all(
-                                      color: AppColors.cardBorder,
-                                      width: 1.w,
-                                    ),
-                                  ),
-                                  child: TextField(
-                                    controller: _searchController,
-                                    onChanged: (val) {
-                                      setState(() => _searchQuery = val);
-                                    },
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
-                                      color: AppColors.primaryText,
-                                    ),
-                                    decoration: InputDecoration(
-                                      hintText: 'Search by orchard or location',
-                                      hintStyle: TextStyle(
-                                        fontSize: 14.sp,
-                                        color: AppColors.placeholderColor,
-                                      ),
-                                      prefixIcon: Icon(
-                                        Icons.search_rounded,
-                                        size: 20.r,
-                                        color: AppColors.secondaryText,
-                                      ),
-                                      border: InputBorder.none,
-                                      contentPadding: EdgeInsets.symmetric(
-                                        horizontal: 14.w,
-                                        vertical: 14.h,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 10.w),
-                              InkWell(
-                                onTap: _showFilterBottomSheet,
-                                borderRadius: BorderRadius.circular(14.r),
-                                child: Container(
-                                  height: 48.h,
-                                  width: 48.h,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14.r),
-                                    border: Border.all(
-                                      color: AppColors.cardBorder,
-                                      width: 1.w,
-                                    ),
-                                  ),
-                                  child: Center(
-                                    child: Icon(
-                                      Icons.tune_rounded,
-                                      size: 20.r,
-                                      color: AppColors.primaryText,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        SizedBox(height: 14.h),
-
-                        // ==========================================
-                        // HORIZONTAL CATEGORY CHIPS
-                        // ==========================================
-                        SizedBox(
-                          height: 40.h,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            padding: EdgeInsets.symmetric(horizontal: 20.w),
-                            itemCount: _categories.length,
-                            separatorBuilder: (_, idx) => SizedBox(width: 10.w),
-                            itemBuilder: (context, index) {
-                              final cat = _categories[index];
-                              final isSelected = _selectedCategory == cat;
-                              return GestureDetector(
-                                onTap: () {
-                                  setState(() => _selectedCategory = cat);
-                                },
-                                child: Container(
+                                )
+                              else
+                                Padding(
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: 16.w,
-                                    vertical: 8.h,
+                                    horizontal: 20.w,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? const Color(0xFFFFF3E0)
-                                        : Colors.white,
-                                    borderRadius: BorderRadius.circular(10.r),
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? const Color(0xFFF99A20)
-                                          : const Color(0xFFE6E0D2),
-                                      width: isSelected ? 1.5.w : 1.w,
+                                  child: Column(
+                                    children: filtered
+                                        .map(
+                                          (listing) => Padding(
+                                            padding: EdgeInsets.only(
+                                              bottom: 14.h,
+                                            ),
+                                            child: _buildProduceCard(listing),
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                ),
+
+                              SizedBox(height: 8.h),
+
+                              // ==========================================
+                              // YOUR RECENT BIDS
+                              // ==========================================
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      'Your recent bids'.tr,
+                                      style: TextStyle(
+                                        fontSize: 18.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.darkGreen,
+                                      ),
                                     ),
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                const VendorBidsHistoryScreen(),
+                                          ),
+                                        );
+                                      },
+                                      child: Text(
+                                        'See all'.tr,
+                                        style: TextStyle(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.secondaryGreen,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              SizedBox(height: 8.h),
+
+                              if (recentBids.isEmpty)
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 20.w,
                                   ),
                                   child: Text(
-                                    cat,
+                                    'No bids yet. Tap Bid on any listing to get started.'
+                                        .tr,
                                     style: TextStyle(
                                       fontSize: 13.sp,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w600
-                                          : FontWeight.w400,
-                                      color: isSelected
-                                          ? const Color(0xFFF99A20)
-                                          : AppColors.primaryText,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-
-                        SizedBox(height: 20.h),
-
-                        // ==========================================
-                        // AVAILABLE PRODUCE SECTION
-                        // ==========================================
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.w),
-                          child: Text(
-                            'Available produce',
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.darkGreen,
-                            ),
-                          ),
-                        ),
-
-                        SizedBox(height: 12.h),
-
-                        if (filtered.isEmpty)
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 20.w,
-                              vertical: 32.h,
-                            ),
-                            child: Center(
-                              child: Column(
-                                children: [
-                                  Icon(
-                                    Icons.search_off_rounded,
-                                    size: 48.r,
-                                    color: AppColors.secondaryText,
-                                  ),
-                                  SizedBox(height: 12.h),
-                                  Text(
-                                    'No listings match your search.',
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
                                       color: AppColors.secondaryText,
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                          )
-                        else
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20.w),
-                            child: Column(
-                              children: filtered
-                                  .map((listing) => Padding(
-                                        padding: EdgeInsets.only(bottom: 14.h),
-                                        child: _buildProduceCard(listing),
-                                      ))
-                                  .toList(),
-                            ),
-                          ),
-
-                        SizedBox(height: 8.h),
-
-                        // ==========================================
-                        // YOUR RECENT BIDS
-                        // ==========================================
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.w),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Your recent bids',
-                                style: TextStyle(
-                                  fontSize: 18.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.darkGreen,
+                                )
+                              else
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 20.w,
+                                  ),
+                                  child: Column(
+                                    children: recentBids
+                                        .map(
+                                          (bid) => Padding(
+                                            padding: EdgeInsets.only(
+                                              bottom: 10.h,
+                                            ),
+                                            child: _buildRecentBidCard(bid),
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
                                 ),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          const VendorBidsHistoryScreen(),
-                                    ),
-                                  );
-                                },
+
+                              SizedBox(height: 16.h),
+
+                              // Disclaimer
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 32.w),
                                 child: Text(
-                                  'See all',
+                                  'Listings and figures are sample data. The bid form uses a PKR 150,000 minimum.'
+                                      .tr,
+                                  textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.secondaryGreen,
+                                    fontSize: 11.sp,
+                                    color: AppColors.secondaryText,
+                                    height: 1.5,
                                   ),
                                 ),
                               ),
+
+                              SizedBox(height: 24.h),
                             ],
                           ),
                         ),
-
-                        SizedBox(height: 8.h),
-
-                        if (recentBids.isEmpty)
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20.w),
-                            child: Text(
-                              'No bids yet. Tap Bid on any listing to get started.',
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                color: AppColors.secondaryText,
-                              ),
-                            ),
-                          )
-                        else
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20.w),
-                            child: Column(
-                              children: recentBids
-                                  .map((bid) => Padding(
-                                        padding: EdgeInsets.only(bottom: 10.h),
-                                        child: _buildRecentBidCard(bid),
-                                      ))
-                                  .toList(),
-                            ),
-                          ),
-
-                        SizedBox(height: 16.h),
-
-                        // Disclaimer
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 32.w),
-                          child: Text(
-                            'Listings and figures are sample data. The bid form uses a PKR 150,000 minimum.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              color: AppColors.secondaryText,
-                              height: 1.5,
-                            ),
-                          ),
-                        ),
-
-                        SizedBox(height: 24.h),
-                      ],
+                      ),
                     ),
+                  ],
+                ),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: ScrollAwarePinnedHeader(
+                    scrollOffset: _headerScrollOffset,
+                    backgroundColor: AppColors.darkGreen,
+                    toolbarHeight: 64.h,
+                    contentPadding: EdgeInsets.only(
+                      top: 14.h,
+                      left: 20.w,
+                      right: 20.w,
+                    ),
+                    child: _buildPinnedVendorHeader(),
                   ),
                 ),
               ],
@@ -1166,6 +1345,160 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildPinnedVendorHeader() {
+    final profileService = ProfileStateService();
+    final vendorImageFile = profileService.profileImageFile;
+    final vendorNameDisplay = profileService.userName.contains('Grower')
+        ? 'Al-Noor Traders'
+        : profileService.userName;
+    final unreadCount = NotificationsStateService().unreadCount;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        InkWell(
+          onTap: _openVendorDashboardProfileViewer,
+          borderRadius: BorderRadius.circular(25.r),
+          child: Stack(
+            children: [
+              Container(
+                height: 50.r,
+                width: 50.r,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF99A20),
+                  shape: BoxShape.circle,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(25.r),
+                  child: vendorImageFile != null
+                      ? Image.file(
+                          vendorImageFile,
+                          fit: BoxFit.cover,
+                          width: 50.r,
+                          height: 50.r,
+                        )
+                      : Center(
+                          child: Text(
+                            'AN'.tr,
+                            style: TextStyle(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: EdgeInsets.all(3.r),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.camera_alt,
+                    size: 11.r,
+                    color: AppColors.darkGreen,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(width: 14.w),
+        Expanded(
+          child: InkWell(
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const VendorProfileScreen()),
+              );
+            },
+            borderRadius: BorderRadius.circular(8.r),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  LanguageStateService().tr('Assalam-o-Alaikum'),
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.subtitleLight,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  vendorNameDisplay,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        InkWell(
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const VendorNotificationsScreen(),
+              ),
+            );
+          },
+          borderRadius: BorderRadius.circular(16.r),
+          child: Container(
+            height: 44.r,
+            width: 44.r,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(16.r),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(
+                  Icons.notifications_none_outlined,
+                  size: 22.r,
+                  color: Colors.white,
+                ),
+                if (unreadCount > 0)
+                  Positioned(
+                    top: 8.r,
+                    right: 8.r,
+                    child: Container(
+                      height: 15.r,
+                      width: 15.r,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF99A20),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text(
+                          '$unreadCount'.tr,
+                          style: TextStyle(
+                            fontSize: 9.sp,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -1240,7 +1573,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                               borderRadius: BorderRadius.circular(6.r),
                             ),
                             child: Text(
-                              'AI-scanned',
+                              'AI-scanned'.tr,
                               style: TextStyle(
                                 fontSize: 11.sp,
                                 fontWeight: FontWeight.w600,
@@ -1261,7 +1594,8 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                         ),
                         SizedBox(width: 2.w),
                         Text(
-                          '${listing.location} · ~${_formatCount(listing.estimatedFruitCount)} fruits (AI estimate)',
+                          '${listing.location} · ~${_formatCount(listing.estimatedFruitCount)} fruits (AI estimate)'
+                              .tr,
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: AppColors.secondaryText,
@@ -1284,18 +1618,18 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
               value: listing.ripenessPercentage / 100,
               minHeight: 8.h,
               backgroundColor: AppColors.cardBorder,
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF99A20)),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFFF99A20),
+              ),
             ),
           ),
 
           SizedBox(height: 6.h),
 
           Text(
-            'Ripe ${listing.ripenessPercentage.toInt()}% · Visibly healthy ${listing.healthyPercentage.toInt()}%',
-            style: TextStyle(
-              fontSize: 12.sp,
-              color: AppColors.secondaryText,
-            ),
+            'Ripe ${listing.ripenessPercentage.toInt()}% · Visibly healthy ${listing.healthyPercentage.toInt()}%'
+                .tr,
+            style: TextStyle(fontSize: 12.sp, color: AppColors.secondaryText),
           ),
 
           SizedBox(height: 14.h),
@@ -1313,7 +1647,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Asking',
+                      'Asking'.tr,
                       style: TextStyle(
                         fontSize: 11.sp,
                         color: AppColors.secondaryText,
@@ -1321,7 +1655,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                     ),
                     SizedBox(height: 2.h),
                     Text(
-                      'PKR ${_formatAmount(listing.askingPrice)}',
+                      'PKR ${_formatAmount(listing.askingPrice)}'.tr,
                       style: TextStyle(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.bold,
@@ -1336,7 +1670,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Min bid',
+                      'Min bid'.tr,
                       style: TextStyle(
                         fontSize: 11.sp,
                         color: AppColors.secondaryText,
@@ -1344,7 +1678,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                     ),
                     SizedBox(height: 2.h),
                     Text(
-                      'PKR ${_formatAmount(listing.minimumBid)}',
+                      'PKR ${_formatAmount(listing.minimumBid)}'.tr,
                       style: TextStyle(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.bold,
@@ -1380,7 +1714,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                     ],
                   ),
                   child: Text(
-                    'Bid',
+                    'Bid'.tr,
                     style: TextStyle(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.bold,
@@ -1452,7 +1786,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  'PKR ${_formatAmount(bid.bidAmount)}',
+                  'PKR ${_formatAmount(bid.bidAmount)}'.tr,
                   style: TextStyle(
                     fontSize: 13.sp,
                     color: AppColors.secondaryText,
@@ -1468,7 +1802,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
               borderRadius: BorderRadius.circular(20.r),
             ),
             child: Text(
-              statusLabel,
+              statusLabel.tr,
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w600,
@@ -1497,23 +1831,14 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
         ),
         SizedBox(height: 2.h),
         Text(
-          label,
-          style: TextStyle(
-            fontSize: 11.sp,
-            color: AppColors.secondaryText,
-          ),
+          label.tr,
+          style: TextStyle(fontSize: 11.sp, color: AppColors.secondaryText),
         ),
       ],
     );
   }
 
   Widget _buildVerticalDivider() {
-    return Container(
-      height: 32.h,
-      width: 1.w,
-      color: AppColors.cardBorder,
-    );
+    return Container(height: 32.h, width: 1.w, color: AppColors.cardBorder);
   }
-
 }
-

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/payments_state_service.dart';
 import '../../../marketplace/presentation/screens/received_bids_screen.dart';
@@ -19,10 +21,9 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
 
   String _formatAmount(double amount) {
     final regex = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
-    return amount.toStringAsFixed(0).replaceAllMapped(
-          regex,
-          (match) => '${match[1]},',
-        );
+    return amount
+        .toStringAsFixed(0)
+        .replaceAllMapped(regex, (match) => '${match[1]},');
   }
 
   void _showSendReminderDialog() {
@@ -34,7 +35,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
         ),
         backgroundColor: Colors.white,
         title: Text(
-          'Send payment reminder?',
+          'Send payment reminder?'.tr,
           style: TextStyle(
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
@@ -42,7 +43,8 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
           ),
         ),
         content: Text(
-          'This is a demo reminder for Al-Noor Traders regarding the advance payment of PKR 54,600.',
+          'This is a demo reminder for Al-Noor Traders regarding the advance payment of PKR 54,600.'
+              .tr,
           style: TextStyle(
             fontSize: 14.sp,
             color: AppColors.secondaryText,
@@ -53,7 +55,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(
-              'Cancel',
+              'Cancel'.tr,
               style: TextStyle(
                 fontSize: 14.sp,
                 color: AppColors.secondaryText,
@@ -71,15 +73,15 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
             onPressed: () {
               Navigator.of(context).pop();
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Demo reminder action completed.'),
+                SnackBar(
+                  content: Text('Demo reminder action completed.'.tr),
                   backgroundColor: AppColors.darkGreen,
                   duration: Duration(seconds: 2),
                 ),
               );
             },
             child: Text(
-              'Send reminder',
+              'Send reminder'.tr,
               style: TextStyle(
                 fontSize: 14.sp,
                 color: Colors.white,
@@ -94,7 +96,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnimatedBuilder(
       animation: PaymentsStateService(),
@@ -133,9 +135,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                     right: 20.w,
                     bottom: 16.h,
                   ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.warmCream,
-                  ),
+                  decoration: const BoxDecoration(color: AppColors.warmCream),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -161,7 +161,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                         ),
                       ),
                       Text(
-                        'Payment schedule',
+                        'Payment schedule'.tr,
                         style: TextStyle(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
@@ -178,9 +178,11 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                 // ==========================================
                 Expanded(
                   child: ListView(
-                    physics: const BouncingScrollPhysics(),
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+                    physics: const ClampingScrollPhysics(),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20.w,
+                      vertical: 8.h,
+                    ),
                     children: [
                       // Payment Summary Card
                       Container(
@@ -204,7 +206,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Kinnow Block A · Al-Noor Traders',
+                              'Kinnow Block A · Al-Noor Traders'.tr,
                               style: TextStyle(
                                 fontSize: 14.sp,
                                 color: AppColors.secondaryText,
@@ -212,7 +214,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                             ),
                             SizedBox(height: 6.h),
                             Text(
-                              'PKR ${_formatAmount(contractDisplay)}',
+                              'PKR ${_formatAmount(contractDisplay)}'.tr,
                               style: TextStyle(
                                 fontSize: 26.sp,
                                 fontWeight: FontWeight.bold,
@@ -230,15 +232,14 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                                 child: FractionallySizedBox(
                                   alignment: Alignment.centerLeft,
                                   widthFactor: (pctPaid / 100).clamp(0.0, 1.0),
-                                  child: Container(
-                                    color: AppColors.darkGreen,
-                                  ),
+                                  child: Container(color: AppColors.darkGreen),
                                 ),
                               ),
                             ),
                             SizedBox(height: 12.h),
                             Text(
-                              '${pctPaid.toStringAsFixed(0)}% paid. Contract schedule synced with active deals.',
+                              '${pctPaid.toStringAsFixed(0)}% paid. Contract schedule synced with active deals.'
+                                  .tr,
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 color: AppColors.secondaryText,
@@ -249,111 +250,114 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                         ),
                       ),
 
-                  SizedBox(height: 20.h),
+                      SizedBox(height: 20.h),
 
-                  // Payment Timeline Stages
-                  _buildTimelineStage(
-                    number: '1',
-                    isOrangeNumber: true,
-                    title: 'Advance (30%)',
-                    amountAndDesc: 'PKR 54,600 · On acceptance',
-                    badgeLabel: 'Due',
-                    isDueBadge: true,
-                    showReminderButton: true,
+                      // Payment Timeline Stages
+                      _buildTimelineStage(
+                        number: '1',
+                        isOrangeNumber: true,
+                        title: 'Advance (30%)'.tr,
+                        amountAndDesc: 'PKR 54,600 · On acceptance',
+                        badgeLabel: 'Due',
+                        isDueBadge: true,
+                        showReminderButton: true,
+                      ),
+
+                      SizedBox(height: 16.h),
+
+                      _buildTimelineStage(
+                        number: '2',
+                        isOrangeNumber: false,
+                        title: 'Harvest (40%)'.tr,
+                        amountAndDesc: 'PKR 72,800 · At harvest',
+                        badgeLabel: 'Upcoming',
+                        isDueBadge: false,
+                        showReminderButton: false,
+                      ),
+
+                      SizedBox(height: 16.h),
+
+                      _buildTimelineStage(
+                        number: '3',
+                        isOrangeNumber: false,
+                        title: 'Final (30%)'.tr,
+                        amountAndDesc: 'PKR 54,600 · On delivery',
+                        badgeLabel: 'Upcoming',
+                        isDueBadge: false,
+                        showReminderButton: false,
+                      ),
+
+                      SizedBox(height: 28.h),
+                    ],
                   ),
-
-                  SizedBox(height: 16.h),
-
-                  _buildTimelineStage(
-                    number: '2',
-                    isOrangeNumber: false,
-                    title: 'Harvest (40%)',
-                    amountAndDesc: 'PKR 72,800 · At harvest',
-                    badgeLabel: 'Upcoming',
-                    isDueBadge: false,
-                    showReminderButton: false,
-                  ),
-
-                  SizedBox(height: 16.h),
-
-                  _buildTimelineStage(
-                    number: '3',
-                    isOrangeNumber: false,
-                    title: 'Final (30%)',
-                    amountAndDesc: 'PKR 54,600 · On delivery',
-                    badgeLabel: 'Upcoming',
-                    isDueBadge: false,
-                    showReminderButton: false,
-                  ),
-
-                  SizedBox(height: 28.h),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
 
-        // ==========================================
-        // 3. FIXED BOTTOM NAVIGATION BAR
-        // ==========================================
-        bottomNavigationBar: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(24.r),
-              topRight: Radius.circular(24.r),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 16,
-                offset: const Offset(0, -4),
-              ),
-            ],
-          ),
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _buildBottomNavItem(
-                    index: 0,
-                    iconData: Icons.home_outlined,
-                    activeIconData: Icons.home_rounded,
-                    label: 'Home',
-                  ),
-                  _buildBottomNavItem(
-                    index: 1,
-                    iconData: Icons.access_time_outlined,
-                    activeIconData: Icons.access_time_filled_rounded,
-                    label: 'History',
-                  ),
-                  // Center Elevated Scan Action
-                  _buildCenterScanNavItem(),
-                  _buildBottomNavItem(
-                    index: 3,
-                    iconData: Icons.local_offer_outlined,
-                    activeIconData: Icons.local_offer_rounded,
-                    label: 'Bids',
-                  ),
-                  _buildBottomNavItem(
-                    index: 4,
-                    iconData: Icons.person_outline_rounded,
-                    activeIconData: Icons.person_rounded,
-                    label: 'Profile',
+            // ==========================================
+            // 3. FIXED BOTTOM NAVIGATION BAR
+            // ==========================================
+            bottomNavigationBar: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(24.r),
+                  topRight: Radius.circular(24.r),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 16,
+                    offset: const Offset(0, -4),
                   ),
                 ],
               ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 8.h,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildBottomNavItem(
+                        index: 0,
+                        iconData: Icons.home_outlined,
+                        activeIconData: Icons.home_rounded,
+                        label: 'Home'.tr,
+                      ),
+                      _buildBottomNavItem(
+                        index: 1,
+                        iconData: Icons.access_time_outlined,
+                        activeIconData: Icons.access_time_filled_rounded,
+                        label: 'History'.tr,
+                      ),
+                      // Center Elevated Scan Action
+                      _buildCenterScanNavItem(),
+                      _buildBottomNavItem(
+                        index: 3,
+                        iconData: Icons.local_offer_outlined,
+                        activeIconData: Icons.local_offer_rounded,
+                        label: 'Bids'.tr,
+                      ),
+                      _buildBottomNavItem(
+                        index: 4,
+                        iconData: Icons.person_outline_rounded,
+                        activeIconData: Icons.person_rounded,
+                        label: 'Profile'.tr,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
-  },
-);
-}
+  }
 
   Widget _buildTimelineStage({
     required String number,
@@ -398,10 +402,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20.r),
-              border: Border.all(
-                color: AppColors.cardBorder,
-                width: 1.w,
-              ),
+              border: Border.all(color: AppColors.cardBorder, width: 1.w),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.04),
@@ -419,7 +420,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        title,
+                        title.tr,
                         style: TextStyle(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.bold,
@@ -439,7 +440,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Text(
-                        badgeLabel,
+                        badgeLabel.tr,
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.bold,
@@ -480,7 +481,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
                       ),
                       onPressed: _showSendReminderDialog,
                       child: Text(
-                        'Send reminder',
+                        'Send reminder'.tr,
                         style: TextStyle(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.bold,
@@ -510,24 +511,20 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
       onTap: () {
         if (index == 0) {
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (_) => const GrowerDashboardScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const GrowerDashboardScreen()),
             (route) => false,
           );
         } else if (index == 3) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ReceivedBidsScreen(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ReceivedBidsScreen()));
         } else if (index == 4) {
           Navigator.of(context).pop();
         } else {
           setState(() => _selectedBottomIndex = index);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Demo mode: $label tab is not connected yet.'),
+              content: Text('Demo mode: $label tab is not connected yet.'.tr),
               duration: const Duration(seconds: 1),
             ),
           );
@@ -550,7 +547,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              label,
+              label.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
@@ -568,11 +565,8 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
   Widget _buildCenterScanNavItem() {
     return InkWell(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const ScanOrchardScreen(),
-          ),
-        );
+        Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ScanOrchardScreen()));
       },
       borderRadius: BorderRadius.circular(18.r),
       child: Container(
@@ -598,7 +592,7 @@ class _PaymentScheduleScreenState extends State<PaymentScheduleScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              'Scan',
+              'Scan'.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.bold,

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
-
+import '../../../../core/utils/system_insets.dart';
+import '../../../../core/services/profile_state_service.dart';
 import '../../data/repositories/auth_repository.dart';
 import 'otp_verification_screen.dart';
 
@@ -15,8 +18,7 @@ class VendorCreateAccountScreen extends StatefulWidget {
       _VendorCreateAccountScreenState();
 }
 
-class _VendorCreateAccountScreenState
-    extends State<VendorCreateAccountScreen> {
+class _VendorCreateAccountScreenState extends State<VendorCreateAccountScreen> {
   final _formKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
   final _businessNameController = TextEditingController();
@@ -54,9 +56,10 @@ class _VendorCreateAccountScreenState
     if (!isFormValid || !_agreedToTerms) {
       if (!_agreedToTerms) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Please agree to the Terms of Service and Privacy Policy to continue.',
+              'Please agree to the Terms of Service and Privacy Policy to continue.'
+                  .tr,
             ),
             backgroundColor: AppColors.errorRed,
             duration: Duration(seconds: 2),
@@ -76,7 +79,7 @@ class _VendorCreateAccountScreenState
       final phone = _phoneController.text.trim();
       final location = _locationController.text.trim();
 
-      await AuthRepository().signUp(
+      final user = await AuthRepository().signUp(
         email: email,
         password: password,
         fullName: fullName,
@@ -86,11 +89,21 @@ class _VendorCreateAccountScreenState
         role: 'vendor',
       );
 
+      final displayName = businessName.isNotEmpty
+          ? businessName
+          : (fullName.isNotEmpty ? fullName : user.name);
+
+      await ProfileStateService().updateProfile(
+        name: displayName,
+        email: email,
+        phone: phone,
+      );
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Vendor account registered successfully!'),
+        SnackBar(
+          content: Text('Vendor account registered successfully!'.tr),
           backgroundColor: AppColors.darkGreen,
           duration: Duration(seconds: 2),
         ),
@@ -101,6 +114,7 @@ class _VendorCreateAccountScreenState
           builder: (_) => OtpVerificationScreen(
             role: 'Vendor',
             email: email,
+            pendingToken: user.token,
           ),
         ),
       );
@@ -108,7 +122,7 @@ class _VendorCreateAccountScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Registration failed: ${e.toString()}'),
+          content: Text('Registration failed: ${e.toString()}'.tr),
           backgroundColor: AppColors.errorRed,
           duration: const Duration(seconds: 3),
         ),
@@ -121,7 +135,7 @@ class _VendorCreateAccountScreenState
   void _showDemoMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(message.tr),
         backgroundColor: AppColors.secondaryGreen,
         duration: const Duration(seconds: 2),
       ),
@@ -130,19 +144,22 @@ class _VendorCreateAccountScreenState
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light, // White status bar icons on Android
-        statusBarBrightness: Brightness.dark,      // White status bar text on iOS
+        statusBarIconBrightness:
+            Brightness.light, // White status bar icons on Android
+        statusBarBrightness: Brightness.dark, // White status bar text on iOS
       ),
       child: Scaffold(
-        backgroundColor: AppColors.warmCream,
-        body: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
+        backgroundColor: AppColors.darkGreen,
+        body: safeAreaBelowStatusBar(
+          context,
+          ColoredBox(
+            color: AppColors.warmCream,
+            child: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: Column(
             children: [
               // ==========================================
               // 1. GREEN HEADER SECTION (~230 px height)
@@ -158,7 +175,7 @@ class _VendorCreateAccountScreenState
                 ),
                 child: Padding(
                   padding: EdgeInsets.only(
-                    top: topPadding > 0 ? topPadding + 8.h : 16.h,
+                    top: 8.h,
                     left: 20.w,
                     right: 20.w,
                   ),
@@ -209,7 +226,7 @@ class _VendorCreateAccountScreenState
 
                       // Main Heading
                       Text(
-                        'Create your vendor account',
+                        'Create your vendor account'.tr,
                         style: TextStyle(
                           fontSize: 25.sp,
                           fontWeight: FontWeight.w700,
@@ -222,7 +239,7 @@ class _VendorCreateAccountScreenState
 
                       // Subtitle
                       Text(
-                        'Connect with growers and discover fresh produce',
+                        'Connect with growers and discover fresh produce'.tr,
                         style: TextStyle(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w400,
@@ -279,12 +296,12 @@ class _VendorCreateAccountScreenState
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: _buildInputDecoration(
-                                  hintText: 'Enter your full name',
+                                  hintText: 'Enter your full name'.tr,
                                   iconData: Icons.person_outline_rounded,
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Please enter your full name.';
+                                    return 'Please enter your full name.'.tr;
                                   }
                                   return null;
                                 },
@@ -295,7 +312,10 @@ class _VendorCreateAccountScreenState
                               // ----------------------------------------
                               // FIELD 2 — BUSINESS NAME
                               // ----------------------------------------
-                              _buildFieldLabel('Business name', isRequired: true),
+                              _buildFieldLabel(
+                                'Business name',
+                                isRequired: true,
+                              ),
                               SizedBox(height: 8.h),
                               TextFormField(
                                 controller: _businessNameController,
@@ -304,12 +324,13 @@ class _VendorCreateAccountScreenState
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: _buildInputDecoration(
-                                  hintText: 'Enter your business name',
+                                  hintText: 'Enter your business name'.tr,
                                   iconData: Icons.storefront_outlined,
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Please enter your business name.';
+                                    return 'Please enter your business name.'
+                                        .tr;
                                   }
                                   return null;
                                 },
@@ -320,7 +341,10 @@ class _VendorCreateAccountScreenState
                               // ----------------------------------------
                               // FIELD 3 — EMAIL ADDRESS
                               // ----------------------------------------
-                              _buildFieldLabel('Email address', isRequired: true),
+                              _buildFieldLabel(
+                                'Email address',
+                                isRequired: true,
+                              ),
                               SizedBox(height: 8.h),
                               TextFormField(
                                 controller: _emailController,
@@ -331,15 +355,18 @@ class _VendorCreateAccountScreenState
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: _buildInputDecoration(
-                                  hintText: 'name@example.com',
+                                  hintText: 'name@example.com'.tr,
                                   iconData: Icons.mail_outline_rounded,
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Please enter your email address.';
+                                    return 'Please enter your email address.'
+                                        .tr;
                                   }
-                                  if (!value.contains('@') || !value.contains('.')) {
-                                    return 'Please enter a valid email address.';
+                                  if (!value.contains('@') ||
+                                      !value.contains('.')) {
+                                    return 'Please enter a valid email address.'
+                                        .tr;
                                   }
                                   return null;
                                 },
@@ -350,8 +377,10 @@ class _VendorCreateAccountScreenState
                               // ----------------------------------------
                               // FIELD 4 — PHONE NUMBER (OPTIONAL)
                               // ----------------------------------------
-                              _buildFieldLabel('Phone number (optional)',
-                                  isRequired: false),
+                              _buildFieldLabel(
+                                'Phone number (optional)',
+                                isRequired: false,
+                              ),
                               SizedBox(height: 8.h),
                               TextFormField(
                                 controller: _phoneController,
@@ -361,7 +390,7 @@ class _VendorCreateAccountScreenState
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: _buildInputDecoration(
-                                  hintText: 'Enter your phone number',
+                                  hintText: 'Enter your phone number'.tr,
                                   iconData: Icons.phone_outlined,
                                 ),
                               ),
@@ -371,8 +400,10 @@ class _VendorCreateAccountScreenState
                               // ----------------------------------------
                               // FIELD 5 — BUSINESS LOCATION (OPTIONAL)
                               // ----------------------------------------
-                              _buildFieldLabel('Business location (optional)',
-                                  isRequired: false),
+                              _buildFieldLabel(
+                                'Business location (optional)',
+                                isRequired: false,
+                              ),
                               SizedBox(height: 8.h),
                               TextFormField(
                                 controller: _locationController,
@@ -381,7 +412,7 @@ class _VendorCreateAccountScreenState
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: _buildInputDecoration(
-                                  hintText: 'City or area',
+                                  hintText: 'City or area'.tr,
                                   iconData: Icons.location_on_outlined,
                                 ),
                               ),
@@ -401,7 +432,7 @@ class _VendorCreateAccountScreenState
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: _buildInputDecoration(
-                                  hintText: 'Create a password',
+                                  hintText: 'Create a password'.tr,
                                   iconData: Icons.lock_outline_rounded,
                                   suffixIcon: IconButton(
                                     icon: Icon(
@@ -420,10 +451,11 @@ class _VendorCreateAccountScreenState
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Please create a password.';
+                                    return 'Please create a password.'.tr;
                                   }
                                   if (value.trim().length < 8) {
-                                    return 'Password must contain at least 8 characters.';
+                                    return 'Password must contain at least 8 characters.'
+                                        .tr;
                                   }
                                   return null;
                                 },
@@ -434,7 +466,10 @@ class _VendorCreateAccountScreenState
                               // ----------------------------------------
                               // FIELD 7 — CONFIRM PASSWORD
                               // ----------------------------------------
-                              _buildFieldLabel('Confirm password', isRequired: true),
+                              _buildFieldLabel(
+                                'Confirm password',
+                                isRequired: true,
+                              ),
                               SizedBox(height: 8.h),
                               TextFormField(
                                 controller: _confirmPasswordController,
@@ -444,7 +479,7 @@ class _VendorCreateAccountScreenState
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: _buildInputDecoration(
-                                  hintText: 'Re-enter your password',
+                                  hintText: 'Re-enter your password'.tr,
                                   iconData: Icons.lock_outline_rounded,
                                   suffixIcon: IconButton(
                                     icon: Icon(
@@ -464,10 +499,10 @@ class _VendorCreateAccountScreenState
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Please confirm your password.';
+                                    return 'Please confirm your password.'.tr;
                                   }
                                   if (value != _passwordController.text) {
-                                    return 'Passwords do not match.';
+                                    return 'Passwords do not match.'.tr;
                                   }
                                   return null;
                                 },
@@ -477,7 +512,8 @@ class _VendorCreateAccountScreenState
 
                               // Password Guidance Helper Text
                               Text(
-                                'Use at least 8 characters for your password.',
+                                'Use at least 8 characters for your password.'
+                                    .tr,
                                 style: TextStyle(
                                   fontSize: 12.sp,
                                   color: AppColors.secondaryText,
@@ -505,12 +541,15 @@ class _VendorCreateAccountScreenState
                                         width: 1.5.w,
                                       ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(4.r),
+                                        borderRadius: BorderRadius.circular(
+                                          4.r,
+                                        ),
                                       ),
                                       onChanged: (val) {
                                         setState(() {
                                           _agreedToTerms = val ?? false;
-                                          if (_agreedToTerms) _showTermsError = false;
+                                          if (_agreedToTerms)
+                                            _showTermsError = false;
                                         });
                                       },
                                     ),
@@ -521,14 +560,15 @@ class _VendorCreateAccountScreenState
                                       onTap: () {
                                         setState(() {
                                           _agreedToTerms = !_agreedToTerms;
-                                          if (_agreedToTerms) _showTermsError = false;
+                                          if (_agreedToTerms)
+                                            _showTermsError = false;
                                         });
                                       },
                                       child: Text.rich(
                                         TextSpan(
                                           children: [
                                             TextSpan(
-                                              text: 'I agree to the ',
+                                              text: 'I agree to the '.tr,
                                               style: TextStyle(
                                                 fontSize: 12.sp,
                                                 color: AppColors.secondaryText,
@@ -540,17 +580,18 @@ class _VendorCreateAccountScreenState
                                                   'Terms of Service page will be available later.',
                                                 ),
                                                 child: Text(
-                                                  'Terms of Service',
+                                                  'Terms of Service'.tr,
                                                   style: TextStyle(
                                                     fontSize: 12.sp,
                                                     fontWeight: FontWeight.w700,
-                                                    color: AppColors.secondaryGreen,
+                                                    color: AppColors
+                                                        .secondaryGreen,
                                                   ),
                                                 ),
                                               ),
                                             ),
                                             TextSpan(
-                                              text: ' and ',
+                                              text: ' and '.tr,
                                               style: TextStyle(
                                                 fontSize: 12.sp,
                                                 color: AppColors.secondaryText,
@@ -562,11 +603,12 @@ class _VendorCreateAccountScreenState
                                                   'Privacy Policy page will be available later.',
                                                 ),
                                                 child: Text(
-                                                  'Privacy Policy.',
+                                                  'Privacy Policy.'.tr,
                                                   style: TextStyle(
                                                     fontSize: 12.sp,
                                                     fontWeight: FontWeight.w700,
-                                                    color: AppColors.secondaryGreen,
+                                                    color: AppColors
+                                                        .secondaryGreen,
                                                   ),
                                                 ),
                                               ),
@@ -582,7 +624,7 @@ class _VendorCreateAccountScreenState
                               if (_showTermsError) ...[
                                 SizedBox(height: 6.h),
                                 Text(
-                                  'You must agree to the terms to register.',
+                                  'You must agree to the terms to register.'.tr,
                                   style: TextStyle(
                                     fontSize: 12.sp,
                                     color: AppColors.errorRed,
@@ -603,24 +645,28 @@ class _VendorCreateAccountScreenState
                                     backgroundColor: AppColors.darkGreen,
                                     foregroundColor: Colors.white,
                                     elevation: 2,
-                                    shadowColor: Colors.black.withValues(alpha: 0.15),
+                                    shadowColor: Colors.black.withValues(
+                                      alpha: 0.15,
+                                    ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(14.r),
                                     ),
                                   ),
-                                  onPressed:
-                                      _isLoading ? null : _handleCreateAccount,
+                                  onPressed: _isLoading
+                                      ? null
+                                      : _handleCreateAccount,
                                   child: _isLoading
                                       ? SizedBox(
                                           height: 20.r,
                                           width: 20.r,
-                                          child: const CircularProgressIndicator(
-                                            color: Colors.white,
-                                            strokeWidth: 2,
-                                          ),
+                                          child:
+                                              const CircularProgressIndicator(
+                                                color: Colors.white,
+                                                strokeWidth: 2,
+                                              ),
                                         )
                                       : Text(
-                                          'Create account',
+                                          'Create account'.tr,
                                           style: TextStyle(
                                             fontSize: 15.sp,
                                             fontWeight: FontWeight.w700,
@@ -648,7 +694,8 @@ class _VendorCreateAccountScreenState
                                       TextSpan(
                                         children: [
                                           TextSpan(
-                                            text: 'Already have an account? ',
+                                            text:
+                                                'Already have an account? '.tr,
                                             style: TextStyle(
                                               fontSize: 13.sp,
                                               fontWeight: FontWeight.w400,
@@ -656,7 +703,7 @@ class _VendorCreateAccountScreenState
                                             ),
                                           ),
                                           TextSpan(
-                                            text: 'Sign in',
+                                            text: 'Sign in'.tr,
                                             style: TextStyle(
                                               fontSize: 13.sp,
                                               fontWeight: FontWeight.w700,
@@ -682,7 +729,8 @@ class _VendorCreateAccountScreenState
                       Center(
                         child: InkWell(
                           onTap: () => Navigator.of(context).popUntil(
-                            (route) => route.isFirst || route.settings.name == '/',
+                            (route) =>
+                                route.isFirst || route.settings.name == '/',
                           ),
                           borderRadius: BorderRadius.circular(8.r),
                           child: Padding(
@@ -691,7 +739,7 @@ class _VendorCreateAccountScreenState
                               vertical: 8.h,
                             ),
                             child: Text(
-                              'Change role',
+                              'Change role'.tr,
                               style: TextStyle(
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.w600,
@@ -709,6 +757,8 @@ class _VendorCreateAccountScreenState
               ),
             ],
           ),
+        ),
+        ),
         ),
       ),
     );
@@ -728,7 +778,7 @@ class _VendorCreateAccountScreenState
           ),
           if (isRequired)
             TextSpan(
-              text: ' *',
+              text: ' *'.tr,
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
@@ -747,49 +797,27 @@ class _VendorCreateAccountScreenState
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: TextStyle(
-        fontSize: 15.sp,
-        color: AppColors.placeholderColor,
-      ),
-      prefixIcon: Icon(
-        iconData,
-        size: 20.r,
-        color: AppColors.iconColor,
-      ),
+      hintStyle: TextStyle(fontSize: 15.sp, color: AppColors.placeholderColor),
+      prefixIcon: Icon(iconData, size: 20.r, color: AppColors.iconColor),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: Colors.white,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 14.w,
-        vertical: 15.h,
-      ),
+      contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 15.h),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.cardBorder, width: 1.w),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.cardBorder, width: 1.w),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.secondaryGreen,
-          width: 1.5.w,
-        ),
+        borderSide: BorderSide(color: AppColors.secondaryGreen, width: 1.5.w),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.errorRed,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.errorRed, width: 1.w),
       ),
     );
   }

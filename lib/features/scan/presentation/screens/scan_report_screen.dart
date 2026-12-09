@@ -1,8 +1,11 @@
 import 'dart:io';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../home/presentation/screens/grower_dashboard_screen.dart';
 import '../../../home/presentation/screens/profile_screen.dart';
@@ -31,7 +34,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
   void _showDemoMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(message.tr),
         backgroundColor: AppColors.darkGreen,
         duration: const Duration(seconds: 2),
       ),
@@ -64,7 +67,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
               ),
             ),
             Text(
-              'Share Scan Report',
+              'Share Scan Report'.tr,
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
@@ -73,28 +76,30 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
             ),
             SizedBox(height: 6.h),
             Text(
-              'ORIVIS AI Assessment Report summary for ${widget.orchardName}',
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: AppColors.secondaryText,
-              ),
+              'ORIVIS AI Assessment Report summary for ${widget.orchardName}'
+                  .tr,
+              style: TextStyle(fontSize: 13.sp, color: AppColors.secondaryText),
             ),
             SizedBox(height: 16.h),
             ListTile(
-              leading: const Icon(Icons.copy_rounded, color: AppColors.darkGreen),
-              title: const Text('Copy Text Summary'),
-              subtitle: const Text('Copy report text to clipboard'),
+              leading: const Icon(
+                Icons.copy_rounded,
+                color: AppColors.darkGreen,
+              ),
+              title: Text('Copy Text Summary'.tr),
+              subtitle: Text('Copy report text to clipboard'.tr),
               onTap: () {
                 Navigator.of(ctx).pop();
                 Clipboard.setData(
                   ClipboardData(
                     text:
-                        'ORIVIS Scan Report (${widget.orchardName}):\nFruit Count: 1,248 fruits\nRipeness: Ripe 52%, Partially Ripe 28%, Unripe 12%, Overripe 8%\nHealth: 86% healthy\nEstimated Crop Value: PKR 180,000 - 220,000',
+                        'ORIVIS Scan Report (${widget.orchardName}):\nFruit Count: 1,248 fruits\nRipeness: Ripe 52%, Partially Ripe 28%, Unripe 12%, Overripe 8%\nHealth: 86% healthy\nEstimated Crop Value: PKR 180,000 - 220,000'
+                            .tr,
                   ),
                 );
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Report summary copied to clipboard.'),
+                  SnackBar(
+                    content: Text('Report summary copied to clipboard.'.tr),
                     backgroundColor: AppColors.darkGreen,
                     duration: Duration(seconds: 2),
                   ),
@@ -102,14 +107,17 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.picture_as_pdf_outlined, color: AppColors.darkGreen),
-              title: const Text('Export PDF Report'),
-              subtitle: const Text('Download printable PDF document'),
+              leading: const Icon(
+                Icons.picture_as_pdf_outlined,
+                color: AppColors.darkGreen,
+              ),
+              title: Text('Export PDF Report'.tr),
+              subtitle: Text('Download printable PDF document'.tr),
               onTap: () {
                 Navigator.of(ctx).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('PDF report generated and saved.'),
+                  SnackBar(
+                    content: Text('PDF report generated and saved.'.tr),
                     backgroundColor: AppColors.darkGreen,
                     duration: Duration(seconds: 2),
                   ),
@@ -124,7 +132,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -138,7 +146,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
+                physics: const ClampingScrollPhysics(),
                 padding: EdgeInsets.only(
                   top: topPadding > 0 ? topPadding + 8.h : 16.h,
                   left: 20.w,
@@ -184,7 +192,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
 
                         // Title
                         Text(
-                          'Scan report',
+                          'Scan report'.tr,
                           style: TextStyle(
                             fontSize: 22.sp,
                             fontWeight: FontWeight.bold,
@@ -222,7 +230,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                     // Subheader Info
                     Center(
                       child: Text(
-                        '${widget.orchardName} · Today · sample result',
+                        '${widget.orchardName} · Today · sample result'.tr,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13.sp,
@@ -252,7 +260,8 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                           SizedBox(width: 10.w),
                           Expanded(
                             child: Text(
-                              'Demo mode: All analysis figures shown below are sample data for prototype demonstration.',
+                              'Demo mode: All analysis figures shown below are sample data for prototype demonstration.'
+                                  .tr,
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 height: 1.35,
@@ -327,7 +336,9 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                             child: _buildDetectionBox(
                               width: 42.r,
                               height: 42.r,
-                              color: const Color(0xFFB3261E), // Visible damage red
+                              color: const Color(
+                                0xFFB3261E,
+                              ), // Visible damage red
                             ),
                           ),
 
@@ -336,7 +347,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                             bottom: 12.h,
                             left: 16.w,
                             child: Text(
-                              'Detections overlay (illustrative)',
+                              'Detections overlay (illustrative)'.tr,
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 color: AppColors.subtitleLight,
@@ -374,7 +385,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                       child: Column(
                         children: [
                           Text(
-                            'Estimated fruit count',
+                            'Estimated fruit count'.tr,
                             style: TextStyle(
                               fontSize: 14.sp,
                               color: AppColors.secondaryText,
@@ -382,7 +393,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                           ),
                           SizedBox(height: 6.h),
                           Text(
-                            '1,248',
+                            '1,248'.tr,
                             style: TextStyle(
                               fontSize: 40.sp,
                               fontWeight: FontWeight.w800,
@@ -400,7 +411,8 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                               borderRadius: BorderRadius.circular(10.r),
                             ),
                             child: Text(
-                              'AI estimate, may vary with lighting and occlusion',
+                              'AI estimate, may vary with lighting and occlusion'
+                                  .tr,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 11.sp,
@@ -440,7 +452,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Ripeness',
+                            'Ripeness'.tr,
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w700,
@@ -452,7 +464,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
 
                           // Unripe 12%
                           _buildRipenessRow(
-                            label: 'Unripe',
+                            label: 'Unripe'.tr,
                             percentageText: '12%',
                             percentageValue: 0.12,
                             barColor: const Color(0xFF9BC6A0),
@@ -462,7 +474,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
 
                           // Partially ripe 28%
                           _buildRipenessRow(
-                            label: 'Partially ripe',
+                            label: 'Partially ripe'.tr,
                             percentageText: '28%',
                             percentageValue: 0.28,
                             barColor: const Color(0xFFD8BF45),
@@ -472,7 +484,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
 
                           // Ripe 52%
                           _buildRipenessRow(
-                            label: 'Ripe',
+                            label: 'Ripe'.tr,
                             percentageText: '52%',
                             percentageValue: 0.52,
                             barColor: const Color(0xFFF99A20),
@@ -482,7 +494,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
 
                           // Overripe 8%
                           _buildRipenessRow(
-                            label: 'Overripe',
+                            label: 'Overripe'.tr,
                             percentageText: '8%',
                             percentageValue: 0.08,
                             barColor: const Color(0xFFB5623B),
@@ -518,7 +530,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Visible health',
+                            'Visible health'.tr,
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w700,
@@ -540,7 +552,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                                   ),
                                   child: Center(
                                     child: Text(
-                                      '86%',
+                                      '86%'.tr,
                                       style: TextStyle(
                                         fontSize: 16.sp,
                                         fontWeight: FontWeight.bold,
@@ -570,7 +582,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                                         ),
                                         SizedBox(width: 8.w),
                                         Text(
-                                          'Healthy 86%',
+                                          'Healthy 86%'.tr,
                                           style: TextStyle(
                                             fontSize: 14.sp,
                                             fontWeight: FontWeight.w600,
@@ -592,7 +604,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                                         ),
                                         SizedBox(width: 8.w),
                                         Text(
-                                          'Visibly damaged 14%',
+                                          'Visibly damaged 14%'.tr,
                                           style: TextStyle(
                                             fontSize: 14.sp,
                                             fontWeight: FontWeight.w600,
@@ -610,7 +622,8 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                           SizedBox(height: 16.h),
 
                           Text(
-                            'AI-based visual assessment only. Not a professional disease diagnosis.',
+                            'AI-based visual assessment only. Not a professional disease diagnosis.'
+                                .tr,
                             style: TextStyle(
                               fontSize: 12.sp,
                               height: 1.35,
@@ -651,7 +664,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Indicative value',
+                                'Indicative value'.tr,
                                 style: TextStyle(
                                   fontSize: 13.sp,
                                   color: AppColors.secondaryText,
@@ -659,7 +672,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                               ),
                               SizedBox(height: 4.h),
                               Text(
-                                'PKR 200,000',
+                                'PKR 200,000'.tr,
                                 style: TextStyle(
                                   fontSize: 22.sp,
                                   fontWeight: FontWeight.w800,
@@ -678,7 +691,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                               borderRadius: BorderRadius.circular(8.r),
                             ),
                             child: Text(
-                              'Sample estimate',
+                              'Sample estimate'.tr,
                               style: TextStyle(
                                 fontSize: 11.sp,
                                 fontWeight: FontWeight.w600,
@@ -720,7 +733,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                           );
                         },
                         child: Text(
-                          'Create marketplace listing',
+                          'Create marketplace listing'.tr,
                           style: TextStyle(
                             fontSize: 15.sp,
                             fontWeight: FontWeight.bold,
@@ -752,7 +765,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                           'Demo mode: report export is not connected yet.',
                         ),
                         child: Text(
-                          'Export report',
+                          'Export report'.tr,
                           style: TextStyle(
                             fontSize: 15.sp,
                             fontWeight: FontWeight.bold,
@@ -799,13 +812,13 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                     index: 0,
                     iconData: Icons.home_outlined,
                     activeIconData: Icons.home_rounded,
-                    label: 'Home',
+                    label: 'Home'.tr,
                   ),
                   _buildBottomNavItem(
                     index: 1,
                     iconData: Icons.access_time_outlined,
                     activeIconData: Icons.access_time_filled_rounded,
-                    label: 'History',
+                    label: 'History'.tr,
                   ),
                   // Center Elevated Scan Action
                   _buildCenterScanNavItem(),
@@ -813,13 +826,13 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
                     index: 3,
                     iconData: Icons.local_offer_outlined,
                     activeIconData: Icons.local_offer_rounded,
-                    label: 'Bids',
+                    label: 'Bids'.tr,
                   ),
                   _buildBottomNavItem(
                     index: 4,
                     iconData: Icons.person_outline_rounded,
                     activeIconData: Icons.person_rounded,
-                    label: 'Profile',
+                    label: 'Profile'.tr,
                   ),
                 ],
               ),
@@ -840,10 +853,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
       height: height,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(
-          color: color,
-          width: 2.w,
-        ),
+        border: Border.all(color: color, width: 2.w),
       ),
     );
   }
@@ -861,7 +871,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              label,
+              label.tr,
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w600,
@@ -907,29 +917,20 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
       onTap: () {
         if (index == 0) {
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (_) => const GrowerDashboardScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const GrowerDashboardScreen()),
             (route) => false,
           );
         } else if (index == 1) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ScanHistoryScreen(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ScanHistoryScreen()));
         } else if (index == 3) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ReceivedBidsScreen(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ReceivedBidsScreen()));
         } else if (index == 4) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ProfileScreen(),
-            ),
-          );
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
         } else {
           setState(() => _selectedBottomIndex = index);
           _showDemoMessage('Demo mode: $label tab is not connected yet.');
@@ -952,11 +953,13 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              label,
+              label.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected ? AppColors.darkGreen : AppColors.secondaryText,
+                color: isSelected
+                    ? AppColors.darkGreen
+                    : AppColors.secondaryText,
               ),
             ),
           ],
@@ -968,11 +971,8 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
   Widget _buildCenterScanNavItem() {
     return InkWell(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const ScanOrchardScreen(),
-          ),
-        );
+        Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ScanOrchardScreen()));
       },
       borderRadius: BorderRadius.circular(18.r),
       child: Container(
@@ -998,7 +998,7 @@ class _ScanReportScreenState extends State<ScanReportScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              'Scan',
+              'Scan'.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.bold,
@@ -1029,7 +1029,8 @@ class _HealthDoughnutPainter extends CustomPainter {
       ..strokeCap = StrokeCap.butt;
 
     final damagedPaint = Paint()
-      ..color = const Color(0xFFB3261E) // Red
+      ..color =
+          const Color(0xFFB3261E) // Red
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10.0
       ..strokeCap = StrokeCap.butt;

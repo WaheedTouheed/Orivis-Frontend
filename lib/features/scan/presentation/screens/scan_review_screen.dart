@@ -1,7 +1,10 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 
 class ScanReviewScreen extends StatelessWidget {
@@ -16,8 +19,11 @@ class ScanReviewScreen extends StatelessWidget {
 
   void _showDemoMessage(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Demo mode: AI analysis and scan submission are not connected yet.'),
+      SnackBar(
+        content: Text(
+          'Demo mode: AI analysis and scan submission are not connected yet.'
+              .tr,
+        ),
         backgroundColor: AppColors.darkGreen,
         duration: Duration(seconds: 3),
       ),
@@ -26,7 +32,7 @@ class ScanReviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -38,7 +44,7 @@ class ScanReviewScreen extends StatelessWidget {
         backgroundColor: AppColors.warmCream,
         body: SafeArea(
           child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+            physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.only(
               top: topPadding > 0 ? topPadding + 8.h : 16.h,
               left: 20.w,
@@ -74,7 +80,7 @@ class ScanReviewScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Review scan',
+                      'Review scan'.tr,
                       style: TextStyle(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.bold,
@@ -108,10 +114,7 @@ class ScanReviewScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16.r),
-                    border: Border.all(
-                      color: AppColors.cardBorder,
-                      width: 1.w,
-                    ),
+                    border: Border.all(color: AppColors.cardBorder, width: 1.w),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -120,7 +123,7 @@ class ScanReviewScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Target Orchard',
+                            'Target Orchard'.tr,
                             style: TextStyle(
                               fontSize: 12.sp,
                               color: AppColors.secondaryText,
@@ -147,7 +150,7 @@ class ScanReviewScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8.r),
                         ),
                         child: Text(
-                          'Ready',
+                          'Ready'.tr,
                           style: TextStyle(
                             fontSize: 12.sp,
                             fontWeight: FontWeight.bold,
@@ -168,17 +171,11 @@ class ScanReviewScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.darkGreen,
                     borderRadius: BorderRadius.circular(24.r),
-                    border: Border.all(
-                      color: AppColors.cardBorder,
-                      width: 1.w,
-                    ),
+                    border: Border.all(color: AppColors.cardBorder, width: 1.w),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: imagePath != null && File(imagePath!).existsSync()
-                      ? Image.file(
-                          File(imagePath!),
-                          fit: BoxFit.cover,
-                        )
+                      ? Image.file(File(imagePath!), fit: BoxFit.cover)
                       : Center(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -190,7 +187,7 @@ class ScanReviewScreen extends StatelessWidget {
                               ),
                               SizedBox(height: 8.h),
                               Text(
-                                'Sample Scan Preview',
+                                'Sample Scan Preview'.tr,
                                 style: TextStyle(
                                   fontSize: 14.sp,
                                   color: Colors.white,
@@ -220,7 +217,8 @@ class ScanReviewScreen extends StatelessWidget {
                       SizedBox(width: 10.w),
                       Expanded(
                         child: Text(
-                          'Demo mode: AI analysis and scan submission are not connected yet.',
+                          'Demo mode: AI analysis and scan submission are not connected yet.'
+                              .tr,
                           style: TextStyle(
                             fontSize: 12.sp,
                             height: 1.3,
@@ -252,7 +250,7 @@ class ScanReviewScreen extends StatelessWidget {
                     ),
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(
-                      'Retake photo',
+                      'Retake photo'.tr,
                       style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.bold,
@@ -282,7 +280,7 @@ class ScanReviewScreen extends StatelessWidget {
                       Navigator.of(context).pop();
                     },
                     child: Text(
-                      'Submit for AI analysis',
+                      'Submit for AI analysis'.tr,
                       style: TextStyle(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.bold,
@@ -303,19 +301,15 @@ class ScanReviewScreen extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: isActive
-            ? const Color(0xFFFFE8C7)
-            : const Color(0xFFEAF1E9),
+        color: isActive ? const Color(0xFFFFE8C7) : const Color(0xFFEAF1E9),
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Text(
-        label,
+        label.tr,
         style: TextStyle(
           fontSize: 12.sp,
           fontWeight: FontWeight.bold,
-          color: isActive
-              ? const Color(0xFFB5623B)
-              : AppColors.darkGreen,
+          color: isActive ? const Color(0xFFB5623B) : AppColors.darkGreen,
         ),
       ),
     );

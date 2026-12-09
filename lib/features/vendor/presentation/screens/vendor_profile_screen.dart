@@ -1,11 +1,16 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/profile_state_service.dart';
+import '../../../../core/storage/secure_storage_service.dart';
 import '../../../../core/widgets/profile_picture_viewer.dart';
+import '../../../../core/utils/system_insets.dart';
 import '../../../auth/presentation/screens/welcome_role_screen.dart';
 import '../widgets/vendor_bottom_navigation.dart';
 import 'vendor_bids_history_screen.dart';
@@ -34,9 +39,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
 
   Future<void> _startEditBusinessDetailsFlow() async {
     final verified = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => const VendorBusinessOtpScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const VendorBusinessOtpScreen()),
     );
 
     if (verified != true || !mounted) return;
@@ -56,7 +59,11 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
       final comp = result['company'] ?? _vendorName;
       final em = result['email'] ?? _email;
       final ph = result['phone'] ?? _phone;
-      await ProfileStateService().updateProfile(name: comp, email: em, phone: ph);
+      await ProfileStateService().updateProfile(
+        name: comp,
+        email: em,
+        phone: ph,
+      );
       setState(() {
         _vendorName = comp;
         _location = result['region'] ?? _location;
@@ -65,8 +72,8 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Business details updated successfully.'),
+        SnackBar(
+          content: Text('Business details updated successfully.'.tr),
           backgroundColor: AppColors.darkGreen,
           duration: Duration(seconds: 2),
         ),
@@ -85,8 +92,8 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
           _profileImage = File(pickedFile.path);
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Vendor profile picture updated successfully.'),
+          SnackBar(
+            content: Text('Vendor profile picture updated successfully.'.tr),
             backgroundColor: AppColors.darkGreen,
             duration: Duration(seconds: 2),
           ),
@@ -96,7 +103,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not pick image: $e'),
+          content: Text('Could not pick image: $e'.tr),
           backgroundColor: AppColors.errorRed,
         ),
       );
@@ -129,7 +136,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
               ),
             ),
             Text(
-              'Update Vendor Profile Picture',
+              'Update Vendor Profile Picture'.tr,
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
@@ -138,11 +145,8 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
             ),
             SizedBox(height: 4.h),
             Text(
-              'Select source to upload commercial vendor profile photo:',
-              style: TextStyle(
-                fontSize: 12.sp,
-                color: AppColors.secondaryText,
-              ),
+              'Select source to upload commercial vendor profile photo:'.tr,
+              style: TextStyle(fontSize: 12.sp, color: AppColors.secondaryText),
             ),
             SizedBox(height: 16.h),
 
@@ -161,7 +165,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 ),
               ),
               title: Text(
-                'View Profile Picture',
+                'View Profile Picture'.tr,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
@@ -169,9 +173,11 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 ),
               ),
               subtitle: Text(
-                'Open full-screen photo view',
-                style:
-                    TextStyle(fontSize: 11.sp, color: AppColors.secondaryText),
+                'Open full-screen photo view'.tr,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: AppColors.secondaryText,
+                ),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -202,7 +208,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 ),
               ),
               title: Text(
-                'Take Photo (Camera)',
+                'Take Photo (Camera)'.tr,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
@@ -210,9 +216,11 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 ),
               ),
               subtitle: Text(
-                'Use device camera to capture new photo',
-                style:
-                    TextStyle(fontSize: 11.sp, color: AppColors.secondaryText),
+                'Use device camera to capture new photo'.tr,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: AppColors.secondaryText,
+                ),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -236,7 +244,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 ),
               ),
               title: Text(
-                'Choose from Gallery',
+                'Choose from Gallery'.tr,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
@@ -244,9 +252,11 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 ),
               ),
               subtitle: Text(
-                'Select photo from device photo gallery',
-                style:
-                    TextStyle(fontSize: 11.sp, color: AppColors.secondaryText),
+                'Select photo from device photo gallery'.tr,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: AppColors.secondaryText,
+                ),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -270,7 +280,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 ),
               ),
               title: Text(
-                'Browse Files / Drive / PC Storage',
+                'Browse Files / Drive / PC Storage'.tr,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
@@ -278,9 +288,11 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 ),
               ),
               subtitle: Text(
-                'Select file from Google Drive or local storage',
-                style:
-                    TextStyle(fontSize: 11.sp, color: AppColors.secondaryText),
+                'Select file from Google Drive or local storage'.tr,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: AppColors.secondaryText,
+                ),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -294,11 +306,9 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
     );
   }
 
-
-
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = safeStatusBarHeight(context);
 
     return AnimatedBuilder(
       animation: ProfileStateService(),
@@ -321,7 +331,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
               children: [
                 Expanded(
                   child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
+                    physics: const ClampingScrollPhysics(),
                     child: Column(
                       children: [
                         // Green header with Vendor Avatar & Verified Badge
@@ -370,7 +380,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                                               )
                                             : Center(
                                                 child: Text(
-                                                  'AN',
+                                                  'AN'.tr,
                                                   style: TextStyle(
                                                     fontSize: 28.sp,
                                                     fontWeight: FontWeight.bold,
@@ -411,230 +421,262 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                               SizedBox(height: 12.h),
                               Text(
                                 vendorDisplayName,
-                            style: TextStyle(
-                              fontSize: 20.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                          SizedBox(height: 6.h),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 12.w,
-                              vertical: 4.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.verified_rounded,
-                                  color: const Color(0xFFF99A20),
-                                  size: 16.r,
-                                ),
-                                SizedBox(width: 6.w),
-                                Text(
-                                  'Verified Commercial Vendor',
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    SizedBox(height: 20.h),
-
-                    // Quick Management Shortcuts
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Vendor Shortcuts',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.secondaryText,
-                            ),
-                          ),
-                          SizedBox(height: 10.h),
-                          _buildInfoCard([
-                            _buildTapRow(
-                              Icons.inventory_2_outlined,
-                              'My Orders',
-                              () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const VendorOrdersScreen(),
+                                style: TextStyle(
+                                  fontSize: 20.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
                                 ),
                               ),
-                            ),
-                            _buildDivider(),
-                            _buildTapRow(
-                              Icons.account_balance_wallet_outlined,
-                              'Payments & Milestones',
-                              () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const VendorPaymentsScreen(),
+                              SizedBox(height: 6.h),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12.w,
+                                  vertical: 4.h,
                                 ),
-                              ),
-                            ),
-                            _buildDivider(),
-                            _buildTapRow(
-                              Icons.local_offer_outlined,
-                              'Bids History',
-                              () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const VendorBidsHistoryScreen(),
-                                ),
-                              ),
-                            ),
-                          ]),
-
-                          SizedBox(height: 20.h),
-
-                          Text(
-                            'Business & Account Details',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.secondaryText,
-                            ),
-                          ),
-                          SizedBox(height: 10.h),
-                          _buildInfoCard([
-                            _buildInfoRow(
-                                Icons.business_outlined, 'Company', _vendorName),
-                            _buildDivider(),
-                            _buildInfoRow(
-                                Icons.location_on_outlined, 'Region', _location),
-                            _buildDivider(),
-                            _buildInfoRow(Icons.email_outlined, 'Email', _email),
-                            _buildDivider(),
-                            _buildInfoRow(Icons.phone_outlined, 'Phone', _phone),
-                          ]),
-                          SizedBox(height: 12.h),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 44.h,
-                            child: OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(
-                                    color: AppColors.darkGreen, width: 1.w),
-                                shape: RoundedRectangleBorder(
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(12.r),
                                 ),
-                                backgroundColor: Colors.white,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.verified_rounded,
+                                      color: const Color(0xFFF99A20),
+                                      size: 16.r,
+                                    ),
+                                    SizedBox(width: 6.w),
+                                    Text(
+                                      'Verified Commercial Vendor'.tr,
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              onPressed: _startEditBusinessDetailsFlow,
-                              icon: Icon(
-                                Icons.edit_outlined,
-                                size: 18.r,
-                                color: AppColors.darkGreen,
-                              ),
-                              label: Text(
-                                'Edit Details',
+                            ],
+                          ),
+                        ),
+
+                        SizedBox(height: 20.h),
+
+                        // Quick Management Shortcuts
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20.w),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Vendor Shortcuts'.tr,
                                 style: TextStyle(
                                   fontSize: 14.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.darkGreen,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.secondaryText,
                                 ),
                               ),
-                            ),
-                          ),
-
-                          SizedBox(height: 20.h),
-
-                          Text(
-                            'Notifications & Alerts',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.secondaryText,
-                            ),
-                          ),
-                          SizedBox(height: 10.h),
-                          _buildInfoCard([
-                            _buildToggleRow('Bid Updates & Acceptances', _bidAlerts,
-                                (val) {
-                              setState(() => _bidAlerts = val);
-                            }),
-                            _buildDivider(),
-                            _buildToggleRow('New Listing Alerts', _listingAlerts,
-                                (val) {
-                              setState(() => _listingAlerts = val);
-                            }),
-                            _buildDivider(),
-                            _buildToggleRow('Payment Milestones Alerts', _paymentAlerts,
-                                (val) {
-                              setState(() => _paymentAlerts = val);
-                            }),
-                          ]),
-
-                          SizedBox(height: 20.h),
-
-                          Text(
-                            'Security & Session',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.secondaryText,
-                            ),
-                          ),
-                          SizedBox(height: 10.h),
-                          _buildInfoCard([
-                            _buildTapRow(
-                              Icons.lock_outline_rounded,
-                              'Change Password',
-                              () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      const VendorChangePasswordScreen(),
-                                ),
-                              ),
-                            ),
-                            _buildDivider(),
-                            _buildTapRow(
-                              Icons.logout_rounded,
-                              'Sign Out',
-                              () {
-                                Navigator.of(context).pushAndRemoveUntil(
-                                  MaterialPageRoute(
-                                    builder: (_) => const WelcomeRoleScreen(),
+                              SizedBox(height: 10.h),
+                              _buildInfoCard([
+                                _buildTapRow(
+                                  Icons.inventory_2_outlined,
+                                  'My Orders',
+                                  () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const VendorOrdersScreen(),
+                                    ),
                                   ),
-                                  (route) => false,
-                                );
-                              },
-                              color: AppColors.errorRed,
-                            ),
-                          ]),
-                        ],
-                      ),
+                                ),
+                                _buildDivider(),
+                                _buildTapRow(
+                                  Icons.account_balance_wallet_outlined,
+                                  'Payments & Milestones',
+                                  () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const VendorPaymentsScreen(),
+                                    ),
+                                  ),
+                                ),
+                                _buildDivider(),
+                                _buildTapRow(
+                                  Icons.local_offer_outlined,
+                                  'Bids History',
+                                  () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const VendorBidsHistoryScreen(),
+                                    ),
+                                  ),
+                                ),
+                              ]),
+
+                              SizedBox(height: 20.h),
+
+                              Text(
+                                'Business & Account Details'.tr,
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.secondaryText,
+                                ),
+                              ),
+                              SizedBox(height: 10.h),
+                              _buildInfoCard([
+                                _buildInfoRow(
+                                  Icons.business_outlined,
+                                  'Company',
+                                  _vendorName,
+                                ),
+                                _buildDivider(),
+                                _buildInfoRow(
+                                  Icons.location_on_outlined,
+                                  'Region',
+                                  _location,
+                                ),
+                                _buildDivider(),
+                                _buildInfoRow(
+                                  Icons.email_outlined,
+                                  'Email',
+                                  _email,
+                                ),
+                                _buildDivider(),
+                                _buildInfoRow(
+                                  Icons.phone_outlined,
+                                  'Phone',
+                                  _phone,
+                                ),
+                              ]),
+                              SizedBox(height: 12.h),
+                              SizedBox(
+                                width: double.infinity,
+                                height: 44.h,
+                                child: OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    side: BorderSide(
+                                      color: AppColors.darkGreen,
+                                      width: 1.w,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12.r),
+                                    ),
+                                    backgroundColor: Colors.white,
+                                  ),
+                                  onPressed: _startEditBusinessDetailsFlow,
+                                  icon: Icon(
+                                    Icons.edit_outlined,
+                                    size: 18.r,
+                                    color: AppColors.darkGreen,
+                                  ),
+                                  label: Text(
+                                    'Edit Details'.tr,
+                                    style: TextStyle(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.darkGreen,
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              SizedBox(height: 20.h),
+
+                              Text(
+                                'Notifications & Alerts'.tr,
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.secondaryText,
+                                ),
+                              ),
+                              SizedBox(height: 10.h),
+                              _buildInfoCard([
+                                _buildToggleRow(
+                                  'Bid Updates & Acceptances',
+                                  _bidAlerts,
+                                  (val) {
+                                    setState(() => _bidAlerts = val);
+                                  },
+                                ),
+                                _buildDivider(),
+                                _buildToggleRow(
+                                  'New Listing Alerts',
+                                  _listingAlerts,
+                                  (val) {
+                                    setState(() => _listingAlerts = val);
+                                  },
+                                ),
+                                _buildDivider(),
+                                _buildToggleRow(
+                                  'Payment Milestones Alerts',
+                                  _paymentAlerts,
+                                  (val) {
+                                    setState(() => _paymentAlerts = val);
+                                  },
+                                ),
+                              ]),
+
+                              SizedBox(height: 20.h),
+
+                              Text(
+                                'Security & Session'.tr,
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.secondaryText,
+                                ),
+                              ),
+                              SizedBox(height: 10.h),
+                              _buildInfoCard([
+                                _buildTapRow(
+                                  Icons.lock_outline_rounded,
+                                  'Change Password',
+                                  () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const VendorChangePasswordScreen(),
+                                    ),
+                                  ),
+                                ),
+                                _buildDivider(),
+                                _buildTapRow(
+                                  Icons.logout_rounded,
+                                  'Sign Out',
+                                  () async {
+                                    await SecureStorageService().clearAll();
+                                    await ProfileStateService().clearProfile();
+                                    if (!context.mounted) return;
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const WelcomeRoleScreen(),
+                                      ),
+                                      (route) => false,
+                                    );
+                                  },
+                                  color: AppColors.errorRed,
+                                ),
+                              ]),
+                            ],
+                          ),
+                        ),
+
+                        SizedBox(height: 28.h),
+                      ],
                     ),
-
-                    SizedBox(height: 28.h),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
 
-        bottomNavigationBar: const VendorBottomNavigation(selectedIndex: 4),
-      ),
+            bottomNavigationBar: const VendorBottomNavigation(selectedIndex: 4),
+          ),
+        );
+      },
     );
-  },
-);
-}
+  }
 
   Widget _buildInfoCard(List<Widget> children) {
     return Container(
@@ -663,7 +705,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
           SizedBox(width: 12.w),
           Expanded(
             child: Text(
-              label,
+              label.tr,
               style: TextStyle(fontSize: 13.sp, color: AppColors.secondaryText),
             ),
           ),
@@ -681,14 +723,17 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
   }
 
   Widget _buildToggleRow(
-      String label, bool value, ValueChanged<bool> onChanged) {
+    String label,
+    bool value,
+    ValueChanged<bool> onChanged,
+  ) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              label,
+              label.tr,
               style: TextStyle(fontSize: 14.sp, color: AppColors.primaryText),
             ),
           ),
@@ -702,8 +747,12 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
     );
   }
 
-  Widget _buildTapRow(IconData icon, String label, VoidCallback onTap,
-      {Color? color}) {
+  Widget _buildTapRow(
+    IconData icon,
+    String label,
+    VoidCallback onTap, {
+    Color? color,
+  }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16.r),
@@ -715,7 +764,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
             SizedBox(width: 12.w),
             Expanded(
               child: Text(
-                label,
+                label.tr,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
@@ -723,8 +772,11 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 ),
               ),
             ),
-            Icon(Icons.chevron_right_rounded,
-                size: 20.r, color: AppColors.secondaryText),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 20.r,
+              color: AppColors.secondaryText,
+            ),
           ],
         ),
       ),

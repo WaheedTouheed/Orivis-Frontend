@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/api_exceptions.dart';
@@ -52,7 +54,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Password reset OTP sent to $email.'),
+          content: Text('Password reset OTP sent to $email.'.tr),
           backgroundColor: AppColors.darkGreen,
           duration: const Duration(seconds: 3),
         ),
@@ -60,17 +62,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => PasswordResetOtpScreen(
-            role: widget.role,
-            email: email,
-          ),
+          builder: (_) =>
+              PasswordResetOtpScreen(role: widget.role, email: email),
         ),
       );
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.message),
+          content: Text(e.message.tr),
           backgroundColor: AppColors.errorRed,
           duration: const Duration(seconds: 3),
         ),
@@ -78,9 +78,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Unable to connect to the server. Please check your internet connection and try again.',
+            'Unable to connect to the server. Please check your internet connection and try again.'
+                .tr,
           ),
           backgroundColor: AppColors.errorRed,
           duration: Duration(seconds: 3),
@@ -94,7 +95,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final roleBadgeLabel = '${widget.role.toUpperCase()} ACCOUNT';
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -106,7 +107,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         backgroundColor: AppColors.warmCream,
         body: SafeArea(
           child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+            physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.only(
               top: topPadding > 0 ? topPadding + 8.h : 16.h,
               left: 20.w,
@@ -165,7 +166,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 SizedBox(height: 18.h),
 
                 Text(
-                  'Forgot password?',
+                  'Forgot password?'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 26.sp,
@@ -189,14 +190,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
                 // Role Badge
                 Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 8.h,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFEAF1E9),
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                   child: Text(
-                    roleBadgeLabel,
+                    roleBadgeLabel.tr,
                     style: TextStyle(
                       fontSize: 11.sp,
                       fontWeight: FontWeight.w700,
@@ -215,10 +218,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24.r),
-                    border: Border.all(
-                      color: AppColors.cardBorder,
-                      width: 1.w,
-                    ),
+                    border: Border.all(color: AppColors.cardBorder, width: 1.w),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.05),
@@ -249,7 +249,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         SizedBox(height: 16.h),
 
                         Text(
-                          'Reset your password',
+                          'Reset your password'.tr,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 20.sp,
@@ -278,7 +278,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: 'Email address ',
+                                  text: 'Email address '.tr,
                                   style: TextStyle(
                                     fontSize: 13.sp,
                                     fontWeight: FontWeight.w600,
@@ -286,7 +286,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: '*',
+                                  text: '*'.tr,
                                   style: TextStyle(
                                     fontSize: 13.sp,
                                     fontWeight: FontWeight.w600,
@@ -308,7 +308,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             color: AppColors.primaryText,
                           ),
                           decoration: InputDecoration(
-                            hintText: 'name@example.com',
+                            hintText: 'name@example.com'.tr,
                             hintStyle: TextStyle(
                               fontSize: 15.sp,
                               color: AppColors.placeholderColor,
@@ -355,10 +355,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           ),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Please enter your email address.';
+                              return 'Please enter your email address.'.tr;
                             }
                             if (!value.contains('@') || !value.contains('.')) {
-                              return 'Please enter a valid email address.';
+                              return 'Please enter a valid email address.'.tr;
                             }
                             return null;
                           },
@@ -375,8 +375,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               backgroundColor: AppColors.darkGreen,
                               foregroundColor: Colors.white,
                               elevation: 2,
-                              shadowColor:
-                                  Colors.black.withValues(alpha: 0.15),
+                              shadowColor: Colors.black.withValues(alpha: 0.15),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14.r),
                               ),
@@ -394,7 +393,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                     ),
                                   )
                                 : Text(
-                                    'Send reset instructions',
+                                    'Send reset instructions'.tr,
                                     style: TextStyle(
                                       fontSize: 15.sp,
                                       fontWeight: FontWeight.w700,
@@ -419,7 +418,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 TextSpan(
                                   children: [
                                     TextSpan(
-                                      text: 'Remember your password? ',
+                                      text: 'Remember your password? '.tr,
                                       style: TextStyle(
                                         fontSize: 13.sp,
                                         fontWeight: FontWeight.w400,
@@ -427,7 +426,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                       ),
                                     ),
                                     TextSpan(
-                                      text: 'Sign in',
+                                      text: 'Sign in'.tr,
                                       style: TextStyle(
                                         fontSize: 13.sp,
                                         fontWeight: FontWeight.w700,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/language_state_service.dart';
 import '../screens/vendor_bids_history_screen.dart';
 import '../screens/vendor_dashboard_screen.dart';
 import '../screens/vendor_orders_screen.dart';
@@ -10,10 +12,7 @@ import '../screens/vendor_profile_screen.dart';
 class VendorBottomNavigation extends StatelessWidget {
   final int selectedIndex;
 
-  const VendorBottomNavigation({
-    super.key,
-    required this.selectedIndex,
-  });
+  const VendorBottomNavigation({super.key, required this.selectedIndex});
 
   @override
   Widget build(BuildContext context) {
@@ -44,14 +43,14 @@ class VendorBottomNavigation extends StatelessWidget {
                 index: 0,
                 iconData: Icons.home_outlined,
                 activeIconData: Icons.home_rounded,
-                label: 'Home',
+                label: 'Home'.tr,
               ),
               _buildBottomNavItem(
                 context: context,
                 index: 1,
                 iconData: Icons.account_balance_wallet_outlined,
                 activeIconData: Icons.account_balance_wallet_rounded,
-                label: 'Payments',
+                label: 'Payments'.tr,
               ),
               _buildCenterOrdersNavItem(context),
               _buildBottomNavItem(
@@ -59,14 +58,14 @@ class VendorBottomNavigation extends StatelessWidget {
                 index: 3,
                 iconData: Icons.local_offer_outlined,
                 activeIconData: Icons.local_offer_rounded,
-                label: 'Bids',
+                label: 'Bids'.tr,
               ),
               _buildBottomNavItem(
                 context: context,
                 index: 4,
                 iconData: Icons.person_outline_rounded,
                 activeIconData: Icons.person_rounded,
-                label: 'Profile',
+                label: 'Profile'.tr,
               ),
             ],
           ),
@@ -123,11 +122,13 @@ class VendorBottomNavigation extends StatelessWidget {
             ),
             SizedBox(height: 2.h),
             Text(
-              label,
+              LanguageStateService().tr(label),
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected ? AppColors.darkGreen : AppColors.secondaryText,
+                color: isSelected
+                    ? AppColors.darkGreen
+                    : AppColors.secondaryText,
               ),
             ),
           ],
@@ -142,9 +143,9 @@ class VendorBottomNavigation extends StatelessWidget {
     return InkWell(
       onTap: () {
         if (isSelected) return;
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const VendorOrdersScreen()),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const VendorOrdersScreen()));
       },
       borderRadius: BorderRadius.circular(18.r),
       child: Container(
@@ -170,7 +171,7 @@ class VendorBottomNavigation extends StatelessWidget {
             ),
             SizedBox(height: 2.h),
             Text(
-              'Orders',
+              LanguageStateService().tr('Orders'),
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.bold,

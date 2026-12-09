@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/orchard_state_service.dart';
 import '../../../marketplace/presentation/screens/received_bids_screen.dart';
@@ -10,10 +12,7 @@ import 'grower_dashboard_screen.dart';
 class EditOrchardScreen extends StatefulWidget {
   final OrchardModel orchard;
 
-  const EditOrchardScreen({
-    super.key,
-    required this.orchard,
-  });
+  const EditOrchardScreen({super.key, required this.orchard});
 
   @override
   State<EditOrchardScreen> createState() => _EditOrchardScreenState();
@@ -35,7 +34,9 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
     _nameController = TextEditingController(text: widget.orchard.name);
     _locationController = TextEditingController(text: widget.orchard.location);
     _varietyController = TextEditingController(text: widget.orchard.variety);
-    _areaController = TextEditingController(text: widget.orchard.area.toString());
+    _areaController = TextEditingController(
+      text: widget.orchard.area.toString(),
+    );
     _selectedAreaUnit = widget.orchard.areaUnit;
   }
 
@@ -54,7 +55,8 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
     final name = _nameController.text.trim();
     final location = _locationController.text.trim();
     final variety = _varietyController.text.trim();
-    final area = double.tryParse(_areaController.text.trim()) ?? widget.orchard.area;
+    final area =
+        double.tryParse(_areaController.text.trim()) ?? widget.orchard.area;
 
     OrchardStateService().updateOrchard(
       id: widget.orchard.id,
@@ -66,8 +68,8 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Orchard updated successfully.'),
+      SnackBar(
+        content: Text('Orchard updated successfully.'.tr),
         backgroundColor: AppColors.darkGreen,
         duration: Duration(seconds: 2),
       ),
@@ -78,7 +80,7 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -100,9 +102,7 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
                 right: 20.w,
                 bottom: 16.h,
               ),
-              decoration: BoxDecoration(
-                color: AppColors.warmCream,
-              ),
+              decoration: BoxDecoration(color: AppColors.warmCream),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -128,7 +128,7 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
                     ),
                   ),
                   Text(
-                    'Edit orchard',
+                    'Edit orchard'.tr,
                     style: TextStyle(
                       fontSize: 20.sp,
                       fontWeight: FontWeight.bold,
@@ -145,7 +145,7 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
             // ==========================================
             Expanded(
               child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
+                physics: const ClampingScrollPhysics(),
                 padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
                 child: Form(
                   key: _formKey,
@@ -157,7 +157,7 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
                       TextFormField(
                         controller: _nameController,
                         decoration: _buildInputDecoration(
-                          hintText: 'e.g. Kinnow Block B',
+                          hintText: 'e.g. Kinnow Block B'.tr,
                         ),
                         validator: (val) => val == null || val.trim().isEmpty
                             ? 'Please enter orchard name.'
@@ -171,7 +171,7 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
                       TextFormField(
                         controller: _locationController,
                         decoration: _buildInputDecoration(
-                          hintText: 'e.g. Sargodha',
+                          hintText: 'e.g. Sargodha'.tr,
                         ),
                         validator: (val) => val == null || val.trim().isEmpty
                             ? 'Please enter location.'
@@ -185,7 +185,7 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
                       TextFormField(
                         controller: _varietyController,
                         decoration: _buildInputDecoration(
-                          hintText: 'e.g. Kinnow',
+                          hintText: 'e.g. Kinnow'.tr,
                         ),
                         validator: (val) => val == null || val.trim().isEmpty
                             ? 'Please enter fruit variety.'
@@ -207,17 +207,17 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
                                   controller: _areaController,
                                   keyboardType:
                                       const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
+                                        decimal: true,
+                                      ),
                                   decoration: _buildInputDecoration(
-                                    hintText: 'e.g. 10',
+                                    hintText: 'e.g. 10'.tr,
                                   ),
                                   validator: (val) {
                                     if (val == null || val.trim().isEmpty) {
-                                      return 'Enter area.';
+                                      return 'Enter area.'.tr;
                                     }
                                     if (double.tryParse(val.trim()) == null) {
-                                      return 'Invalid number.';
+                                      return 'Invalid number.'.tr;
                                     }
                                     return null;
                                   },
@@ -230,7 +230,7 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
                                   isExpanded: true,
                                   dropdownColor: Colors.white,
                                   decoration: _buildInputDecoration(
-                                    hintText: '',
+                                    hintText: ''.tr,
                                     padding: EdgeInsets.symmetric(
                                       horizontal: 12.w,
                                       vertical: 14.h,
@@ -275,18 +275,18 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
                                       controller: _areaController,
                                       keyboardType:
                                           const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
+                                            decimal: true,
+                                          ),
                                       decoration: _buildInputDecoration(
-                                        hintText: 'e.g. 10',
+                                        hintText: 'e.g. 10'.tr,
                                       ),
                                       validator: (val) {
                                         if (val == null || val.trim().isEmpty) {
-                                          return 'Enter area.';
+                                          return 'Enter area.'.tr;
                                         }
                                         if (double.tryParse(val.trim()) ==
                                             null) {
-                                          return 'Invalid number.';
+                                          return 'Invalid number.'.tr;
                                         }
                                         return null;
                                       },
@@ -307,7 +307,7 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
                                       isExpanded: true,
                                       dropdownColor: Colors.white,
                                       decoration: _buildInputDecoration(
-                                        hintText: '',
+                                        hintText: ''.tr,
                                         padding: EdgeInsets.symmetric(
                                           horizontal: 12.w,
                                           vertical: 14.h,
@@ -331,7 +331,8 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
                                       onChanged: (val) {
                                         if (val != null) {
                                           setState(
-                                              () => _selectedAreaUnit = val);
+                                            () => _selectedAreaUnit = val,
+                                          );
                                         }
                                       },
                                     ),
@@ -362,7 +363,7 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
                           ),
                           onPressed: _handleSaveChanges,
                           child: Text(
-                            'Save Changes',
+                            'Save Changes'.tr,
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.bold,
@@ -410,13 +411,13 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
                     index: 0,
                     iconData: Icons.home_outlined,
                     activeIconData: Icons.home_rounded,
-                    label: 'Home',
+                    label: 'Home'.tr,
                   ),
                   _buildBottomNavItem(
                     index: 1,
                     iconData: Icons.access_time_outlined,
                     activeIconData: Icons.access_time_filled_rounded,
-                    label: 'History',
+                    label: 'History'.tr,
                   ),
                   // Center Elevated Scan Action
                   _buildCenterScanNavItem(),
@@ -424,13 +425,13 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
                     index: 3,
                     iconData: Icons.local_offer_outlined,
                     activeIconData: Icons.local_offer_rounded,
-                    label: 'Bids',
+                    label: 'Bids'.tr,
                   ),
                   _buildBottomNavItem(
                     index: 4,
                     iconData: Icons.person_outline_rounded,
                     activeIconData: Icons.person_rounded,
-                    label: 'Profile',
+                    label: 'Profile'.tr,
                   ),
                 ],
               ),
@@ -459,48 +460,30 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: TextStyle(
-        fontSize: 14.sp,
-        color: AppColors.placeholderColor,
-      ),
+      hintStyle: TextStyle(fontSize: 14.sp, color: AppColors.placeholderColor),
       filled: true,
       fillColor: fillColor ?? Colors.white,
-      contentPadding: padding ??
-          EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+      contentPadding:
+          padding ?? EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16.r),
-        borderSide: BorderSide(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.cardBorder, width: 1.w),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16.r),
-        borderSide: BorderSide(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.cardBorder, width: 1.w),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16.r),
-        borderSide: BorderSide(
-          color: AppColors.darkGreen,
-          width: 1.5.w,
-        ),
+        borderSide: BorderSide(color: AppColors.darkGreen, width: 1.5.w),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16.r),
-        borderSide: BorderSide(
-          color: AppColors.errorRed,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.errorRed, width: 1.w),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16.r),
-        borderSide: BorderSide(
-          color: AppColors.errorRed,
-          width: 1.5.w,
-        ),
+        borderSide: BorderSide(color: AppColors.errorRed, width: 1.5.w),
       ),
     );
   }
@@ -517,22 +500,18 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
       onTap: () {
         if (index == 0) {
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (_) => const GrowerDashboardScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const GrowerDashboardScreen()),
             (route) => false,
           );
         } else if (index == 3) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ReceivedBidsScreen(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ReceivedBidsScreen()));
         } else {
           setState(() => _selectedBottomIndex = index);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Demo mode: $label tab is not connected yet.'),
+              content: Text('Demo mode: $label tab is not connected yet.'.tr),
               duration: const Duration(seconds: 1),
             ),
           );
@@ -555,7 +534,7 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              label,
+              label.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
@@ -573,11 +552,8 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
   Widget _buildCenterScanNavItem() {
     return InkWell(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const ScanOrchardScreen(),
-          ),
-        );
+        Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ScanOrchardScreen()));
       },
       borderRadius: BorderRadius.circular(18.r),
       child: Container(
@@ -603,7 +579,7 @@ class _EditOrchardScreenState extends State<EditOrchardScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              'Scan',
+              'Scan'.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.bold,

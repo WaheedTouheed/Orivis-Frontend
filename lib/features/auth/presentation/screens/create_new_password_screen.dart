@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/api_exceptions.dart';
@@ -57,9 +59,10 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Your password has been reset successfully. Please log in with your new password.',
+            'Your password has been reset successfully. Please log in with your new password.'
+                .tr,
           ),
           backgroundColor: AppColors.darkGreen,
           duration: Duration(seconds: 3),
@@ -71,7 +74,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.message),
+          content: Text(e.message.tr),
           backgroundColor: AppColors.errorRed,
           duration: const Duration(seconds: 3),
         ),
@@ -79,9 +82,10 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Unable to connect to the server. Please check your internet connection and try again.',
+            'Unable to connect to the server. Please check your internet connection and try again.'
+                .tr,
           ),
           backgroundColor: AppColors.errorRed,
           duration: Duration(seconds: 3),
@@ -95,16 +99,12 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
   void _navigateToLogin() {
     if (widget.role.toLowerCase() == 'grower') {
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (_) => const GrowerLoginScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const GrowerLoginScreen()),
         (route) => route.isFirst,
       );
     } else {
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (_) => const LoginScreen(role: 'vendor'),
-        ),
+        MaterialPageRoute(builder: (_) => const LoginScreen(role: 'vendor')),
         (route) => route.isFirst,
       );
     }
@@ -112,19 +112,20 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark, // Dark status bar icons on warm cream
-        statusBarBrightness: Brightness.light,    // Dark status bar text on iOS
+        statusBarIconBrightness:
+            Brightness.dark, // Dark status bar icons on warm cream
+        statusBarBrightness: Brightness.light, // Dark status bar text on iOS
       ),
       child: Scaffold(
         backgroundColor: AppColors.warmCream,
         body: SafeArea(
           child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+            physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.only(
               top: topPadding > 0 ? topPadding + 8.h : 16.h,
               left: 20.w,
@@ -186,7 +187,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
 
                 // Main Heading
                 Text(
-                  'Create new password',
+                  'Create new password'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 26.sp,
@@ -199,7 +200,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
 
                 // Subtitle
                 Text(
-                  'Choose a strong password for your account.',
+                  'Choose a strong password for your account.'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14.sp,
@@ -218,10 +219,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24.r),
-                    border: Border.all(
-                      color: AppColors.cardBorder,
-                      width: 1.w,
-                    ),
+                    border: Border.all(color: AppColors.cardBorder, width: 1.w),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.05),
@@ -248,7 +246,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
                             color: AppColors.primaryText,
                           ),
                           decoration: _buildInputDecoration(
-                            hintText: 'Enter your new password',
+                            hintText: 'Enter your new password'.tr,
                             iconData: Icons.lock_outline_rounded,
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -267,10 +265,10 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
                           ),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Please enter a new password.';
+                              return 'Please enter a new password.'.tr;
                             }
                             if (value.trim().length < 8) {
-                              return 'Password must be at least 8 characters.';
+                              return 'Password must be at least 8 characters.'.tr;
                             }
                             return null;
                           },
@@ -280,7 +278,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
 
                         // Password Helper Text
                         Text(
-                          'Use at least 8 characters.',
+                          'Use at least 8 characters.'.tr,
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: AppColors.secondaryText,
@@ -292,7 +290,10 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
                         // ----------------------------------------
                         // FIELD 2 — CONFIRM NEW PASSWORD
                         // ----------------------------------------
-                        _buildFieldLabel('Confirm new password', isRequired: true),
+                        _buildFieldLabel(
+                          'Confirm new password',
+                          isRequired: true,
+                        ),
                         SizedBox(height: 8.h),
                         TextFormField(
                           controller: _confirmPasswordController,
@@ -302,7 +303,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
                             color: AppColors.primaryText,
                           ),
                           decoration: _buildInputDecoration(
-                            hintText: 'Re-enter your new password',
+                            hintText: 'Re-enter your new password'.tr,
                             iconData: Icons.lock_outline_rounded,
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -322,10 +323,10 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
                           ),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Please confirm your new password.';
+                              return 'Please confirm your new password.'.tr;
                             }
                             if (value != _passwordController.text) {
-                              return 'Passwords do not match.';
+                              return 'Passwords do not match.'.tr;
                             }
                             return null;
                           },
@@ -360,7 +361,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
                                     ),
                                   )
                                 : Text(
-                                    'Reset password',
+                                    'Reset password'.tr,
                                     style: TextStyle(
                                       fontSize: 15.sp,
                                       fontWeight: FontWeight.w700,
@@ -388,7 +389,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
                                 TextSpan(
                                   children: [
                                     TextSpan(
-                                      text: 'Remember your password? ',
+                                      text: 'Remember your password? '.tr,
                                       style: TextStyle(
                                         fontSize: 13.sp,
                                         fontWeight: FontWeight.w400,
@@ -396,7 +397,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
                                       ),
                                     ),
                                     TextSpan(
-                                      text: 'Sign in',
+                                      text: 'Sign in'.tr,
                                       style: TextStyle(
                                         fontSize: 13.sp,
                                         fontWeight: FontWeight.w700,
@@ -437,7 +438,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
           ),
           if (isRequired)
             TextSpan(
-              text: ' *',
+              text: ' *'.tr,
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
@@ -456,49 +457,27 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: TextStyle(
-        fontSize: 15.sp,
-        color: AppColors.placeholderColor,
-      ),
-      prefixIcon: Icon(
-        iconData,
-        size: 20.r,
-        color: AppColors.iconColor,
-      ),
+      hintStyle: TextStyle(fontSize: 15.sp, color: AppColors.placeholderColor),
+      prefixIcon: Icon(iconData, size: 20.r, color: AppColors.iconColor),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: Colors.white,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 14.w,
-        vertical: 15.h,
-      ),
+      contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 15.h),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.cardBorder, width: 1.w),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.cardBorder, width: 1.w),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.secondaryGreen,
-          width: 1.5.w,
-        ),
+        borderSide: BorderSide(color: AppColors.secondaryGreen, width: 1.5.w),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.errorRed,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.errorRed, width: 1.w),
       ),
     );
   }

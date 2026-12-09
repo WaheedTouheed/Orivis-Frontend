@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/bids_state_service.dart';
 import '../../../../core/services/listing_state_service.dart';
@@ -24,16 +26,12 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
 
   String _formatAmount(double amount) {
     final regex = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
-    return amount.toStringAsFixed(0).replaceAllMapped(
-          regex,
-          (match) => '${match[1]},',
-        );
+    return amount
+        .toStringAsFixed(0)
+        .replaceAllMapped(regex, (match) => '${match[1]},');
   }
 
-  void _showConfirmationDialog({
-    required BidItem bid,
-    required bool isAccept,
-  }) {
+  void _showConfirmationDialog({required BidItem bid, required bool isAccept}) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -53,16 +51,13 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
           isAccept
               ? 'Are you sure you want to accept the bid of PKR ${_formatAmount(bid.amount)} from ${bid.companyName}?'
               : 'Are you sure you want to reject the bid from ${bid.companyName}?',
-          style: TextStyle(
-            fontSize: 14.sp,
-            color: AppColors.secondaryText,
-          ),
+          style: TextStyle(fontSize: 14.sp, color: AppColors.secondaryText),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(
-              'Cancel',
+              'Cancel'.tr,
               style: TextStyle(
                 fontSize: 14.sp,
                 color: AppColors.secondaryText,
@@ -72,7 +67,9 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: isAccept ? AppColors.darkGreen : AppColors.errorRed,
+              backgroundColor: isAccept
+                  ? AppColors.darkGreen
+                  : AppColors.errorRed,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10.r),
               ),
@@ -134,8 +131,9 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                         ? 'Bid from ${bid.companyName} accepted successfully.'
                         : 'Bid from ${bid.companyName} rejected.',
                   ),
-                  backgroundColor:
-                      isAccept ? AppColors.darkGreen : AppColors.errorRed,
+                  backgroundColor: isAccept
+                      ? AppColors.darkGreen
+                      : AppColors.errorRed,
                   duration: const Duration(seconds: 2),
                 ),
               );
@@ -156,16 +154,13 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
 
   void _showDemoMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 1),
-      ),
+      SnackBar(content: Text(message.tr), duration: const Duration(seconds: 1)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnimatedBuilder(
       animation: BidsStateService(),
@@ -192,9 +187,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                     right: 20.w,
                     bottom: 16.h,
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.warmCream,
-                  ),
+                  decoration: BoxDecoration(color: AppColors.warmCream),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -220,7 +213,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                         ),
                       ),
                       Text(
-                        'Received bids',
+                        'Received bids'.tr,
                         style: TextStyle(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
@@ -237,9 +230,11 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                 // ==========================================
                 Expanded(
                   child: ListView(
-                    physics: const BouncingScrollPhysics(),
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+                    physics: const ClampingScrollPhysics(),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20.w,
+                      vertical: 8.h,
+                    ),
                     children: [
                       // Orchard Summary Card
                       Container(
@@ -282,7 +277,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Kinnow Block A',
+                                    'Kinnow Block A'.tr,
                                     style: TextStyle(
                                       fontSize: 15.sp,
                                       fontWeight: FontWeight.w700,
@@ -326,12 +321,13 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                               Icon(
                                 Icons.local_offer_outlined,
                                 size: 48.r,
-                                color: AppColors.secondaryText
-                                    .withValues(alpha: 0.5),
+                                color: AppColors.secondaryText.withValues(
+                                  alpha: 0.5,
+                                ),
                               ),
                               SizedBox(height: 12.h),
                               Text(
-                                'No pending bids',
+                                'No pending bids'.tr,
                                 style: TextStyle(
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.w700,
@@ -340,7 +336,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                               ),
                               SizedBox(height: 4.h),
                               Text(
-                                'All bids have been actioned.',
+                                'All bids have been actioned.'.tr,
                                 style: TextStyle(
                                   fontSize: 13.sp,
                                   color: AppColors.secondaryText,
@@ -380,8 +376,10 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
               child: SafeArea(
                 top: false,
                 child: Padding(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 8.h,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
@@ -389,13 +387,13 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                         index: 0,
                         iconData: Icons.home_outlined,
                         activeIconData: Icons.home_rounded,
-                        label: 'Home',
+                        label: 'Home'.tr,
                       ),
                       _buildBottomNavItem(
                         index: 1,
                         iconData: Icons.access_time_outlined,
                         activeIconData: Icons.access_time_filled_rounded,
-                        label: 'History',
+                        label: 'History'.tr,
                       ),
                       // Center Elevated Scan Action
                       _buildCenterScanNavItem(),
@@ -403,13 +401,13 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                         index: 3,
                         iconData: Icons.local_offer_outlined,
                         activeIconData: Icons.local_offer_rounded,
-                        label: 'Bids',
+                        label: 'Bids'.tr,
                       ),
                       _buildBottomNavItem(
                         index: 4,
                         iconData: Icons.person_outline_rounded,
                         activeIconData: Icons.person_rounded,
-                        label: 'Profile',
+                        label: 'Profile'.tr,
                       ),
                     ],
                   ),
@@ -429,10 +427,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        border: Border.all(color: AppColors.cardBorder, width: 1.w),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -502,7 +497,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
-                'PKR ${_formatAmount(bid.amount)}',
+                'PKR ${_formatAmount(bid.amount)}'.tr,
                 style: TextStyle(
                   fontSize: 22.sp,
                   fontWeight: FontWeight.bold,
@@ -511,14 +506,16 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
               ),
               if (bid.isHighest)
                 Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 4.h,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFEDD5), // light orange
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Text(
-                    'Highest',
+                    'Highest'.tr,
                     style: TextStyle(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w700,
@@ -540,10 +537,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.errorRed,
-                      side: BorderSide(
-                        color: AppColors.errorRed,
-                        width: 1.5.w,
-                      ),
+                      side: BorderSide(color: AppColors.errorRed, width: 1.5.w),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14.r),
                       ),
@@ -551,7 +545,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                     onPressed: () =>
                         _showConfirmationDialog(bid: bid, isAccept: false),
                     child: Text(
-                      'Reject',
+                      'Reject'.tr,
                       style: TextStyle(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w700,
@@ -578,7 +572,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                     onPressed: () =>
                         _showConfirmationDialog(bid: bid, isAccept: true),
                     child: Text(
-                      'Accept',
+                      'Accept'.tr,
                       style: TextStyle(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w700,
@@ -616,7 +610,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Text(
-        status,
+        status.tr,
         style: TextStyle(
           fontSize: 12.sp,
           fontWeight: FontWeight.w700,
@@ -638,25 +632,18 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
       onTap: () {
         if (index == 0) {
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (_) => const GrowerDashboardScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const GrowerDashboardScreen()),
             (route) => false,
           );
         } else if (index == 1) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ScanHistoryScreen(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ScanHistoryScreen()));
         } else if (index == 3) {
           setState(() => _selectedBottomIndex = index);
         } else if (index == 4) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ProfileScreen(),
-            ),
-          );
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
         } else {
           setState(() => _selectedBottomIndex = index);
           _showDemoMessage('Demo mode: $label tab is not connected yet.');
@@ -679,11 +666,13 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              label,
+              label.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected ? AppColors.darkGreen : AppColors.secondaryText,
+                color: isSelected
+                    ? AppColors.darkGreen
+                    : AppColors.secondaryText,
               ),
             ),
           ],
@@ -695,11 +684,8 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
   Widget _buildCenterScanNavItem() {
     return InkWell(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const ScanOrchardScreen(),
-          ),
-        );
+        Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ScanOrchardScreen()));
       },
       borderRadius: BorderRadius.circular(18.r),
       child: Container(
@@ -725,7 +711,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              'Scan',
+              'Scan'.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.bold,

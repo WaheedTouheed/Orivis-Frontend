@@ -1,7 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/api_exceptions.dart';
@@ -13,11 +16,13 @@ import '../../data/repositories/auth_repository.dart';
 class OtpVerificationScreen extends StatefulWidget {
   final String role; // 'Grower' or 'Vendor'
   final String email;
+  final String? pendingToken;
 
   const OtpVerificationScreen({
     super.key,
     required this.role,
     required this.email,
+    this.pendingToken,
   });
 
   @override
@@ -26,10 +31,14 @@ class OtpVerificationScreen extends StatefulWidget {
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   static const int _otpLength = 6;
-  final List<TextEditingController> _controllers =
-      List.generate(_otpLength, (_) => TextEditingController());
-  final List<FocusNode> _focusNodes =
-      List.generate(_otpLength, (_) => FocusNode());
+  final List<TextEditingController> _controllers = List.generate(
+    _otpLength,
+    (_) => TextEditingController(),
+  );
+  final List<FocusNode> _focusNodes = List.generate(
+    _otpLength,
+    (_) => FocusNode(),
+  );
 
   bool _hasError = false;
   bool _isVerifying = false;
@@ -85,8 +94,10 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     if (otp.length < _otpLength) {
       setState(() => _hasError = true);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter the complete 6-digit verification code.'),
+        SnackBar(
+          content: Text(
+            'Please enter the complete 6-digit verification code.'.tr,
+          ),
           backgroundColor: AppColors.errorRed,
           duration: Duration(seconds: 2),
         ),
@@ -112,8 +123,10 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           _hasError = true;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Invalid verification code. Please check and try again.'),
+          SnackBar(
+            content: Text(
+              'Invalid verification code. Please check and try again.'.tr,
+            ),
             backgroundColor: AppColors.errorRed,
             duration: Duration(seconds: 3),
           ),
@@ -128,16 +141,36 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Verification failed: ${e.message}'),
+          content: Text('Verification failed: ${e.message}'.tr),
           backgroundColor: AppColors.errorRed,
           duration: const Duration(seconds: 3),
         ),
       );
       return;
-    } catch (_) {}
+    }
 
     final SecureStorageService storageService = SecureStorageService();
-    await storageService.saveToken('orivis_access_token');
+    final token = await storageService.getToken() ?? widget.pendingToken;
+    if (token == null || token.isEmpty) {
+      if (!mounted) return;
+      setState(() {
+        _isVerifying = false;
+        _hasError = true;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Verification succeeded, but no sign-in session was returned. Please sign in again.'
+                .tr,
+          ),
+          backgroundColor: AppColors.errorRed,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+      return;
+    }
+
+    await storageService.saveToken(token);
     await storageService.saveUserRole(widget.role.toLowerCase());
 
     if (!mounted) return;
@@ -146,30 +179,30 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
     if (widget.role.toLowerCase() == 'grower') {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Verification successful! Welcome to Grower Portal.'),
+        SnackBar(
+          content: Text(
+            'Verification successful! Welcome to Grower Portal.'.tr,
+          ),
           backgroundColor: AppColors.darkGreen,
           duration: Duration(seconds: 2),
         ),
       );
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (_) => const GrowerDashboardScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const GrowerDashboardScreen()),
         (route) => false,
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Verification successful! Welcome to Vendor Portal.'),
+        SnackBar(
+          content: Text(
+            'Verification successful! Welcome to Vendor Portal.'.tr,
+          ),
           backgroundColor: AppColors.darkGreen,
           duration: Duration(seconds: 2),
         ),
       );
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (_) => const VendorDashboardScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const VendorDashboardScreen()),
         (route) => false,
       );
     }
@@ -184,7 +217,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Verification code sent to ${widget.email}.'),
+          content: Text('Verification code sent to ${widget.email}.'.tr),
           backgroundColor: AppColors.darkGreen,
           duration: const Duration(seconds: 3),
         ),
@@ -193,7 +226,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Resend code requested for ${widget.email}.'),
+          content: Text('Resend code requested for ${widget.email}.'.tr),
           backgroundColor: AppColors.darkGreen,
           duration: const Duration(seconds: 2),
         ),
@@ -243,7 +276,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         backgroundColor: AppColors.warmCream,
         body: SafeArea(
           child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+            physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -296,7 +329,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 SizedBox(height: 16.h),
 
                 Text(
-                  'Verify Email',
+                  'Verify Email'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 24.sp,
@@ -308,7 +341,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 SizedBox(height: 6.h),
 
                 Text(
-                  'Enter the 6-digit verification code sent to your email.',
+                  'Enter the 6-digit verification code sent to your email.'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13.sp,
@@ -329,7 +362,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                   child: Text(
-                    roleBadgeLabel,
+                    roleBadgeLabel.tr,
                     style: TextStyle(
                       fontSize: 11.sp,
                       fontWeight: FontWeight.bold,
@@ -347,10 +380,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24.r),
-                    border: Border.all(
-                      color: AppColors.cardBorder,
-                      width: 1.w,
-                    ),
+                    border: Border.all(color: AppColors.cardBorder, width: 1.w),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.04),
@@ -387,7 +417,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
                       if (_hasError) ...[
                         Text(
-                          'Please enter a valid 6-digit code.',
+                          'Please enter a valid 6-digit code.'.tr,
                           style: TextStyle(
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w600,
@@ -406,8 +436,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                             backgroundColor: AppColors.darkGreen,
                             foregroundColor: Colors.white,
                             elevation: 2,
-                            shadowColor:
-                                AppColors.darkGreen.withValues(alpha: 0.25),
+                            shadowColor: AppColors.darkGreen.withValues(
+                              alpha: 0.25,
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14.r),
                             ),
@@ -423,7 +454,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                   ),
                                 )
                               : Text(
-                                  'Verify & Continue',
+                                  'Verify & Continue'.tr,
                                   style: TextStyle(
                                     fontSize: 15.sp,
                                     fontWeight: FontWeight.bold,
@@ -449,7 +480,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                               ? InkWell(
                                   onTap: _handleResendCode,
                                   child: Text(
-                                    'Resend Code',
+                                    'Resend Code'.tr,
                                     style: TextStyle(
                                       fontSize: 13.sp,
                                       fontWeight: FontWeight.bold,
@@ -458,7 +489,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                   ),
                                 )
                               : Text(
-                                  'Resend in 0:${_resendCountdown.toString().padLeft(2, '0')}',
+                                  'Resend in 0:${_resendCountdown.toString().padLeft(2, '0')}'
+                                      .tr,
                                   style: TextStyle(
                                     fontSize: 13.sp,
                                     fontWeight: FontWeight.w600,
@@ -483,7 +515,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       vertical: 6.h,
                     ),
                     child: Text(
-                      'Change email address',
+                      'Change email address'.tr,
                       style: TextStyle(
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w600,
@@ -514,10 +546,10 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           color: _hasError
               ? AppColors.errorRed
               : isFocused
-                  ? const Color(0xFFF99A20)
-                  : isFilled
-                      ? AppColors.darkGreen
-                      : AppColors.cardBorder,
+              ? const Color(0xFFF99A20)
+              : isFilled
+              ? AppColors.darkGreen
+              : AppColors.cardBorder,
           width: isFocused || isFilled ? 1.8.w : 1.w,
         ),
       ),

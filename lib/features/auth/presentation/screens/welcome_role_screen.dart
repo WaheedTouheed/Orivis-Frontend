@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import 'grower_login_screen.dart';
@@ -21,175 +23,271 @@ class _WelcomeRoleScreenState extends State<WelcomeRoleScreen> {
     if (_selectedRole == null) return;
 
     if (_selectedRole == 'grower') {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const GrowerLoginScreen(),
-        ),
-      );
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const GrowerLoginScreen()));
     } else {
       Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => LoginScreen(role: _selectedRole),
-        ),
+        MaterialPageRoute(builder: (_) => LoginScreen(role: _selectedRole)),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark, // Dark status bar icons on warm cream
-        statusBarBrightness: Brightness.light,    // Dark status bar text on iOS
-      ),
-      child: Scaffold(
-        backgroundColor: AppColors.welcomeBackground,
-        body: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        SizedBox(height: 20.h),
+    return AnimatedBuilder(
+      animation: LanguageStateService(),
+      builder: (context, _) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
+        child: Scaffold(
+          backgroundColor: AppColors.welcomeBackground,
+          body: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          SizedBox(height: 8.h),
 
-                        // --- 1. Top Logo ---
-                        Center(
-                          child: Image.asset(
-                            AppAssets.logo,
-                            height: 56.h,
-                            width: 56.w,
-                            fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Icon(
-                                Icons.eco,
-                                size: 56.r,
-                                color: AppColors.darkGreen,
-                              );
-                            },
+                          // --- 1. Top Logo ---
+                          Center(
+                            child: Image.asset(
+                              AppAssets.logo,
+                              height: 80.h,
+                              width: 80.w,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Icon(
+                                  Icons.eco,
+                                  size: 80.r,
+                                  color: AppColors.darkGreen,
+                                );
+                              },
+                            ),
                           ),
-                        ),
 
-                        SizedBox(height: 28.h),
+                          SizedBox(height: 20.h),
 
-                        // --- 2. Title ---
-                        Text(
-                          'Choose how you use ORIVIS',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 24.sp,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.darkGreen,
-                            height: 1.25,
+                          // --- 2. Title ---
+                          Text(
+                            'Choose how you use ORIVIS'.tr,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 24.sp,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.darkGreen,
+                              height: 1.25,
+                            ),
                           ),
-                        ),
 
-                        SizedBox(height: 10.h),
+                          SizedBox(height: 10.h),
 
-                        // --- 3. Subtitle ---
-                        Text(
-                          'You can change this later by going back.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            color: AppColors.secondaryText,
+                          // --- 3. Subtitle ---
+                          Text(
+                            'You can change this later by going back.'.tr,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              color: AppColors.secondaryText,
+                            ),
                           ),
-                        ),
 
-                        SizedBox(height: 32.h),
+                          SizedBox(height: 32.h),
 
-                        // --- 4. Role Selection Cards ---
+                          // --- 4. Role Selection Cards ---
 
-                        // Card 1: Grower
-                        _buildRoleCard(
-                          roleKey: 'grower',
-                          title: 'Grower',
-                          description:
-                              'Scan your orchard, review AI reports, and connect with buyers.',
-                          iconData: Icons.eco_outlined,
-                        ),
+                          // Card 1: Grower
+                          _buildRoleCard(
+                            roleKey: 'grower',
+                            title: 'Grower'.tr,
+                            description: 'Scan orchards and meet buyers.'.tr,
+                            iconData: Icons.eco_outlined,
+                          ),
 
-                        SizedBox(height: 16.h),
+                          SizedBox(height: 16.h),
 
-                        // Card 2: Vendor
-                        _buildRoleCard(
-                          roleKey: 'vendor',
-                          title: 'Vendor',
-                          description:
-                              'Discover produce listings and submit competitive bids.',
-                          iconData: Icons.shopping_basket_outlined,
-                        ),
-                      ],
+                          // Card 2: Vendor
+                          _buildRoleCard(
+                            roleKey: 'vendor',
+                            title: 'Vendor'.tr,
+                            description: 'Browse produce and place bids.'.tr,
+                            iconData: Icons.shopping_basket_outlined,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
 
-                // --- 5. Bottom Actions Section ---
-                Column(
-                  children: [
-                    SizedBox(height: 16.h),
+                  // --- 5. Bottom Actions Section ---
+                  Column(
+                    children: [
+                      SizedBox(height: 16.h),
 
-                    // Continue Button
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52.h,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _selectedRole != null
-                              ? AppColors.darkGreen
-                              : AppColors.mutedGreen,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
+                      // Continue Button
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52.h,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _selectedRole != null
+                                ? AppColors.darkGreen
+                                : AppColors.mutedGreen,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
                           ),
-                        ),
-                        onPressed: _selectedRole != null ? _handleContinue : null,
-                        child: Text(
-                          _selectedRole == null
-                              ? 'Select a role to continue'
-                              : 'Continue as ${_selectedRole == 'grower' ? 'Grower' : 'Vendor'}',
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                          onPressed: _selectedRole != null
+                              ? _handleContinue
+                              : null,
+                          child: Text(
+                            _selectedRole == null
+                                ? 'Select a role to continue'.tr
+                                : 'Continue as ${_selectedRole == 'grower' ? 'Grower' : 'Vendor'}'
+                                      .tr,
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
-                    ),
 
-                    SizedBox(height: 20.h),
+                      SizedBox(height: 20.h),
 
-                    // --- 6. Language Selector Widget ---
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.language_outlined,
-                          size: 18.r,
-                          color: AppColors.secondaryText,
-                        ),
-                        SizedBox(width: 6.w),
-                        Text(
-                          'English',
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.secondaryText,
+                      // --- 6. Language Selector Widget ---
+                      InkWell(
+                        onTap: _showLanguageDialog,
+                        borderRadius: BorderRadius.circular(20.r),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 8.h,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.language_outlined,
+                                size: 18.r,
+                                color: AppColors.secondaryText,
+                              ),
+                              SizedBox(width: 6.w),
+                              Text(
+                                (LanguageStateService().isUrdu
+                                        ? 'Urdu (اردو)'
+                                        : 'English')
+                                    .tr,
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.secondaryText,
+                                ),
+                              ),
+                              SizedBox(width: 4.w),
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 18.r,
+                                color: AppColors.secondaryText,
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
 
-                    SizedBox(height: 8.h),
-                  ],
-                ),
-              ],
+                      SizedBox(height: 8.h),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  void _showLanguageDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        backgroundColor: Colors.white,
+        title: Text(
+          'Select Language'.tr,
+          style: TextStyle(
+            fontSize: 18.sp,
+            fontWeight: FontWeight.bold,
+            color: AppColors.darkGreen,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildLanguageOption(
+              dialogContext,
+              title: 'English'.tr,
+              language: 'English',
+            ),
+            SizedBox(height: 8.h),
+            _buildLanguageOption(
+              dialogContext,
+              title: 'Urdu (اردو)'.tr,
+              language: 'Urdu',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLanguageOption(
+    BuildContext dialogContext, {
+    required String title,
+    required String language,
+  }) {
+    final isSelected = LanguageStateService().currentLanguage == language;
+    return InkWell(
+      onTap: () async {
+        await LanguageStateService().setLanguage(language);
+        if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+      },
+      borderRadius: BorderRadius.circular(12.r),
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.lightGreen : Colors.white,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(
+            color: isSelected ? AppColors.darkGreen : AppColors.cardBorder,
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primaryText,
+                ),
+              ),
+            ),
+            if (isSelected)
+              Icon(Icons.check_circle, color: AppColors.darkGreen, size: 20.r),
+          ],
         ),
       ),
     );
@@ -242,7 +340,9 @@ class _WelcomeRoleScreenState extends State<WelcomeRoleScreen> {
               child: Icon(
                 iconData,
                 size: 26.r,
-                color: isSelected ? AppColors.darkGreen : AppColors.secondaryText,
+                color: isSelected
+                    ? AppColors.darkGreen
+                    : AppColors.secondaryText,
               ),
             ),
 
@@ -257,7 +357,7 @@ class _WelcomeRoleScreenState extends State<WelcomeRoleScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        title,
+                        title.tr,
                         style: TextStyle(
                           fontSize: 18.sp,
                           fontWeight: FontWeight.bold,
@@ -271,18 +371,18 @@ class _WelcomeRoleScreenState extends State<WelcomeRoleScreen> {
                         width: 20.r,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: isSelected ? AppColors.darkGreen : Colors.transparent,
+                          color: isSelected
+                              ? AppColors.darkGreen
+                              : Colors.transparent,
                           border: Border.all(
-                            color: isSelected ? AppColors.darkGreen : AppColors.cardBorder,
+                            color: isSelected
+                                ? AppColors.darkGreen
+                                : AppColors.cardBorder,
                             width: 2.w,
                           ),
                         ),
                         child: isSelected
-                            ? Icon(
-                                Icons.check,
-                                size: 13.r,
-                                color: Colors.white,
-                              )
+                            ? Icon(Icons.check, size: 13.r, color: Colors.white)
                             : null,
                       ),
                     ],
@@ -291,7 +391,7 @@ class _WelcomeRoleScreenState extends State<WelcomeRoleScreen> {
                   SizedBox(height: 6.h),
 
                   Text(
-                    description,
+                    description.tr,
                     style: TextStyle(
                       fontSize: 13.sp,
                       height: 1.35,

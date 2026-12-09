@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/orders_state_service.dart';
 import '../widgets/vendor_bottom_navigation.dart';
@@ -20,23 +22,22 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
 
   String _formatAmount(double amount) {
     final regex = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
-    return amount.toStringAsFixed(0).replaceAllMapped(
-          regex,
-          (match) => '${match[1]},',
-        );
+    return amount
+        .toStringAsFixed(0)
+        .replaceAllMapped(regex, (match) => '${match[1]},');
   }
 
   String _formatDate(DateTime dt) {
     final now = DateTime.now();
     final diff = now.difference(dt);
     if (diff.inHours < 24 && dt.day == now.day) {
-      return 'Today';
+      return 'Today'.tr;
     } else if (diff.inDays <= 1) {
-      return 'Yesterday';
+      return 'Yesterday'.tr;
     } else if (diff.inDays < 7) {
-      return '${diff.inDays} days ago';
+      return '${diff.inDays} days ago'.tr;
     } else {
-      return 'Last week';
+      return 'Last week'.tr;
     }
   }
 
@@ -90,11 +91,8 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
             ),
             SizedBox(height: 6.h),
             Text(
-              'Order ID: ${order.id}',
-              style: TextStyle(
-                fontSize: 12.sp,
-                color: AppColors.secondaryText,
-              ),
+              'Order ID: ${order.id}'.tr,
+              style: TextStyle(fontSize: 12.sp, color: AppColors.secondaryText),
             ),
 
             SizedBox(height: 20.h),
@@ -104,19 +102,19 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
             // Details Grid / List
             _buildDetailRow(
               icon: Icons.person_outline_rounded,
-              label: 'Grower Information',
+              label: 'Grower Information'.tr,
               value: order.growerName,
             ),
             SizedBox(height: 14.h),
             _buildDetailRow(
               icon: Icons.scale_outlined,
-              label: 'Quantity',
+              label: 'Quantity'.tr,
               value: order.quantity,
             ),
             SizedBox(height: 14.h),
             _buildDetailRow(
               icon: Icons.payments_outlined,
-              label: 'Accepted Bid Amount',
+              label: 'Accepted Bid Amount'.tr,
               value: 'PKR ${_formatAmount(order.amount)}',
               valueColor: AppColors.darkGreen,
               isBold: true,
@@ -124,14 +122,14 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
             SizedBox(height: 14.h),
             _buildDetailRow(
               icon: Icons.calendar_today_outlined,
-              label: 'Order Date',
+              label: 'Order Date'.tr,
               value: _formatDate(order.date),
             ),
             if (order.location != null) ...[
               SizedBox(height: 14.h),
               _buildDetailRow(
                 icon: Icons.location_on_outlined,
-                label: 'Location',
+                label: 'Location'.tr,
                 value: order.location!,
               ),
             ],
@@ -139,7 +137,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
               SizedBox(height: 14.h),
               _buildDetailRow(
                 icon: Icons.notes_outlined,
-                label: 'Notes',
+                label: 'Notes'.tr,
                 value: order.notes!,
               ),
             ],
@@ -152,10 +150,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFFFFF8E1),
                 borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(
-                  color: const Color(0xFFFFE082),
-                  width: 1.w,
-                ),
+                border: Border.all(color: const Color(0xFFFFE082), width: 1.w),
               ),
               child: Row(
                 children: [
@@ -167,7 +162,8 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                   SizedBox(width: 10.w),
                   Expanded(
                     child: Text(
-                      'Frontend prototype demonstration using local dummy data. No real transaction, payment, or delivery occurred.',
+                      'Frontend prototype demonstration using local dummy data. No real transaction, payment, or delivery occurred.'
+                          .tr,
                       style: TextStyle(
                         fontSize: 11.sp,
                         color: const Color(0xFF5D4037),
@@ -196,7 +192,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                 ),
                 onPressed: () => Navigator.of(ctx).pop(),
                 child: Text(
-                  'Close',
+                  'Close'.tr,
                   style: TextStyle(
                     fontSize: 15.sp,
                     fontWeight: FontWeight.bold,
@@ -224,11 +220,8 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
         SizedBox(width: 12.w),
         Expanded(
           child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13.sp,
-              color: AppColors.secondaryText,
-            ),
+            label.tr,
+            style: TextStyle(fontSize: 13.sp, color: AppColors.secondaryText),
           ),
         ),
         Text(
@@ -273,7 +266,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Text(
-        label,
+        label.tr,
         style: TextStyle(
           fontSize: 12.sp,
           fontWeight: FontWeight.bold,
@@ -285,7 +278,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnimatedBuilder(
       animation: OrdersStateService(),
@@ -322,9 +315,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                     right: 20.w,
                     bottom: 16.h,
                   ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.warmCream,
-                  ),
+                  decoration: const BoxDecoration(color: AppColors.warmCream),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -360,7 +351,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                         ),
                       ),
                       Text(
-                        'My Orders',
+                        'My Orders'.tr,
                         style: TextStyle(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
@@ -407,7 +398,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                             ),
                           ),
                           child: Text(
-                            filter,
+                            filter.tr,
                             style: TextStyle(
                               fontSize: 13.sp,
                               fontWeight: isSelected
@@ -438,11 +429,13 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                               Icon(
                                 Icons.inventory_2_outlined,
                                 size: 56.r,
-                                color: AppColors.secondaryText.withValues(alpha: 0.5),
+                                color: AppColors.secondaryText.withValues(
+                                  alpha: 0.5,
+                                ),
                               ),
                               SizedBox(height: 12.h),
                               Text(
-                                'No ${_selectedFilter.toLowerCase()} orders',
+                                'No ${_selectedFilter.toLowerCase()} orders'.tr,
                                 style: TextStyle(
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.w600,
@@ -453,14 +446,15 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                           ),
                         )
                       : ListView.separated(
-                          physics: const BouncingScrollPhysics(),
+                          physics: const ClampingScrollPhysics(),
                           padding: EdgeInsets.only(
                             left: 20.w,
                             right: 20.w,
                             bottom: 24.h,
                           ),
                           itemCount: filteredOrders.length,
-                          separatorBuilder: (ctx, idx) => SizedBox(height: 14.h),
+                          separatorBuilder: (ctx, idx) =>
+                              SizedBox(height: 14.h),
                           itemBuilder: (context, index) {
                             final order = filteredOrders[index];
 
@@ -494,8 +488,9 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                                         width: 46.r,
                                         decoration: BoxDecoration(
                                           color: AppColors.darkGreen,
-                                          borderRadius:
-                                              BorderRadius.circular(14.r),
+                                          borderRadius: BorderRadius.circular(
+                                            14.r,
+                                          ),
                                         ),
                                         child: Center(
                                           child: Icon(
@@ -521,7 +516,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                                             ),
                                             SizedBox(height: 2.h),
                                             Text(
-                                              'Grower: ${order.growerName}',
+                                              'Grower: ${order.growerName}'.tr,
                                               style: TextStyle(
                                                 fontSize: 12.sp,
                                                 color: AppColors.secondaryText,
@@ -536,7 +531,9 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
 
                                   SizedBox(height: 14.h),
                                   const Divider(
-                                      color: AppColors.cardBorder, height: 1),
+                                    color: AppColors.cardBorder,
+                                    height: 1,
+                                  ),
                                   SizedBox(height: 12.h),
 
                                   // Card Middle Details: Amount, Quantity, Date
@@ -549,7 +546,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'Agreed Amount',
+                                            'Agreed Amount'.tr,
                                             style: TextStyle(
                                               fontSize: 11.sp,
                                               color: AppColors.secondaryText,
@@ -557,7 +554,8 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                                           ),
                                           SizedBox(height: 2.h),
                                           Text(
-                                            'PKR ${_formatAmount(order.amount)}',
+                                            'PKR ${_formatAmount(order.amount)}'
+                                                .tr,
                                             style: TextStyle(
                                               fontSize: 15.sp,
                                               fontWeight: FontWeight.bold,
@@ -571,7 +569,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'Quantity',
+                                            'Quantity'.tr,
                                             style: TextStyle(
                                               fontSize: 11.sp,
                                               color: AppColors.secondaryText,
@@ -593,7 +591,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                                             CrossAxisAlignment.end,
                                         children: [
                                           Text(
-                                            'Date',
+                                            'Date'.tr,
                                             style: TextStyle(
                                               fontSize: 11.sp,
                                               color: AppColors.secondaryText,
@@ -617,24 +615,26 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
 
                                   // View Details Action Button
                                   InkWell(
-                                    onTap: () => _showOrderDetails(
-                                        context, order),
+                                    onTap: () =>
+                                        _showOrderDetails(context, order),
                                     borderRadius: BorderRadius.circular(12.r),
                                     child: Container(
                                       width: double.infinity,
                                       padding: EdgeInsets.symmetric(
-                                          vertical: 10.h),
+                                        vertical: 10.h,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFFE3EFE6),
-                                        borderRadius:
-                                            BorderRadius.circular(12.r),
+                                        borderRadius: BorderRadius.circular(
+                                          12.r,
+                                        ),
                                       ),
                                       child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
                                         children: [
                                           Text(
-                                            'View Details',
+                                            'View Details'.tr,
                                             style: TextStyle(
                                               fontSize: 13.sp,
                                               fontWeight: FontWeight.bold,

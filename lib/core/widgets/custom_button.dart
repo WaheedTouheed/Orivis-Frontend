@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
+
 import '../constants/app_colors.dart';
 
 class CustomButton extends StatelessWidget {
@@ -29,13 +31,15 @@ class CustomButton extends StatelessWidget {
         height: 50.h,
         child: CupertinoButton.filled(
           padding: EdgeInsets.zero,
-          disabledColor: (backgroundColor ?? AppColors.primary).withValues(alpha: 0.5),
+          disabledColor: (backgroundColor ?? AppColors.primary).withValues(
+            alpha: 0.5,
+          ),
           borderRadius: BorderRadius.circular(12.r),
           onPressed: isLoading ? null : onPressed,
           child: isLoading
               ? const CupertinoActivityIndicator(color: CupertinoColors.white)
               : Text(
-                  text,
+                  text.tr,
                   style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
@@ -67,7 +71,7 @@ class CustomButton extends StatelessWidget {
                 ),
               )
             : Text(
-                text,
+                text.tr,
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,

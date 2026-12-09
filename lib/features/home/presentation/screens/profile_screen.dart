@@ -1,11 +1,15 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/language_state_service.dart';
 import '../../../../core/services/profile_state_service.dart';
 import '../../../../core/storage/secure_storage_service.dart';
+import '../../../../core/utils/system_insets.dart';
 import '../../../../core/widgets/profile_picture_viewer.dart';
 import '../../../auth/presentation/screens/welcome_role_screen.dart';
 import '../../../marketplace/presentation/screens/received_bids_screen.dart';
@@ -51,8 +55,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _profileImage = File(pickedFile.path);
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Profile picture updated successfully.'),
+          SnackBar(
+            content: Text('Profile picture updated successfully.'.tr),
             backgroundColor: AppColors.darkGreen,
             duration: Duration(seconds: 2),
           ),
@@ -62,7 +66,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not pick image: $e'),
+          content: Text('Could not pick image: $e'.tr),
           backgroundColor: AppColors.errorRed,
         ),
       );
@@ -95,7 +99,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             Text(
-              'Update Profile Picture',
+              'Update Profile Picture'.tr,
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
@@ -104,11 +108,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             SizedBox(height: 4.h),
             Text(
-              'Select option to update your profile photo:',
-              style: TextStyle(
-                fontSize: 12.sp,
-                color: AppColors.secondaryText,
-              ),
+              'Select option to update your profile photo:'.tr,
+              style: TextStyle(fontSize: 12.sp, color: AppColors.secondaryText),
             ),
             SizedBox(height: 16.h),
 
@@ -127,7 +128,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               title: Text(
-                'View Profile Picture',
+                'View Profile Picture'.tr,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
@@ -135,9 +136,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               subtitle: Text(
-                'Open full-screen photo view',
-                style:
-                    TextStyle(fontSize: 11.sp, color: AppColors.secondaryText),
+                'Open full-screen photo view'.tr,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: AppColors.secondaryText,
+                ),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -166,7 +169,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               title: Text(
-                'Take Photo (Camera)',
+                'Take Photo (Camera)'.tr,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
@@ -174,9 +177,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               subtitle: Text(
-                'Use device camera to capture new photo',
-                style:
-                    TextStyle(fontSize: 11.sp, color: AppColors.secondaryText),
+                'Use device camera to capture new photo'.tr,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: AppColors.secondaryText,
+                ),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -200,7 +205,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               title: Text(
-                'Choose from Gallery',
+                'Choose from Gallery'.tr,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
@@ -208,9 +213,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               subtitle: Text(
-                'Select photo from device photo gallery',
-                style:
-                    TextStyle(fontSize: 11.sp, color: AppColors.secondaryText),
+                'Select photo from device photo gallery'.tr,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: AppColors.secondaryText,
+                ),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -234,7 +241,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               title: Text(
-                'Browse Files / Drive / PC Storage',
+                'Browse Files / Drive / PC Storage'.tr,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
@@ -242,9 +249,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               subtitle: Text(
-                'Select file from Google Drive or local storage',
-                style:
-                    TextStyle(fontSize: 11.sp, color: AppColors.secondaryText),
+                'Select file from Google Drive or local storage'.tr,
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  color: AppColors.secondaryText,
+                ),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -278,8 +287,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _phoneNumber = newPhone;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Profile updated successfully.'),
+        SnackBar(
+          content: Text('Profile updated successfully.'.tr),
           backgroundColor: AppColors.darkGreen,
           duration: Duration(seconds: 2),
         ),
@@ -288,19 +297,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _navigateToMyOrchards() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const MyOrchardsScreen(),
-      ),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const MyOrchardsScreen()));
   }
 
   void _navigateToPaymentSchedule() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const PaymentScheduleScreen(),
-      ),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const PaymentScheduleScreen()));
   }
 
   void _showLanguageDialog() {
@@ -312,7 +315,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         backgroundColor: Colors.white,
         title: Text(
-          'Select Language',
+          LanguageStateService().tr('Select Language'),
           style: TextStyle(
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
@@ -323,18 +326,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildSelectionOption(
-              title: 'English',
-              isSelected: _selectedLanguage == 'English',
-              onTap: () {
+              title: 'English'.tr,
+              isSelected: LanguageStateService().currentLanguage == 'English',
+              onTap: () async {
+                await LanguageStateService().setLanguage('English');
+                if (!context.mounted) return;
                 setState(() => _selectedLanguage = 'English');
                 Navigator.of(context).pop();
               },
             ),
             SizedBox(height: 8.h),
             _buildSelectionOption(
-              title: 'Urdu (اردو)',
-              isSelected: _selectedLanguage == 'Urdu',
-              onTap: () {
+              title: 'Urdu (اردو)'.tr,
+              isSelected: LanguageStateService().currentLanguage == 'Urdu',
+              onTap: () async {
+                await LanguageStateService().setLanguage('Urdu');
+                if (!context.mounted) return;
                 setState(() => _selectedLanguage = 'Urdu');
                 Navigator.of(context).pop();
               },
@@ -354,7 +361,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         backgroundColor: Colors.white,
         title: Text(
-          'Select Area Unit',
+          'Select Area Unit'.tr,
           style: TextStyle(
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
@@ -365,7 +372,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildSelectionOption(
-              title: 'Acres',
+              title: 'Acres'.tr,
               isSelected: _selectedAreaUnit == 'Acres',
               onTap: () {
                 setState(() => _selectedAreaUnit = 'Acres');
@@ -374,7 +381,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             SizedBox(height: 8.h),
             _buildSelectionOption(
-              title: 'Hectares',
+              title: 'Hectares'.tr,
               isSelected: _selectedAreaUnit == 'Hectares',
               onTap: () {
                 setState(() => _selectedAreaUnit = 'Hectares');
@@ -409,7 +416,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              title,
+              title.tr,
               style: TextStyle(
                 fontSize: 15.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
@@ -429,11 +436,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _navigateToChangePassword() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const ChangePasswordScreen(),
-      ),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const ChangePasswordScreen()));
   }
 
   void _showLogoutDialog() {
@@ -445,7 +449,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         backgroundColor: Colors.white,
         title: Text(
-          'Log out?',
+          'Log out?'.tr,
           style: TextStyle(
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
@@ -453,17 +457,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         content: Text(
-          'Are you sure you want to log out?',
-          style: TextStyle(
-            fontSize: 14.sp,
-            color: AppColors.secondaryText,
-          ),
+          'Are you sure you want to log out?'.tr,
+          style: TextStyle(fontSize: 14.sp, color: AppColors.secondaryText),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(
-              'Cancel',
+              'Cancel'.tr,
               style: TextStyle(
                 fontSize: 14.sp,
                 color: AppColors.secondaryText,
@@ -482,16 +483,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Navigator.of(context).pop();
               final storageService = SecureStorageService();
               await storageService.clearAll();
-              if (!context.mounted) return;
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (_) => const WelcomeRoleScreen(),
-                ),
+              await ProfileStateService().clearProfile();
+              if (!mounted) return;
+              Navigator.of(this.context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const WelcomeRoleScreen()),
                 (route) => false,
               );
             },
             child: Text(
-              'Log out',
+              'Log out'.tr,
               style: TextStyle(
                 fontSize: 14.sp,
                 color: Colors.white,
@@ -506,10 +506,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
-
     return AnimatedBuilder(
-      animation: ProfileStateService(),
+      animation: Listenable.merge([
+        ProfileStateService(),
+        LanguageStateService(),
+      ]),
       builder: (context, _) {
         final profileState = ProfileStateService();
         final imageFile = profileState.profileImageFile;
@@ -517,11 +518,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final displayEmail = profileState.userEmail;
         final initials = displayName.isNotEmpty
             ? displayName
-                .split(' ')
-                .map((e) => e.isNotEmpty ? e[0] : '')
-                .take(2)
-                .join()
-                .toUpperCase()
+                  .split(' ')
+                  .map((e) => e.isNotEmpty ? e[0] : '')
+                  .take(2)
+                  .join()
+                  .toUpperCase()
             : 'AR';
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -531,291 +532,316 @@ class _ProfileScreenState extends State<ProfileScreen> {
             statusBarBrightness: Brightness.dark,
           ),
           child: Scaffold(
-            backgroundColor: AppColors.warmCream,
+            backgroundColor: AppColors.darkGreen,
             body: Column(
               children: [
-                // ==========================================
-                // SCROLLABLE CONTENT
-                // ==========================================
                 Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
-                      children: [
-                        // ==========================================
-                        // 1. PROFILE HEADER
-                        // ==========================================
-                        Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.only(
-                            top: topPadding > 0 ? topPadding + 16.h : 24.h,
-                            bottom: 32.h,
-                            left: 20.w,
-                            right: 20.w,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.darkGreen,
-                            borderRadius: BorderRadius.only(
-                              bottomLeft: Radius.circular(32.r),
-                              bottomRight: Radius.circular(32.r),
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              // Avatar Stack with Camera Button
-                              Stack(
-                                alignment: Alignment.center,
+                  child: safeAreaBelowStatusBar(
+                    context,
+                    ColoredBox(
+                      color: AppColors.warmCream,
+                      child: SingleChildScrollView(
+                        physics: const ClampingScrollPhysics(),
+                        child: Column(
+                          children: [
+                            // ==========================================
+                            // 1. PROFILE HEADER
+                            // ==========================================
+                            Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.only(
+                                top: 16.h,
+                                bottom: 32.h,
+                                left: 20.w,
+                                right: 20.w,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.darkGreen,
+                                borderRadius: BorderRadius.only(
+                                  bottomLeft: Radius.circular(32.r),
+                                  bottomRight: Radius.circular(32.r),
+                                ),
+                              ),
+                              child: Column(
                                 children: [
-                                  InkWell(
-                                    onTap: _showImageSourceModal,
-                                    borderRadius: BorderRadius.circular(48.r),
-                                    child: Container(
-                                      height: 96.r,
-                                      width: 96.r,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: const Color(0xFFF99A20),
-                                        border: Border.all(
-                                          color: Colors.white,
-                                          width: 3.w,
+                                  // Avatar Stack with Camera Button
+                                  Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      InkWell(
+                                        onTap: _showImageSourceModal,
+                                        borderRadius: BorderRadius.circular(
+                                          48.r,
+                                        ),
+                                        child: Container(
+                                          height: 96.r,
+                                          width: 96.r,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: const Color(0xFFF99A20),
+                                            border: Border.all(
+                                              color: Colors.white,
+                                              width: 3.w,
+                                            ),
+                                          ),
+                                          child: ClipOval(
+                                            child: imageFile != null
+                                                ? Image.file(
+                                                    imageFile,
+                                                    fit: BoxFit.cover,
+                                                    width: 96.r,
+                                                    height: 96.r,
+                                                  )
+                                                : Center(
+                                                    child: Text(
+                                                      initials,
+                                                      style: TextStyle(
+                                                        fontSize: 32.sp,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        color: Colors.white,
+                                                      ),
+                                                    ),
+                                                  ),
+                                          ),
                                         ),
                                       ),
-                                      child: ClipOval(
-                                        child: imageFile != null
-                                            ? Image.file(
-                                                imageFile,
-                                                fit: BoxFit.cover,
-                                                width: 96.r,
-                                                height: 96.r,
-                                              )
-                                            : Center(
-                                                child: Text(
-                                                  initials,
-                                                  style: TextStyle(
-                                                    fontSize: 32.sp,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: Colors.white,
-                                                  ),
-                                                ),
+                                      Positioned(
+                                        bottom: 0,
+                                        right: 0,
+                                        child: InkWell(
+                                          onTap: _showImageSourceModal,
+                                          borderRadius: BorderRadius.circular(
+                                            16.r,
+                                          ),
+                                          child: Container(
+                                            height: 32.r,
+                                            width: 32.r,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: AppColors.darkGreen,
+                                                width: 1.5.w,
                                               ),
+                                            ),
+                                            child: Center(
+                                              child: Icon(
+                                                Icons.camera_alt_rounded,
+                                                size: 16.r,
+                                                color: AppColors.darkGreen,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ),
+                                    ],
+                                  ),
+
+                                  SizedBox(height: 16.h),
+
+                                  Text(
+                                    displayName,
+                                    style: TextStyle(
+                                      fontSize: 22.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
                                     ),
                                   ),
-                                  Positioned(
-                                    bottom: 0,
-                                    right: 0,
-                                    child: InkWell(
-                                      onTap: _showImageSourceModal,
-                                      borderRadius: BorderRadius.circular(16.r),
-                                      child: Container(
-                                        height: 32.r,
-                                        width: 32.r,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: AppColors.darkGreen,
-                                            width: 1.5.w,
-                                          ),
-                                        ),
-                                        child: Center(
-                                          child: Icon(
-                                            Icons.camera_alt_rounded,
-                                            size: 16.r,
-                                            color: AppColors.darkGreen,
-                                          ),
-                                        ),
-                                      ),
+
+                                  SizedBox(height: 4.h),
+
+                                  Text(
+                                    '$displayEmail · $_role'.tr,
+                                    style: TextStyle(
+                                      fontSize: 13.sp,
+                                      color: const Color(0xFFDCE9E0),
                                     ),
                                   ),
                                 ],
                               ),
+                            ),
 
-                              SizedBox(height: 16.h),
+                            SizedBox(height: 20.h),
 
-                              Text(
-                                displayName,
-                                style: TextStyle(
-                                  fontSize: 22.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
+                            // ==========================================
+                            // 2. ACCOUNT SECTION
+                            // ==========================================
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 20.w),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildSectionTitle('Account'),
+                                  SizedBox(height: 10.h),
+                                  _buildCardContainer([
+                                    _buildActionRow(
+                                      title: 'Edit profile'.tr,
+                                      onTap: _navigateToEditProfile,
+                                    ),
+                                    _buildDivider(),
+                                    _buildActionRow(
+                                      title: 'My orchards'.tr,
+                                      onTap: _navigateToMyOrchards,
+                                    ),
+                                    _buildDivider(),
+                                    _buildActionRow(
+                                      title: 'Payment schedule'.tr,
+                                      onTap: _navigateToPaymentSchedule,
+                                    ),
+                                  ]),
+
+                                  SizedBox(height: 24.h),
+
+                                  // ==========================================
+                                  // 3. PREFERENCES SECTION
+                                  // ==========================================
+                                  _buildSectionTitle('Preferences'),
+                                  SizedBox(height: 10.h),
+                                  _buildCardContainer([
+                                    _buildValueRow(
+                                      title: 'Language'.tr,
+                                      value: _selectedLanguage,
+                                      onTap: _showLanguageDialog,
+                                    ),
+                                    _buildDivider(),
+                                    _buildValueRow(
+                                      title: 'Area unit'.tr,
+                                      value: _selectedAreaUnit,
+                                      onTap: _showAreaUnitDialog,
+                                    ),
+                                    _buildDivider(),
+                                    _buildSwitchRow(
+                                      title: 'Bid alerts'.tr,
+                                      value: _bidAlerts,
+                                      onChanged: (val) =>
+                                          setState(() => _bidAlerts = val),
+                                    ),
+                                    _buildDivider(),
+                                    _buildSwitchRow(
+                                      title: 'Scan ready alerts'.tr,
+                                      value: _scanReadyAlerts,
+                                      onChanged: (val) => setState(
+                                        () => _scanReadyAlerts = val,
+                                      ),
+                                    ),
+                                  ]),
+
+                                  SizedBox(height: 24.h),
+
+                                  // ==========================================
+                                  // 4. SECURITY SECTION
+                                  // ==========================================
+                                  _buildSectionTitle('Security'),
+                                  SizedBox(height: 10.h),
+                                  _buildCardContainer([
+                                    _buildActionRow(
+                                      title: 'Change password'.tr,
+                                      onTap: _navigateToChangePassword,
+                                    ),
+                                    _buildDivider(),
+                                    _buildActionRow(
+                                      title: 'Log out'.tr,
+                                      textColor: AppColors.errorRed,
+                                      showChevron: false,
+                                      onTap: _showLogoutDialog,
+                                    ),
+                                  ]),
+
+                                  SizedBox(height: 32.h),
+                                ],
                               ),
-
-                              SizedBox(height: 4.h),
-
-                              Text(
-                                '$displayEmail · $_role',
-                                style: TextStyle(
-                                  fontSize: 13.sp,
-                                  color: const Color(0xFFDCE9E0),
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-
-                        SizedBox(height: 20.h),
-
-                    // ==========================================
-                    // 2. ACCOUNT SECTION
-                    // ==========================================
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildSectionTitle('Account'),
-                          SizedBox(height: 10.h),
-                          _buildCardContainer([
-                            _buildActionRow(
-                              title: 'Edit profile',
-                              onTap: _navigateToEditProfile,
-                            ),
-                            _buildDivider(),
-                            _buildActionRow(
-                              title: 'My orchards',
-                              onTap: _navigateToMyOrchards,
-                            ),
-                            _buildDivider(),
-                            _buildActionRow(
-                              title: 'Payment schedule',
-                              onTap: _navigateToPaymentSchedule,
-                            ),
-                          ]),
-
-                          SizedBox(height: 24.h),
-
-                          // ==========================================
-                          // 3. PREFERENCES SECTION
-                          // ==========================================
-                          _buildSectionTitle('Preferences'),
-                          SizedBox(height: 10.h),
-                          _buildCardContainer([
-                            _buildValueRow(
-                              title: 'Language',
-                              value: _selectedLanguage,
-                              onTap: _showLanguageDialog,
-                            ),
-                            _buildDivider(),
-                            _buildValueRow(
-                              title: 'Area unit',
-                              value: _selectedAreaUnit,
-                              onTap: _showAreaUnitDialog,
-                            ),
-                            _buildDivider(),
-                            _buildSwitchRow(
-                              title: 'Bid alerts',
-                              value: _bidAlerts,
-                              onChanged: (val) =>
-                                  setState(() => _bidAlerts = val),
-                            ),
-                            _buildDivider(),
-                            _buildSwitchRow(
-                              title: 'Scan ready alerts',
-                              value: _scanReadyAlerts,
-                              onChanged: (val) =>
-                                  setState(() => _scanReadyAlerts = val),
-                            ),
-                          ]),
-
-                          SizedBox(height: 24.h),
-
-                          // ==========================================
-                          // 4. SECURITY SECTION
-                          // ==========================================
-                          _buildSectionTitle('Security'),
-                          SizedBox(height: 10.h),
-                          _buildCardContainer([
-                            _buildActionRow(
-                              title: 'Change password',
-                              onTap: _navigateToChangePassword,
-                            ),
-                            _buildDivider(),
-                            _buildActionRow(
-                              title: 'Log out',
-                              textColor: AppColors.errorRed,
-                              showChevron: false,
-                              onTap: _showLogoutDialog,
-                            ),
-                          ]),
-
-                          SizedBox(height: 32.h),
-                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
 
-        // ==========================================
-        // FIXED BOTTOM NAVIGATION BAR
-        // ==========================================
-        bottomNavigationBar: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(24.r),
-              topRight: Radius.circular(24.r),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 16,
-                offset: const Offset(0, -4),
-              ),
-            ],
-          ),
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _buildBottomNavItem(
-                    index: 0,
-                    iconData: Icons.home_outlined,
-                    activeIconData: Icons.home_rounded,
-                    label: 'Home',
-                  ),
-                  _buildBottomNavItem(
-                    index: 1,
-                    iconData: Icons.access_time_outlined,
-                    activeIconData: Icons.access_time_filled_rounded,
-                    label: 'History',
-                  ),
-                  // Center Elevated Scan Action
-                  _buildCenterScanNavItem(),
-                  _buildBottomNavItem(
-                    index: 3,
-                    iconData: Icons.local_offer_outlined,
-                    activeIconData: Icons.local_offer_rounded,
-                    label: 'Bids',
-                  ),
-                  _buildBottomNavItem(
-                    index: 4,
-                    iconData: Icons.person_outline_rounded,
-                    activeIconData: Icons.person_rounded,
-                    label: 'Profile',
+            // ==========================================
+            // FIXED BOTTOM NAVIGATION BAR
+            // ==========================================
+            bottomNavigationBar: Container(
+              key: const ValueKey('profile-bottom-navigation'),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(24.r),
+                  topRight: Radius.circular(24.r),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 16,
+                    offset: const Offset(0, -4),
                   ),
                 ],
               ),
+              child: SafeArea(
+                top: false,
+                child: SizedBox(
+                  height: 80.h,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 8.h,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        Expanded(
+                          child: _buildBottomNavItem(
+                            index: 0,
+                            iconData: Icons.home_outlined,
+                            activeIconData: Icons.home_rounded,
+                            label: 'Home'.tr,
+                          ),
+                        ),
+                        Expanded(
+                          child: _buildBottomNavItem(
+                            index: 1,
+                            iconData: Icons.access_time_outlined,
+                            activeIconData: Icons.access_time_filled_rounded,
+                            label: 'History'.tr,
+                          ),
+                        ),
+                        Expanded(
+                          child: Center(child: _buildCenterScanNavItem()),
+                        ),
+                        Expanded(
+                          child: _buildBottomNavItem(
+                            index: 3,
+                            iconData: Icons.local_offer_outlined,
+                            activeIconData: Icons.local_offer_rounded,
+                            label: 'Bids'.tr,
+                          ),
+                        ),
+                        Expanded(
+                          child: _buildBottomNavItem(
+                            index: 4,
+                            iconData: Icons.person_outline_rounded,
+                            activeIconData: Icons.person_rounded,
+                            label: 'Profile'.tr,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
-  },
-);
-}
+  }
 
   Widget _buildSectionTitle(String title) {
     return Text(
-      title,
+      title.tr,
       style: TextStyle(
         fontSize: 15.sp,
         fontWeight: FontWeight.w700,
@@ -829,10 +855,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        border: Border.all(color: AppColors.cardBorder, width: 1.w),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -841,9 +864,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ],
       ),
-      child: Column(
-        children: children,
-      ),
+      child: Column(children: children),
     );
   }
 
@@ -861,12 +882,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w600,
-                color: textColor ?? AppColors.primaryText,
+            Expanded(
+              child: Text(
+                title.tr,
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w600,
+                  color: textColor ?? AppColors.primaryText,
+                ),
               ),
             ),
             if (showChevron)
@@ -894,12 +917,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primaryText,
+            Expanded(
+              child: Text(
+                title.tr,
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primaryText,
+                ),
               ),
             ),
             Row(
@@ -935,12 +960,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 15.sp,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryText,
+          Expanded(
+            child: Text(
+              title.tr,
+              style: TextStyle(
+                fontSize: 15.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primaryText,
+              ),
             ),
           ),
           Switch(
@@ -978,30 +1005,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
       onTap: () {
         if (index == 0) {
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (_) => const GrowerDashboardScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const GrowerDashboardScreen()),
             (route) => false,
           );
         } else if (index == 1) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ScanHistoryScreen(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ScanHistoryScreen()));
         } else if (index == 3) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ReceivedBidsScreen(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ReceivedBidsScreen()));
         } else if (index == 4) {
           // Already on Profile
         } else {
           setState(() => _selectedBottomIndex = index);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Demo mode: $label tab is not connected yet.'),
+              content: Text('Demo mode: $label tab is not connected yet.'.tr),
               duration: const Duration(seconds: 1),
             ),
           );
@@ -1009,7 +1030,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       },
       borderRadius: BorderRadius.circular(14.r),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 2.h),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFFE3EFE6) : Colors.transparent,
           borderRadius: BorderRadius.circular(14.r),
@@ -1024,7 +1045,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              label,
+              label.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
@@ -1042,15 +1063,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildCenterScanNavItem() {
     return InkWell(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const ScanOrchardScreen(),
-          ),
-        );
+        Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ScanOrchardScreen()));
       },
       borderRadius: BorderRadius.circular(18.r),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 2.h),
         decoration: BoxDecoration(
           color: const Color(0xFFF99A20),
           borderRadius: BorderRadius.circular(18.r),
@@ -1072,7 +1090,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              'Scan',
+              'Scan'.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.bold,

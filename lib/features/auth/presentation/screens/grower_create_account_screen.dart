@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
-
+import '../../../../core/utils/system_insets.dart';
+import '../../../../core/services/profile_state_service.dart';
 import '../../data/repositories/auth_repository.dart';
 import 'otp_verification_screen.dart';
 
@@ -49,9 +52,10 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
     if (!isFormValid || !_agreedToTerms) {
       if (!_agreedToTerms) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Please agree to the Terms of Service and Privacy Policy to continue.',
+              'Please agree to the Terms of Service and Privacy Policy to continue.'
+                  .tr,
             ),
             backgroundColor: AppColors.errorRed,
             duration: Duration(seconds: 2),
@@ -69,7 +73,7 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
       final fullName = _fullNameController.text.trim();
       final phone = _phoneController.text.trim();
 
-      await AuthRepository().signUp(
+      final user = await AuthRepository().signUp(
         email: email,
         password: password,
         fullName: fullName,
@@ -77,11 +81,17 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
         role: 'grower',
       );
 
+      await ProfileStateService().updateProfile(
+        name: fullName.isNotEmpty ? fullName : user.name,
+        email: email,
+        phone: phone,
+      );
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Account registered successfully!'),
+        SnackBar(
+          content: Text('Account registered successfully!'.tr),
           backgroundColor: AppColors.darkGreen,
           duration: Duration(seconds: 2),
         ),
@@ -92,6 +102,7 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
           builder: (_) => OtpVerificationScreen(
             role: 'Grower',
             email: email,
+            pendingToken: user.token,
           ),
         ),
       );
@@ -99,7 +110,7 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Registration failed: ${e.toString()}'),
+          content: Text('Registration failed: ${e.toString()}'.tr),
           backgroundColor: AppColors.errorRed,
           duration: const Duration(seconds: 3),
         ),
@@ -112,7 +123,7 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
   void _showDemoMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(message.tr),
         backgroundColor: AppColors.secondaryGreen,
         duration: const Duration(seconds: 2),
       ),
@@ -121,19 +132,22 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light, // White status bar icons on Android
-        statusBarBrightness: Brightness.dark,      // White status bar text on iOS
+        statusBarIconBrightness:
+            Brightness.light, // White status bar icons on Android
+        statusBarBrightness: Brightness.dark, // White status bar text on iOS
       ),
       child: Scaffold(
-        backgroundColor: AppColors.warmCream,
-        body: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
+        backgroundColor: AppColors.darkGreen,
+        body: safeAreaBelowStatusBar(
+          context,
+          ColoredBox(
+            color: AppColors.warmCream,
+            child: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: Column(
             children: [
               // ==========================================
               // 1. GREEN HEADER SECTION (~230 px height)
@@ -149,7 +163,7 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                 ),
                 child: Padding(
                   padding: EdgeInsets.only(
-                    top: topPadding > 0 ? topPadding + 8.h : 16.h,
+                    top: 8.h,
                     left: 20.w,
                     right: 20.w,
                   ),
@@ -200,7 +214,7 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
 
                       // Main Heading
                       Text(
-                        'Create your account',
+                        'Create your account'.tr,
                         style: TextStyle(
                           fontSize: 26.sp,
                           fontWeight: FontWeight.w700,
@@ -213,7 +227,7 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
 
                       // Subtitle
                       Text(
-                        'Join ORIVIS to manage your orchard',
+                        'Join ORIVIS to manage your orchard'.tr,
                         style: TextStyle(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w400,
@@ -270,12 +284,12 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: _buildInputDecoration(
-                                  hintText: 'Enter your full name',
+                                  hintText: 'Enter your full name'.tr,
                                   iconData: Icons.person_outline_rounded,
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Please enter your full name';
+                                    return 'Please enter your full name'.tr;
                                   }
                                   return null;
                                 },
@@ -286,7 +300,10 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                               // ----------------------------------------
                               // FIELD 2 — EMAIL ADDRESS
                               // ----------------------------------------
-                              _buildFieldLabel('Email address', isRequired: true),
+                              _buildFieldLabel(
+                                'Email address',
+                                isRequired: true,
+                              ),
                               SizedBox(height: 8.h),
                               TextFormField(
                                 controller: _emailController,
@@ -297,15 +314,17 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: _buildInputDecoration(
-                                  hintText: 'name@example.com',
+                                  hintText: 'name@example.com'.tr,
                                   iconData: Icons.mail_outline_rounded,
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Please enter your email address';
+                                    return 'Please enter your email address'.tr;
                                   }
-                                  if (!value.contains('@') || !value.contains('.')) {
-                                    return 'Please enter a valid email address';
+                                  if (!value.contains('@') ||
+                                      !value.contains('.')) {
+                                    return 'Please enter a valid email address'
+                                        .tr;
                                   }
                                   return null;
                                 },
@@ -316,8 +335,10 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                               // ----------------------------------------
                               // FIELD 3 — PHONE NUMBER (OPTIONAL)
                               // ----------------------------------------
-                              _buildFieldLabel('Phone number (optional)',
-                                  isRequired: false),
+                              _buildFieldLabel(
+                                'Phone number (optional)',
+                                isRequired: false,
+                              ),
                               SizedBox(height: 8.h),
                               TextFormField(
                                 controller: _phoneController,
@@ -327,7 +348,7 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: _buildInputDecoration(
-                                  hintText: 'Enter your phone number',
+                                  hintText: 'Enter your phone number'.tr,
                                   iconData: Icons.phone_outlined,
                                 ),
                               ),
@@ -347,7 +368,7 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: _buildInputDecoration(
-                                  hintText: 'Create a password',
+                                  hintText: 'Create a password'.tr,
                                   iconData: Icons.lock_outline_rounded,
                                   suffixIcon: IconButton(
                                     icon: Icon(
@@ -366,10 +387,11 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Please create a password';
+                                    return 'Please create a password'.tr;
                                   }
                                   if (value.trim().length < 8) {
-                                    return 'Password must be at least 8 characters';
+                                    return 'Password must be at least 8 characters'
+                                        .tr;
                                   }
                                   return null;
                                 },
@@ -380,7 +402,10 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                               // ----------------------------------------
                               // FIELD 5 — CONFIRM PASSWORD
                               // ----------------------------------------
-                              _buildFieldLabel('Confirm password', isRequired: true),
+                              _buildFieldLabel(
+                                'Confirm password',
+                                isRequired: true,
+                              ),
                               SizedBox(height: 8.h),
                               TextFormField(
                                 controller: _confirmPasswordController,
@@ -390,7 +415,7 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                   color: AppColors.primaryText,
                                 ),
                                 decoration: _buildInputDecoration(
-                                  hintText: 'Re-enter your password',
+                                  hintText: 'Re-enter your password'.tr,
                                   iconData: Icons.lock_outline_rounded,
                                   suffixIcon: IconButton(
                                     icon: Icon(
@@ -410,10 +435,10 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Please confirm your password';
+                                    return 'Please confirm your password'.tr;
                                   }
                                   if (value != _passwordController.text) {
-                                    return 'Passwords do not match';
+                                    return 'Passwords do not match'.tr;
                                   }
                                   return null;
                                 },
@@ -423,7 +448,8 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
 
                               // Password Guidance Helper Text
                               Text(
-                                'Use at least 8 characters for your password.',
+                                'Use at least 8 characters for your password.'
+                                    .tr,
                                 style: TextStyle(
                                   fontSize: 12.sp,
                                   color: AppColors.secondaryText,
@@ -451,12 +477,15 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                         width: 1.5.w,
                                       ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(4.r),
+                                        borderRadius: BorderRadius.circular(
+                                          4.r,
+                                        ),
                                       ),
                                       onChanged: (val) {
                                         setState(() {
                                           _agreedToTerms = val ?? false;
-                                          if (_agreedToTerms) _showTermsError = false;
+                                          if (_agreedToTerms)
+                                            _showTermsError = false;
                                         });
                                       },
                                     ),
@@ -467,14 +496,15 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                       onTap: () {
                                         setState(() {
                                           _agreedToTerms = !_agreedToTerms;
-                                          if (_agreedToTerms) _showTermsError = false;
+                                          if (_agreedToTerms)
+                                            _showTermsError = false;
                                         });
                                       },
                                       child: Text.rich(
                                         TextSpan(
                                           children: [
                                             TextSpan(
-                                              text: 'I agree to the ',
+                                              text: 'I agree to the '.tr,
                                               style: TextStyle(
                                                 fontSize: 12.sp,
                                                 color: AppColors.secondaryText,
@@ -486,17 +516,18 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                                   'Terms of Service page will be available later.',
                                                 ),
                                                 child: Text(
-                                                  'Terms of Service',
+                                                  'Terms of Service'.tr,
                                                   style: TextStyle(
                                                     fontSize: 12.sp,
                                                     fontWeight: FontWeight.w700,
-                                                    color: AppColors.secondaryGreen,
+                                                    color: AppColors
+                                                        .secondaryGreen,
                                                   ),
                                                 ),
                                               ),
                                             ),
                                             TextSpan(
-                                              text: ' and ',
+                                              text: ' and '.tr,
                                               style: TextStyle(
                                                 fontSize: 12.sp,
                                                 color: AppColors.secondaryText,
@@ -508,11 +539,12 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                                   'Privacy Policy page will be available later.',
                                                 ),
                                                 child: Text(
-                                                  'Privacy Policy.',
+                                                  'Privacy Policy.'.tr,
                                                   style: TextStyle(
                                                     fontSize: 12.sp,
                                                     fontWeight: FontWeight.w700,
-                                                    color: AppColors.secondaryGreen,
+                                                    color: AppColors
+                                                        .secondaryGreen,
                                                   ),
                                                 ),
                                               ),
@@ -528,7 +560,7 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                               if (_showTermsError) ...[
                                 SizedBox(height: 6.h),
                                 Text(
-                                  'You must agree to the terms to register.',
+                                  'You must agree to the terms to register.'.tr,
                                   style: TextStyle(
                                     fontSize: 12.sp,
                                     color: AppColors.errorRed,
@@ -549,24 +581,28 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                     backgroundColor: AppColors.darkGreen,
                                     foregroundColor: Colors.white,
                                     elevation: 2,
-                                    shadowColor: Colors.black.withValues(alpha: 0.15),
+                                    shadowColor: Colors.black.withValues(
+                                      alpha: 0.15,
+                                    ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(14.r),
                                     ),
                                   ),
-                                  onPressed:
-                                      _isLoading ? null : _handleCreateAccount,
+                                  onPressed: _isLoading
+                                      ? null
+                                      : _handleCreateAccount,
                                   child: _isLoading
                                       ? SizedBox(
                                           height: 20.r,
                                           width: 20.r,
-                                          child: const CircularProgressIndicator(
-                                            color: Colors.white,
-                                            strokeWidth: 2,
-                                          ),
+                                          child:
+                                              const CircularProgressIndicator(
+                                                color: Colors.white,
+                                                strokeWidth: 2,
+                                              ),
                                         )
                                       : Text(
-                                          'Create account',
+                                          'Create account'.tr,
                                           style: TextStyle(
                                             fontSize: 15.sp,
                                             fontWeight: FontWeight.w700,
@@ -594,7 +630,8 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                       TextSpan(
                                         children: [
                                           TextSpan(
-                                            text: 'Already have an account? ',
+                                            text:
+                                                'Already have an account? '.tr,
                                             style: TextStyle(
                                               fontSize: 13.sp,
                                               fontWeight: FontWeight.w400,
@@ -602,7 +639,7 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
                                             ),
                                           ),
                                           TextSpan(
-                                            text: 'Sign in',
+                                            text: 'Sign in'.tr,
                                             style: TextStyle(
                                               fontSize: 13.sp,
                                               fontWeight: FontWeight.w700,
@@ -628,6 +665,8 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
             ],
           ),
         ),
+        ),
+        ),
       ),
     );
   }
@@ -646,7 +685,7 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
           ),
           if (isRequired)
             TextSpan(
-              text: ' *',
+              text: ' *'.tr,
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
@@ -665,49 +704,27 @@ class _GrowerCreateAccountScreenState extends State<GrowerCreateAccountScreen> {
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: TextStyle(
-        fontSize: 15.sp,
-        color: AppColors.placeholderColor,
-      ),
-      prefixIcon: Icon(
-        iconData,
-        size: 20.r,
-        color: AppColors.iconColor,
-      ),
+      hintStyle: TextStyle(fontSize: 15.sp, color: AppColors.placeholderColor),
+      prefixIcon: Icon(iconData, size: 20.r, color: AppColors.iconColor),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: Colors.white,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 14.w,
-        vertical: 15.h,
-      ),
+      contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 15.h),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.cardBorder, width: 1.w),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.cardBorder, width: 1.w),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.secondaryGreen,
-          width: 1.5.w,
-        ),
+        borderSide: BorderSide(color: AppColors.secondaryGreen, width: 1.5.w),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.errorRed,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.errorRed, width: 1.w),
       ),
     );
   }

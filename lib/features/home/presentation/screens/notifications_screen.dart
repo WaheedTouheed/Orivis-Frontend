@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/notifications_state_service.dart';
 import '../../../marketplace/presentation/screens/received_bids_screen.dart';
@@ -32,8 +34,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void _markAllAsRead() {
     NotificationsStateService().markAllAsRead();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('All notifications marked as read.'),
+      SnackBar(
+        content: Text('All notifications marked as read.'.tr),
         duration: Duration(seconds: 2),
       ),
     );
@@ -48,7 +50,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ),
         backgroundColor: Colors.white,
         title: Text(
-          'Clear All Notifications?',
+          'Clear All Notifications?'.tr,
           style: TextStyle(
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
@@ -56,17 +58,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
         ),
         content: Text(
-          'Are you sure you want to clear all notifications? This action cannot be undone.',
-          style: TextStyle(
-            fontSize: 14.sp,
-            color: AppColors.secondaryText,
-          ),
+          'Are you sure you want to clear all notifications? This action cannot be undone.'
+              .tr,
+          style: TextStyle(fontSize: 14.sp, color: AppColors.secondaryText),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(
-              'Cancel',
+              'Cancel'.tr,
               style: TextStyle(
                 fontSize: 14.sp,
                 color: AppColors.secondaryText,
@@ -85,14 +85,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Navigator.of(context).pop();
               NotificationsStateService().clearAll();
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('All notifications cleared.'),
+                SnackBar(
+                  content: Text('All notifications cleared.'.tr),
                   duration: Duration(seconds: 2),
                 ),
               );
             },
             child: Text(
-              'Clear All',
+              'Clear All'.tr,
               style: TextStyle(
                 fontSize: 14.sp,
                 color: Colors.white,
@@ -110,11 +110,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     if (notification.category == 'Bids' ||
         notification.title.toLowerCase().contains('bid')) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const ReceivedBidsScreen(),
-        ),
-      );
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const ReceivedBidsScreen()));
     } else if (notification.category == 'Scans' ||
         notification.title.toLowerCase().contains('scan')) {
       Navigator.of(context).push(
@@ -131,7 +128,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
           backgroundColor: Colors.white,
           title: Text(
-            notification.title,
+            notification.title.tr,
             style: TextStyle(
               fontSize: 18.sp,
               fontWeight: FontWeight.bold,
@@ -143,7 +140,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                notification.description,
+                notification.description.tr,
                 style: TextStyle(
                   fontSize: 14.sp,
                   color: AppColors.primaryText,
@@ -152,7 +149,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
               SizedBox(height: 12.h),
               Text(
-                notification.time,
+                notification.time.tr,
                 style: TextStyle(
                   fontSize: 12.sp,
                   color: AppColors.secondaryText,
@@ -170,7 +167,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
-                'Close',
+                'Close'.tr,
                 style: TextStyle(
                   fontSize: 14.sp,
                   color: Colors.white,
@@ -186,7 +183,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnimatedBuilder(
       animation: NotificationsStateService(),
@@ -195,8 +192,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         final filteredNotifications = _selectedCategory == 'All'
             ? allNotifications
             : allNotifications
-                .where((n) => n.category == _selectedCategory)
-                .toList();
+                  .where((n) => n.category == _selectedCategory)
+                  .toList();
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: const SystemUiOverlayStyle(
@@ -218,9 +215,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     right: 20.w,
                     bottom: 16.h,
                   ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.warmCream,
-                  ),
+                  decoration: const BoxDecoration(color: AppColors.warmCream),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -249,7 +244,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
                       // Screen Title
                       Text(
-                        'Notifications',
+                        'Notifications'.tr,
                         style: TextStyle(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
@@ -263,7 +258,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           if (NotificationsStateService().unreadCount > 0)
                             IconButton(
                               onPressed: _markAllAsRead,
-                              tooltip: 'Mark all as read',
+                              tooltip: 'Mark all as read'.tr,
                               icon: Icon(
                                 Icons.done_all_rounded,
                                 size: 22.r,
@@ -273,7 +268,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           if (allNotifications.isNotEmpty)
                             IconButton(
                               onPressed: _clearAllNotifications,
-                              tooltip: 'Clear all',
+                              tooltip: 'Clear all'.tr,
                               icon: Icon(
                                 Icons.delete_outline_rounded,
                                 size: 22.r,
@@ -291,9 +286,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 // ==========================================
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+                  physics: const ClampingScrollPhysics(),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 20.w,
+                    vertical: 4.h,
+                  ),
                   child: Row(
                     children: _categories.map((cat) {
                       final isSelected = _selectedCategory == cat;
@@ -302,7 +299,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         child: FilterChip(
                           selected: isSelected,
                           showCheckmark: false,
-                          label: Text(cat),
+                          label: Text(cat.tr),
                           labelStyle: TextStyle(
                             fontSize: 13.sp,
                             fontWeight: isSelected
@@ -348,12 +345,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               Icon(
                                 Icons.notifications_off_outlined,
                                 size: 64.r,
-                                color: AppColors.secondaryText
-                                    .withValues(alpha: 0.5),
+                                color: AppColors.secondaryText.withValues(
+                                  alpha: 0.5,
+                                ),
                               ),
                               SizedBox(height: 16.h),
                               Text(
-                                'No notifications found',
+                                'No notifications found'.tr,
                                 style: TextStyle(
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.bold,
@@ -372,7 +370,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           ),
                         )
                       : ListView.builder(
-                          physics: const BouncingScrollPhysics(),
+                          physics: const ClampingScrollPhysics(),
                           padding: EdgeInsets.symmetric(horizontal: 20.w),
                           itemCount: filteredNotifications.length,
                           itemBuilder: (context, index) {
@@ -405,8 +403,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: SafeArea(
                 top: false,
                 child: Padding(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 8.h,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
@@ -414,13 +414,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         index: 0,
                         iconData: Icons.home_outlined,
                         activeIconData: Icons.home_rounded,
-                        label: 'Home',
+                        label: 'Home'.tr,
                       ),
                       _buildBottomNavItem(
                         index: 1,
                         iconData: Icons.access_time_outlined,
                         activeIconData: Icons.access_time_filled_rounded,
-                        label: 'History',
+                        label: 'History'.tr,
                       ),
                       // Center Elevated Scan Action
                       _buildCenterScanNavItem(),
@@ -428,13 +428,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         index: 3,
                         iconData: Icons.local_offer_outlined,
                         activeIconData: Icons.local_offer_rounded,
-                        label: 'Bids',
+                        label: 'Bids'.tr,
                       ),
                       _buildBottomNavItem(
                         index: 4,
                         iconData: Icons.person_outline_rounded,
                         activeIconData: Icons.person_rounded,
-                        label: 'Profile',
+                        label: 'Profile'.tr,
                       ),
                     ],
                   ),
@@ -499,7 +499,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            notification.title,
+                            notification.title.tr,
                             style: TextStyle(
                               fontSize: 14.sp,
                               fontWeight: notification.isRead
@@ -522,7 +522,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ),
                     SizedBox(height: 4.h),
                     Text(
-                      notification.description,
+                      notification.description.tr,
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: AppColors.secondaryText,
@@ -531,7 +531,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ),
                     SizedBox(height: 6.h),
                     Text(
-                      notification.time,
+                      notification.time.tr,
                       style: TextStyle(
                         fontSize: 11.sp,
                         color: AppColors.secondaryText.withValues(alpha: 0.7),
@@ -559,29 +559,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       onTap: () {
         if (index == 0) {
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (_) => const GrowerDashboardScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const GrowerDashboardScreen()),
             (route) => false,
           );
         } else if (index == 1) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ScanHistoryScreen(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ScanHistoryScreen()));
         } else if (index == 3) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ReceivedBidsScreen(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ReceivedBidsScreen()));
         } else if (index == 4) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ProfileScreen(),
-            ),
-          );
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
         } else {
           setState(() {
             _selectedBottomIndex = index;
@@ -601,17 +592,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             Icon(
               isSelected ? activeIconData : iconData,
               size: 22.r,
-              color:
-                  isSelected ? AppColors.darkGreen : AppColors.secondaryText,
+              color: isSelected ? AppColors.darkGreen : AppColors.secondaryText,
             ),
             SizedBox(height: 2.h),
             Text(
-              label,
+              label.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color:
-                    isSelected ? AppColors.darkGreen : AppColors.secondaryText,
+                color: isSelected
+                    ? AppColors.darkGreen
+                    : AppColors.secondaryText,
               ),
             ),
           ],
@@ -623,11 +614,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget _buildCenterScanNavItem() {
     return InkWell(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const ScanOrchardScreen(),
-          ),
-        );
+        Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ScanOrchardScreen()));
       },
       borderRadius: BorderRadius.circular(18.r),
       child: Container(
@@ -653,7 +641,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              'Scan',
+              'Scan'.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.bold,

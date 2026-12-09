@@ -1,7 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/api_exceptions.dart';
@@ -24,10 +27,14 @@ class PasswordResetOtpScreen extends StatefulWidget {
 
 class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
   static const int _otpLength = 6;
-  final List<TextEditingController> _controllers =
-      List.generate(_otpLength, (_) => TextEditingController());
-  final List<FocusNode> _focusNodes =
-      List.generate(_otpLength, (_) => FocusNode());
+  final List<TextEditingController> _controllers = List.generate(
+    _otpLength,
+    (_) => TextEditingController(),
+  );
+  final List<FocusNode> _focusNodes = List.generate(
+    _otpLength,
+    (_) => FocusNode(),
+  );
 
   bool _hasError = false;
   bool _isVerifying = false;
@@ -83,8 +90,8 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
     if (otp.length < _otpLength) {
       setState(() => _hasError = true);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter the complete 6-digit code.'),
+        SnackBar(
+          content: Text('Please enter the complete 6-digit code.'.tr),
           backgroundColor: AppColors.errorRed,
           duration: Duration(seconds: 2),
         ),
@@ -110,8 +117,10 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
           _hasError = true;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Invalid verification code. Please enter the correct OTP.'),
+          SnackBar(
+            content: Text(
+              'Invalid verification code. Please enter the correct OTP.'.tr,
+            ),
             backgroundColor: AppColors.errorRed,
             duration: Duration(seconds: 3),
           ),
@@ -126,7 +135,7 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.message),
+          content: Text(e.message.tr),
           backgroundColor: AppColors.errorRed,
           duration: const Duration(seconds: 3),
         ),
@@ -140,7 +149,7 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Verification error: ${e.toString()}'),
+          content: Text('Verification error: ${e.toString()}'.tr),
           backgroundColor: AppColors.errorRed,
           duration: const Duration(seconds: 3),
         ),
@@ -172,7 +181,7 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Password reset code sent to ${widget.email}.'),
+          content: Text('Password reset code sent to ${widget.email}.'.tr),
           backgroundColor: AppColors.darkGreen,
           duration: const Duration(seconds: 3),
         ),
@@ -181,7 +190,7 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Resend code requested for ${widget.email}.'),
+          content: Text('Resend code requested for ${widget.email}.'.tr),
           backgroundColor: AppColors.darkGreen,
           duration: const Duration(seconds: 2),
         ),
@@ -231,7 +240,7 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
         backgroundColor: AppColors.warmCream,
         body: SafeArea(
           child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+            physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -284,7 +293,7 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
                 SizedBox(height: 16.h),
 
                 Text(
-                  'Password Reset Code',
+                  'Password Reset Code'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 24.sp,
@@ -296,7 +305,8 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
                 SizedBox(height: 6.h),
 
                 Text(
-                  'Enter the 6-digit code to continue resetting your password.',
+                  'Enter the 6-digit code to continue resetting your password.'
+                      .tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13.sp,
@@ -317,7 +327,7 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                   child: Text(
-                    roleBadgeLabel,
+                    roleBadgeLabel.tr,
                     style: TextStyle(
                       fontSize: 11.sp,
                       fontWeight: FontWeight.bold,
@@ -335,10 +345,7 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24.r),
-                    border: Border.all(
-                      color: AppColors.cardBorder,
-                      width: 1.w,
-                    ),
+                    border: Border.all(color: AppColors.cardBorder, width: 1.w),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.04),
@@ -376,7 +383,7 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
 
                       if (_hasError) ...[
                         Text(
-                          'Please enter a valid 6-digit code.',
+                          'Please enter a valid 6-digit code.'.tr,
                           style: TextStyle(
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w600,
@@ -395,8 +402,9 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
                             backgroundColor: AppColors.darkGreen,
                             foregroundColor: Colors.white,
                             elevation: 2,
-                            shadowColor:
-                                AppColors.darkGreen.withValues(alpha: 0.25),
+                            shadowColor: AppColors.darkGreen.withValues(
+                              alpha: 0.25,
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14.r),
                             ),
@@ -412,7 +420,7 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
                                   ),
                                 )
                               : Text(
-                                  'Verify & Reset Password',
+                                  'Verify & Reset Password'.tr,
                                   style: TextStyle(
                                     fontSize: 15.sp,
                                     fontWeight: FontWeight.bold,
@@ -438,7 +446,7 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
                               ? InkWell(
                                   onTap: _handleResendCode,
                                   child: Text(
-                                    'Resend Code',
+                                    'Resend Code'.tr,
                                     style: TextStyle(
                                       fontSize: 13.sp,
                                       fontWeight: FontWeight.bold,
@@ -447,7 +455,8 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
                                   ),
                                 )
                               : Text(
-                                  'Resend in 0:${_resendCountdown.toString().padLeft(2, '0')}',
+                                  'Resend in 0:${_resendCountdown.toString().padLeft(2, '0')}'
+                                      .tr,
                                   style: TextStyle(
                                     fontSize: 13.sp,
                                     fontWeight: FontWeight.w600,
@@ -481,10 +490,10 @@ class _PasswordResetOtpScreenState extends State<PasswordResetOtpScreen> {
           color: _hasError
               ? AppColors.errorRed
               : isFocused
-                  ? const Color(0xFFF99A20)
-                  : isFilled
-                      ? AppColors.darkGreen
-                      : AppColors.cardBorder,
+              ? const Color(0xFFF99A20)
+              : isFilled
+              ? AppColors.darkGreen
+              : AppColors.cardBorder,
           width: isFocused || isFilled ? 1.8.w : 1.w,
         ),
       ),

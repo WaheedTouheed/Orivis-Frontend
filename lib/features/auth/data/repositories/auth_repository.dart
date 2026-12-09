@@ -13,15 +13,9 @@ class AuthRepository {
     required String password,
     String role = 'grower',
   }) async {
-    final payload = {
-      'email': email,
-      'password': password,
-    };
+    final payload = {'email': email, 'password': password};
 
-    final endpointsToTry = [
-      ApiEndpoints.login,
-      '/api/v1/auth/login',
-    ];
+    final endpointsToTry = [ApiEndpoints.login, '/api/v1/auth/login'];
 
     ApiException? lastError;
 
@@ -31,12 +25,9 @@ class AuthRepository {
         final data = response.data;
         if (data != null && data is Map<String, dynamic>) {
           final user = UserModel.fromJson(data);
-          final token = user.token ?? data['access_token'] ?? data['token'];
-          if (token != null && token.toString().isNotEmpty) {
-            await _storageService.saveToken(token.toString());
-          }
-          final userRole = user.role.isNotEmpty ? user.role : role;
-          await _storageService.saveUserRole(userRole);
+          await _storageService.saveUserRole(
+            user.role.isNotEmpty ? user.role : role,
+          );
           return user;
         }
       } on ApiException catch (e) {
@@ -46,16 +37,14 @@ class AuthRepository {
         }
       } catch (e) {
         lastError = ApiException(
-          message:
-              'Unable to connect to server. Please check your network and backend URL.',
+          message: 'Unable to connect to server. Please check your network and backend URL.',
         );
       }
     }
 
     throw lastError ??
         ApiException(
-          message:
-              'Invalid email or password. Please check your credentials and try again.',
+          message: 'Invalid email or password. Please check your credentials and try again.',
         );
   }
 
@@ -98,12 +87,9 @@ class AuthRepository {
         final data = response.data;
         if (data != null && data is Map<String, dynamic>) {
           final user = UserModel.fromJson(data);
-          final token = user.token ?? data['access_token'] ?? data['token'];
-          if (token != null && token.toString().isNotEmpty) {
-            await _storageService.saveToken(token.toString());
-          }
-          final userRole = user.role.isNotEmpty ? user.role : role;
-          await _storageService.saveUserRole(userRole);
+          await _storageService.saveUserRole(
+            user.role.isNotEmpty ? user.role : role,
+          );
           return user;
         }
       } on ApiException catch (e) {
@@ -113,8 +99,7 @@ class AuthRepository {
         }
       } catch (e) {
         lastError = ApiException(
-          message:
-              'Unable to connect to server. Please check your network and backend URL.',
+          message: 'Unable to connect to server. Please check your network and backend URL.',
         );
       }
     }
@@ -126,20 +111,10 @@ class AuthRepository {
         );
   }
 
-  Future<bool> verifyOtp({
-    required String email,
-    required String otp,
-  }) async {
-    final payload = {
-      'email': email,
-      'otp': otp,
-      'token': otp,
-    };
+  Future<bool> verifyOtp({required String email, required String otp}) async {
+    final payload = {'email': email, 'otp': otp, 'token': otp};
 
-    final endpointsToTry = [
-      ApiEndpoints.verifyOtp,
-      '/api/v1/auth/verify-otp',
-    ];
+    final endpointsToTry = [ApiEndpoints.verifyOtp, '/api/v1/auth/verify-otp'];
 
     ApiException? lastError;
 
@@ -166,8 +141,7 @@ class AuthRepository {
         }
       } catch (e) {
         lastError = ApiException(
-          message:
-              'Unable to connect to server. Please check your network and backend URL.',
+          message: 'Unable to connect to server. Please check your network and backend URL.',
         );
       }
     }
@@ -180,10 +154,7 @@ class AuthRepository {
 
   Future<void> resendOtp({required String email}) async {
     final payload = {'email': email};
-    final endpointsToTry = [
-      '/auth/resend-otp',
-      '/api/v1/auth/resend-otp',
-    ];
+    final endpointsToTry = ['/auth/resend-otp', '/api/v1/auth/resend-otp'];
 
     ApiException? lastError;
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../home/presentation/screens/grower_dashboard_screen.dart';
 import '../../../home/presentation/screens/profile_screen.dart';
@@ -95,16 +97,13 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
   }
 
   void _handleRetryScan(ScanRecordItem record) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const ScanOrchardScreen(),
-      ),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const ScanOrchardScreen()));
   }
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
     final filtered = _filteredRecords;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -127,9 +126,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                 right: 20.w,
                 bottom: 12.h,
               ),
-              decoration: BoxDecoration(
-                color: AppColors.warmCream,
-              ),
+              decoration: BoxDecoration(color: AppColors.warmCream),
               child: Column(
                 children: [
                   Row(
@@ -157,7 +154,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                         ),
                       ),
                       Text(
-                        'Scan history',
+                        'Scan history'.tr,
                         style: TextStyle(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
@@ -173,7 +170,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                   // Status Filter Tabs
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
+                    physics: const ClampingScrollPhysics(),
                     child: Row(
                       children: _filters.map((filter) {
                         final isSelected = _selectedFilter == filter;
@@ -204,7 +201,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                                 ),
                               ),
                               child: Text(
-                                filter,
+                                filter.tr,
                                 style: TextStyle(
                                   fontSize: 13.sp,
                                   fontWeight: FontWeight.w600,
@@ -255,7 +252,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                           ),
                           SizedBox(height: 16.h),
                           Text(
-                            'No scan records found',
+                            'No scan records found'.tr,
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.bold,
@@ -274,7 +271,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                       ),
                     )
                   : ListView(
-                      physics: const BouncingScrollPhysics(),
+                      physics: const ClampingScrollPhysics(),
                       padding: EdgeInsets.symmetric(
                         horizontal: 20.w,
                         vertical: 8.h,
@@ -284,7 +281,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                         SizedBox(height: 16.h),
                         Center(
                           child: Text(
-                            'Sample records.',
+                            'Sample records.'.tr,
                             style: TextStyle(
                               fontSize: 12.sp,
                               color: AppColors.secondaryText,
@@ -327,13 +324,13 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                     index: 0,
                     iconData: Icons.home_outlined,
                     activeIconData: Icons.home_rounded,
-                    label: 'Home',
+                    label: 'Home'.tr,
                   ),
                   _buildBottomNavItem(
                     index: 1,
                     iconData: Icons.access_time_outlined,
                     activeIconData: Icons.access_time_filled_rounded,
-                    label: 'History',
+                    label: 'History'.tr,
                   ),
                   // Center Elevated Scan Action
                   _buildCenterScanNavItem(),
@@ -341,13 +338,13 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                     index: 3,
                     iconData: Icons.local_offer_outlined,
                     activeIconData: Icons.local_offer_rounded,
-                    label: 'Bids',
+                    label: 'Bids'.tr,
                   ),
                   _buildBottomNavItem(
                     index: 4,
                     iconData: Icons.person_outline_rounded,
                     activeIconData: Icons.person_rounded,
-                    label: 'Profile',
+                    label: 'Profile'.tr,
                   ),
                 ],
               ),
@@ -378,10 +375,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        border: Border.all(color: AppColors.cardBorder, width: 1.w),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -434,7 +428,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                       ),
                       SizedBox(height: 4.h),
                       Text(
-                        '${record.timeText} · ${record.fruitCountText}',
+                        '${record.timeText} · ${record.fruitCountText}'.tr,
                         style: TextStyle(
                           fontSize: 13.sp,
                           color: AppColors.secondaryText,
@@ -460,7 +454,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Text(
-                        record.status,
+                        record.status.tr,
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.bold,
@@ -482,7 +476,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'Retry',
+                                'Retry'.tr,
                                 style: TextStyle(
                                   fontSize: 13.sp,
                                   fontWeight: FontWeight.bold,
@@ -522,30 +516,23 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
       onTap: () {
         if (index == 0) {
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (_) => const GrowerDashboardScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const GrowerDashboardScreen()),
             (route) => false,
           );
         } else if (index == 1) {
           // Already on History
         } else if (index == 3) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ReceivedBidsScreen(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ReceivedBidsScreen()));
         } else if (index == 4) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ProfileScreen(),
-            ),
-          );
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
         } else {
           setState(() => _selectedBottomIndex = index);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Demo mode: $label tab is not connected yet.'),
+              content: Text('Demo mode: $label tab is not connected yet.'.tr),
               duration: const Duration(seconds: 1),
             ),
           );
@@ -568,7 +555,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              label,
+              label.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
@@ -586,11 +573,8 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
   Widget _buildCenterScanNavItem() {
     return InkWell(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const ScanOrchardScreen(),
-          ),
-        );
+        Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ScanOrchardScreen()));
       },
       borderRadius: BorderRadius.circular(18.r),
       child: Container(
@@ -616,7 +600,7 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              'Scan',
+              'Scan'.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.bold,

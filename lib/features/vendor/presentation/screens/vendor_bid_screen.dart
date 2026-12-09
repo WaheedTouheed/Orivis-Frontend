@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/bids_state_service.dart';
 import '../../../../core/services/listing_state_service.dart';
@@ -28,10 +30,9 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
 
   String _formatAmount(double amount) {
     final regex = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
-    return amount.toStringAsFixed(0).replaceAllMapped(
-          regex,
-          (match) => '${match[1]},',
-        );
+    return amount
+        .toStringAsFixed(0)
+        .replaceAllMapped(regex, (match) => '${match[1]},');
   }
 
   String _formatCount(int count) {
@@ -48,10 +49,12 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+        ),
         backgroundColor: Colors.white,
         title: Text(
-          'Confirm Bid',
+          'Confirm Bid'.tr,
           style: TextStyle(
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
@@ -59,7 +62,8 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
           ),
         ),
         content: Text(
-          'Submit a bid of PKR ${_formatAmount(bidAmount)} for ${widget.listing.orchardName}?\n\nThis is a local demo bid and is not a real marketplace transaction.',
+          'Submit a bid of PKR ${_formatAmount(bidAmount)} for ${widget.listing.orchardName}?\n\nThis is a local demo bid and is not a real marketplace transaction.'
+              .tr,
           style: TextStyle(
             fontSize: 14.sp,
             color: AppColors.secondaryText,
@@ -70,11 +74,8 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text(
-              'Cancel',
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: AppColors.secondaryText,
-              ),
+              'Cancel'.tr,
+              style: TextStyle(fontSize: 14.sp, color: AppColors.secondaryText),
             ),
           ),
           ElevatedButton(
@@ -88,11 +89,8 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(
-              'Yes, submit',
-              style: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.bold,
-              ),
+              'Yes, submit'.tr,
+              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -119,7 +117,8 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
         id: bid.id,
         companyName: 'Al-Noor Traders',
         initials: 'AT',
-        quantity: '${(widget.listing.estimatedFruitCount / 300).toStringAsFixed(1)} tons',
+        quantity:
+            '${(widget.listing.estimatedFruitCount / 300).toStringAsFixed(1)} tons',
         amount: bidAmount,
         status: 'Pending',
       ),
@@ -145,7 +144,8 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Bid of PKR ${_formatAmount(bidAmount)} placed for ${widget.listing.orchardName}.',
+          'Bid of PKR ${_formatAmount(bidAmount)} placed for ${widget.listing.orchardName}.'
+              .tr,
         ),
         backgroundColor: AppColors.darkGreen,
         duration: const Duration(seconds: 3),
@@ -157,7 +157,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
     final listing = widget.listing;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -169,7 +169,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
       child: Scaffold(
         backgroundColor: AppColors.warmCream,
         body: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
+          physics: const ClampingScrollPhysics(),
           padding: EdgeInsets.only(
             top: topPadding > 0 ? topPadding + 8.h : 16.h,
             left: 20.w,
@@ -194,7 +194,10 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(color: AppColors.cardBorder, width: 1.w),
+                          border: Border.all(
+                            color: AppColors.cardBorder,
+                            width: 1.w,
+                          ),
                         ),
                         child: Icon(
                           Icons.arrow_back_ios_new_rounded,
@@ -204,7 +207,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                       ),
                     ),
                     Text(
-                      'Place a bid',
+                      'Place a bid'.tr,
                       style: TextStyle(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.bold,
@@ -267,7 +270,8 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                                 ),
                                 SizedBox(height: 2.h),
                                 Text(
-                                  '${listing.location} · ${listing.fruitVariety}',
+                                  '${listing.location} · ${listing.fruitVariety}'
+                                      .tr,
                                   style: TextStyle(
                                     fontSize: 13.sp,
                                     color: AppColors.secondaryText,
@@ -286,10 +290,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                         '~${_formatCount(listing.estimatedFruitCount)} fruits (AI estimate)',
                       ),
                       SizedBox(height: 8.h),
-                      _buildDetailRow(
-                        'Fruit variety',
-                        listing.fruitVariety,
-                      ),
+                      _buildDetailRow('Fruit variety', listing.fruitVariety),
                       SizedBox(height: 8.h),
                       _buildDetailRow(
                         'Asking price',
@@ -309,7 +310,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
 
                 // Bid amount field
                 Text(
-                  'Your bid amount (PKR) *',
+                  'Your bid amount (PKR) *'.tr,
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
@@ -321,9 +322,12 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                   controller: _bidController,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  style: TextStyle(fontSize: 15.sp, color: AppColors.primaryText),
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    color: AppColors.primaryText,
+                  ),
                   decoration: InputDecoration(
-                    hintText: 'e.g. ${listing.minimumBid.toInt()}',
+                    hintText: 'e.g. ${listing.minimumBid.toInt()}'.tr,
                     hintStyle: TextStyle(
                       fontSize: 15.sp,
                       color: const Color(0xFF929A92),
@@ -342,36 +346,51 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14.r),
-                      borderSide: BorderSide(color: AppColors.cardBorder, width: 1.w),
+                      borderSide: BorderSide(
+                        color: AppColors.cardBorder,
+                        width: 1.w,
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14.r),
-                      borderSide: BorderSide(color: AppColors.cardBorder, width: 1.w),
+                      borderSide: BorderSide(
+                        color: AppColors.cardBorder,
+                        width: 1.w,
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14.r),
-                      borderSide:
-                          BorderSide(color: AppColors.secondaryGreen, width: 1.5.w),
+                      borderSide: BorderSide(
+                        color: AppColors.secondaryGreen,
+                        width: 1.5.w,
+                      ),
                     ),
                     errorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14.r),
-                      borderSide: BorderSide(color: AppColors.errorRed, width: 1.w),
+                      borderSide: BorderSide(
+                        color: AppColors.errorRed,
+                        width: 1.w,
+                      ),
                     ),
                     focusedErrorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14.r),
-                      borderSide: BorderSide(color: AppColors.errorRed, width: 1.w),
+                      borderSide: BorderSide(
+                        color: AppColors.errorRed,
+                        width: 1.w,
+                      ),
                     ),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your bid amount.';
+                      return 'Please enter your bid amount.'.tr;
                     }
                     final parsed = double.tryParse(value.trim());
                     if (parsed == null || parsed <= 0) {
-                      return 'Please enter a valid amount.';
+                      return 'Please enter a valid amount.'.tr;
                     }
                     if (parsed < listing.minimumBid) {
-                      return 'Bid must be at least PKR ${_formatAmount(listing.minimumBid)}.';
+                      return 'Bid must be at least PKR ${_formatAmount(listing.minimumBid)}.'
+                          .tr;
                     }
                     return null;
                   },
@@ -380,7 +399,8 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                 SizedBox(height: 8.h),
 
                 Text(
-                  'Minimum bid for this listing: PKR ${_formatAmount(listing.minimumBid)}',
+                  'Minimum bid for this listing: PKR ${_formatAmount(listing.minimumBid)}'
+                      .tr,
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: AppColors.secondaryText,
@@ -398,7 +418,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                       backgroundColor: const Color(0xFFE3EFE6),
                       side: const BorderSide(color: AppColors.darkGreen),
                       label: Text(
-                        'Min: PKR ${_formatAmount(listing.minimumBid)}',
+                        'Min: PKR ${_formatAmount(listing.minimumBid)}'.tr,
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.bold,
@@ -407,7 +427,9 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                       ),
                       onPressed: () {
                         setState(() {
-                          _bidController.text = listing.minimumBid.toInt().toString();
+                          _bidController.text = listing.minimumBid
+                              .toInt()
+                              .toString();
                         });
                       },
                     ),
@@ -415,7 +437,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                       backgroundColor: const Color(0xFFFFF3E0),
                       side: const BorderSide(color: Color(0xFFF99A20)),
                       label: Text(
-                        'Asking: PKR ${_formatAmount(listing.askingPrice)}',
+                        'Asking: PKR ${_formatAmount(listing.askingPrice)}'.tr,
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.bold,
@@ -424,7 +446,9 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                       ),
                       onPressed: () {
                         setState(() {
-                          _bidController.text = listing.askingPrice.toInt().toString();
+                          _bidController.text = listing.askingPrice
+                              .toInt()
+                              .toString();
                         });
                       },
                     ),
@@ -432,7 +456,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                       backgroundColor: Colors.white,
                       side: const BorderSide(color: AppColors.cardBorder),
                       label: Text(
-                        '+ PKR 10,000',
+                        '+ PKR 10,000'.tr,
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w600,
@@ -441,8 +465,12 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                       ),
                       onPressed: () {
                         setState(() {
-                          final current = double.tryParse(_bidController.text) ?? listing.minimumBid;
-                          _bidController.text = (current + 10000).toInt().toString();
+                          final current =
+                              double.tryParse(_bidController.text) ??
+                              listing.minimumBid;
+                          _bidController.text = (current + 10000)
+                              .toInt()
+                              .toString();
                         });
                       },
                     ),
@@ -460,7 +488,8 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                       backgroundColor: const Color(0xFFF99A20),
                       foregroundColor: AppColors.primaryText,
                       elevation: 2,
-                      shadowColor: const Color(0xFFF99A20).withValues(alpha: 0.3),
+                      shadowColor: const Color(0xFFF99A20)
+                          .withValues(alpha: 0.3),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16.r),
                       ),
@@ -472,12 +501,13 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                             width: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.white),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
                             ),
                           )
                         : Text(
-                            'Submit bid',
+                            'Submit bid'.tr,
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.bold,
@@ -490,7 +520,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
                 SizedBox(height: 14.h),
 
                 Text(
-                  'This is a local demo bid. No real transaction occurs.',
+                  'This is a local demo bid. No real transaction occurs.'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 11.sp,
@@ -510,11 +540,8 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          label,
-          style: TextStyle(
-            fontSize: 13.sp,
-            color: AppColors.secondaryText,
-          ),
+          label.tr,
+          style: TextStyle(fontSize: 13.sp, color: AppColors.secondaryText),
         ),
         Text(
           value,

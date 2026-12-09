@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/listing_state_service.dart';
 import '../../../../core/services/payments_state_service.dart';
@@ -19,10 +21,9 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
 
   String _formatAmount(double amount) {
     final regex = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
-    return amount.toStringAsFixed(0).replaceAllMapped(
-          regex,
-          (match) => '${match[1]},',
-        );
+    return amount
+        .toStringAsFixed(0)
+        .replaceAllMapped(regex, (match) => '${match[1]},');
   }
 
   void _openCheckoutSheet({
@@ -47,15 +48,16 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnimatedBuilder(
       animation: PaymentsStateService(),
       builder: (context, child) {
         final schedules = PaymentsStateService().schedules;
         final confirmedSchedules = PaymentsStateService().confirmedBids;
-        final unconfirmedSchedules =
-            schedules.where((s) => s.bidStatus != VendorBidStatus.accepted).toList();
+        final unconfirmedSchedules = schedules
+            .where((s) => s.bidStatus != VendorBidStatus.accepted)
+            .toList();
         final transactions = PaymentsStateService().transactions;
 
         final double totalContractValue = confirmedSchedules.fold(
@@ -90,9 +92,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                     right: 20.w,
                     bottom: 16.h,
                   ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.warmCream,
-                  ),
+                  decoration: const BoxDecoration(color: AppColors.warmCream),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -128,7 +128,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                         ),
                       ),
                       Text(
-                        'Vendor Payments',
+                        'Vendor Payments'.tr,
                         style: TextStyle(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
@@ -171,7 +171,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                               ),
                               child: Center(
                                 child: Text(
-                                  'Payments & Bids',
+                                  'Payments & Bids'.tr,
                                   style: TextStyle(
                                     fontSize: 13.sp,
                                     fontWeight: FontWeight.bold,
@@ -198,7 +198,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                               ),
                               child: Center(
                                 child: Text(
-                                  'Transaction Log (${transactions.length})',
+                                  'Transaction Log (${transactions.length})'.tr,
                                   style: TextStyle(
                                     fontSize: 13.sp,
                                     fontWeight: FontWeight.bold,
@@ -224,7 +224,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                 Expanded(
                   child: _selectedTab == 0
                       ? ListView(
-                          physics: const BouncingScrollPhysics(),
+                          physics: const ClampingScrollPhysics(),
                           padding: EdgeInsets.only(
                             left: 20.w,
                             right: 20.w,
@@ -257,7 +257,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
-                                        'Overall Payment Progress',
+                                        'Overall Payment Progress'.tr,
                                         style: TextStyle(
                                           fontSize: 13.sp,
                                           fontWeight: FontWeight.w600,
@@ -271,11 +271,13 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: const Color(0xFFE3EFE6),
-                                          borderRadius:
-                                              BorderRadius.circular(10.r),
+                                          borderRadius: BorderRadius.circular(
+                                            10.r,
+                                          ),
                                         ),
                                         child: Text(
-                                          '${overallPercentage.toStringAsFixed(0)}% Paid',
+                                          '${overallPercentage.toStringAsFixed(0)}% Paid'
+                                              .tr,
                                           style: TextStyle(
                                             fontSize: 12.sp,
                                             fontWeight: FontWeight.bold,
@@ -287,7 +289,8 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                   ),
                                   SizedBox(height: 8.h),
                                   Text(
-                                    'PKR ${_formatAmount(totalPaidAmount)} / PKR ${_formatAmount(totalContractValue)}',
+                                    'PKR ${_formatAmount(totalPaidAmount)} / PKR ${_formatAmount(totalContractValue)}'
+                                        .tr,
                                     style: TextStyle(
                                       fontSize: 22.sp,
                                       fontWeight: FontWeight.bold,
@@ -303,13 +306,14 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                       backgroundColor: AppColors.cardBorder,
                                       valueColor:
                                           const AlwaysStoppedAnimation<Color>(
-                                        Color(0xFFF99A20),
-                                      ),
+                                            Color(0xFFF99A20),
+                                          ),
                                     ),
                                   ),
                                   SizedBox(height: 10.h),
                                   Text(
-                                    'Payments are enabled strictly for confirmed & accepted grower bids via Credit/Debit Card or Bank Account.',
+                                    'Payments are enabled strictly for confirmed & accepted grower bids via Credit/Debit Card or Bank Account.'
+                                        .tr,
                                     style: TextStyle(
                                       fontSize: 11.sp,
                                       color: AppColors.secondaryText,
@@ -332,7 +336,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                 ),
                                 SizedBox(width: 8.w),
                                 Text(
-                                  'Confirmed Bids (Payment Enabled)',
+                                  'Confirmed Bids (Payment Enabled)'.tr,
                                   style: TextStyle(
                                     fontSize: 16.sp,
                                     fontWeight: FontWeight.bold,
@@ -356,7 +360,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                   ),
                                 ),
                                 child: Text(
-                                  'No confirmed bids available for payment.',
+                                  'No confirmed bids available for payment.'.tr,
                                   style: TextStyle(
                                     fontSize: 13.sp,
                                     color: AppColors.secondaryText,
@@ -366,7 +370,9 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                             else
                               ...confirmedSchedules.map((schedule) {
                                 return _buildConfirmedPaymentCard(
-                                    context, schedule);
+                                  context,
+                                  schedule,
+                                );
                               }),
 
                             SizedBox(height: 24.h),
@@ -381,7 +387,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                 ),
                                 SizedBox(width: 8.w),
                                 Text(
-                                  'Pending Bids (Payment Locked)',
+                                  'Pending Bids (Payment Locked)'.tr,
                                   style: TextStyle(
                                     fontSize: 16.sp,
                                     fontWeight: FontWeight.bold,
@@ -405,7 +411,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                   ),
                                 ),
                                 child: Text(
-                                  'No pending unconfirmed bids.',
+                                  'No pending unconfirmed bids.'.tr,
                                   style: TextStyle(
                                     fontSize: 13.sp,
                                     color: AppColors.secondaryText,
@@ -415,18 +421,21 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                             else
                               ...unconfirmedSchedules.map((schedule) {
                                 return _buildUnconfirmedPaymentCard(
-                                    context, schedule);
+                                  context,
+                                  schedule,
+                                );
                               }),
                           ],
                         )
                       : ListView.separated(
-                          physics: const BouncingScrollPhysics(),
+                          physics: const ClampingScrollPhysics(),
                           padding: EdgeInsets.symmetric(
                             horizontal: 20.w,
                             vertical: 8.h,
                           ),
                           itemCount: transactions.length,
-                          separatorBuilder: (ctx, idx) => SizedBox(height: 12.h),
+                          separatorBuilder: (ctx, idx) =>
+                              SizedBox(height: 12.h),
                           itemBuilder: (context, index) {
                             final txn = transactions[index];
                             return Container(
@@ -472,7 +481,8 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                         ),
                                         SizedBox(height: 2.h),
                                         Text(
-                                          '${txn.stageName} · ${txn.accountOrCardMask}',
+                                          '${txn.stageName} · ${txn.accountOrCardMask}'
+                                              .tr,
                                           style: TextStyle(
                                             fontSize: 12.sp,
                                             color: AppColors.secondaryText,
@@ -480,7 +490,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                         ),
                                         SizedBox(height: 2.h),
                                         Text(
-                                          'Ref: ${txn.id}',
+                                          'Ref: ${txn.id}'.tr,
                                           style: TextStyle(
                                             fontSize: 11.sp,
                                             color: AppColors.secondaryText,
@@ -493,7 +503,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       Text(
-                                        'PKR ${_formatAmount(txn.amount)}',
+                                        'PKR ${_formatAmount(txn.amount)}'.tr,
                                         style: TextStyle(
                                           fontSize: 14.sp,
                                           fontWeight: FontWeight.bold,
@@ -508,11 +518,12 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: const Color(0xFFD4EDDA),
-                                          borderRadius:
-                                              BorderRadius.circular(6.r),
+                                          borderRadius: BorderRadius.circular(
+                                            6.r,
+                                          ),
                                         ),
                                         child: Text(
-                                          'Success',
+                                          'Success'.tr,
                                           style: TextStyle(
                                             fontSize: 10.sp,
                                             fontWeight: FontWeight.bold,
@@ -584,7 +595,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                     ),
                     SizedBox(height: 2.h),
                     Text(
-                      'Grower: ${schedule.growerName}',
+                      'Grower: ${schedule.growerName}'.tr,
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: AppColors.secondaryText,
@@ -609,7 +620,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                     ),
                     SizedBox(width: 4.w),
                     Text(
-                      'Confirmed Bid',
+                      'Confirmed Bid'.tr,
                       style: TextStyle(
                         fontSize: 11.sp,
                         fontWeight: FontWeight.bold,
@@ -629,14 +640,14 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Agreed Bid Amount',
+                'Agreed Bid Amount'.tr,
                 style: TextStyle(
                   fontSize: 12.sp,
                   color: AppColors.secondaryText,
                 ),
               ),
               Text(
-                'PKR ${_formatAmount(schedule.totalAmount)}',
+                'PKR ${_formatAmount(schedule.totalAmount)}'.tr,
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
@@ -655,7 +666,9 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
               value: schedule.paidPercentage / 100,
               minHeight: 8.h,
               backgroundColor: AppColors.cardBorder,
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF99A20)),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFFF99A20),
+              ),
             ),
           ),
 
@@ -665,7 +678,8 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${schedule.paidPercentage.toStringAsFixed(0)}% Paid (PKR ${_formatAmount(schedule.paidAmount)})',
+                '${schedule.paidPercentage.toStringAsFixed(0)}% Paid (PKR ${_formatAmount(schedule.paidAmount)})'
+                    .tr,
                 style: TextStyle(
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w600,
@@ -673,7 +687,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                 ),
               ),
               Text(
-                'Remaining: PKR ${_formatAmount(schedule.remainingAmount)}',
+                'Remaining: PKR ${_formatAmount(schedule.remainingAmount)}'.tr,
                 style: TextStyle(
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w600,
@@ -690,7 +704,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
           SizedBox(height: 14.h),
 
           Text(
-            'Payment Percentage Stages',
+            'Payment Percentage Stages'.tr,
             style: TextStyle(
               fontSize: 13.sp,
               fontWeight: FontWeight.bold,
@@ -763,7 +777,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                   color: AppColors.darkGreen,
                 ),
                 label: Text(
-                  'Pay Custom Percentage',
+                  'Pay Custom Percentage'.tr,
                   style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.bold,
@@ -811,7 +825,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
               ),
               SizedBox(height: 2.h),
               Text(
-                'PKR ${_formatAmount(amount)}',
+                'PKR ${_formatAmount(amount)}'.tr,
                 style: TextStyle(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w600,
@@ -836,7 +850,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                   ),
                   SizedBox(width: 4.w),
                   Text(
-                    'Paid',
+                    'Paid'.tr,
                     style: TextStyle(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.bold,
@@ -867,11 +881,8 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                 );
               },
               child: Text(
-                'Pay Now',
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.bold,
-                ),
+                'Pay Now'.tr,
+                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold),
               ),
             ),
         ],
@@ -926,7 +937,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                     ),
                     SizedBox(width: 4.w),
                     Text(
-                      'Pending Confirmation',
+                      'Pending Confirmation'.tr,
                       style: TextStyle(
                         fontSize: 11.sp,
                         fontWeight: FontWeight.bold,
@@ -941,11 +952,8 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
 
           SizedBox(height: 8.h),
           Text(
-            'Bid Amount: PKR ${_formatAmount(schedule.totalAmount)}',
-            style: TextStyle(
-              fontSize: 13.sp,
-              color: AppColors.secondaryText,
-            ),
+            'Bid Amount: PKR ${_formatAmount(schedule.totalAmount)}'.tr,
+            style: TextStyle(fontSize: 13.sp, color: AppColors.secondaryText),
           ),
 
           SizedBox(height: 12.h),
@@ -956,10 +964,7 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
             decoration: BoxDecoration(
               color: const Color(0xFFFFF8E1),
               borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(
-                color: const Color(0xFFFFE082),
-                width: 1.w,
-              ),
+              border: Border.all(color: const Color(0xFFFFE082), width: 1.w),
             ),
             child: Row(
               children: [
@@ -971,7 +976,8 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Text(
-                    'Payments can only be sent for confirmed bids accepted by the grower.',
+                    'Payments can only be sent for confirmed bids accepted by the grower.'
+                        .tr,
                     style: TextStyle(
                       fontSize: 11.sp,
                       color: const Color(0xFF5D4037),
@@ -1014,19 +1020,21 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
   PaymentMethodType _selectedMethod = PaymentMethodType.card;
 
   // Card Form Controllers
-  final _cardNameController =
-      TextEditingController(text: 'Al-Noor Traders');
-  final _cardNumberController =
-      TextEditingController(text: '4242 4242 4242 4821');
+  final _cardNameController = TextEditingController(text: 'Al-Noor Traders');
+  final _cardNumberController = TextEditingController(
+    text: '4242 4242 4242 4821',
+  );
   final _cardExpiryController = TextEditingController(text: '12/26');
   final _cardCvvController = TextEditingController(text: '882');
 
   // Bank Form Controllers
   String _selectedBank = 'Meezan Bank';
-  final _accountTitleController =
-      TextEditingController(text: 'Al-Noor Traders Account');
-  final _accountNumberController =
-      TextEditingController(text: 'PK36MEZN00019283746501');
+  final _accountTitleController = TextEditingController(
+    text: 'Al-Noor Traders Account',
+  );
+  final _accountNumberController = TextEditingController(
+    text: 'PK36MEZN00019283746501',
+  );
 
   bool _isProcessing = false;
 
@@ -1066,10 +1074,9 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
 
   String _formatAmount(double amount) {
     final regex = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
-    return amount.toStringAsFixed(0).replaceAllMapped(
-          regex,
-          (match) => '${match[1]},',
-        );
+    return amount
+        .toStringAsFixed(0)
+        .replaceAllMapped(regex, (match) => '${match[1]},');
   }
 
   void _processPayment() async {
@@ -1116,7 +1123,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
             ),
             SizedBox(width: 8.w),
             Text(
-              'Payment Successful!',
+              'Payment Successful!'.tr,
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
@@ -1130,7 +1137,8 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Payment of PKR ${_formatAmount(_calculatedAmount)} (${_selectedPercentage.toStringAsFixed(0)}%) for ${widget.schedule.orchardName} was processed successfully.',
+              'Payment of PKR ${_formatAmount(_calculatedAmount)} (${_selectedPercentage.toStringAsFixed(0)}%) for ${widget.schedule.orchardName} was processed successfully.'
+                  .tr,
               style: TextStyle(
                 fontSize: 14.sp,
                 color: AppColors.secondaryText,
@@ -1139,7 +1147,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
             ),
             SizedBox(height: 12.h),
             Text(
-              'Method: $mask',
+              'Method: $mask'.tr,
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w600,
@@ -1148,7 +1156,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
             ),
             SizedBox(height: 4.h),
             Text(
-              'Status: Confirmed by Banking Gateway',
+              'Status: Confirmed by Banking Gateway'.tr,
               style: TextStyle(
                 fontSize: 12.sp,
                 color: AppColors.darkGreen,
@@ -1167,7 +1175,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
               ),
             ),
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Done'),
+            child: Text('Done'.tr),
           ),
         ],
       ),
@@ -1209,7 +1217,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
             ),
 
             Text(
-              'Send Payment',
+              'Send Payment'.tr,
               style: TextStyle(
                 fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
@@ -1220,11 +1228,8 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
             SizedBox(height: 4.h),
 
             Text(
-              'Confirmed Bid: ${widget.schedule.orchardName}',
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: AppColors.secondaryText,
-              ),
+              'Confirmed Bid: ${widget.schedule.orchardName}'.tr,
+              style: TextStyle(fontSize: 13.sp, color: AppColors.secondaryText),
             ),
 
             SizedBox(height: 16.h),
@@ -1233,7 +1238,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
 
             // Select Percentage Options
             Text(
-              'Select Payment Percentage',
+              'Select Payment Percentage'.tr,
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.bold,
@@ -1269,7 +1274,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
                         ),
                         child: Center(
                           child: Text(
-                            '$percent%',
+                            '$percent%'.tr,
                             style: TextStyle(
                               fontSize: 13.sp,
                               fontWeight: FontWeight.bold,
@@ -1299,7 +1304,8 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Total Payable (${_selectedPercentage.toStringAsFixed(0)}%)',
+                    'Total Payable (${_selectedPercentage.toStringAsFixed(0)}%)'
+                        .tr,
                     style: TextStyle(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w600,
@@ -1307,7 +1313,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
                     ),
                   ),
                   Text(
-                    'PKR ${_formatAmount(_calculatedAmount)}',
+                    'PKR ${_formatAmount(_calculatedAmount)}'.tr,
                     style: TextStyle(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.bold,
@@ -1322,7 +1328,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
 
             // Payment Method Switcher (Card vs Account)
             Text(
-              'Select Payment Method',
+              'Select Payment Method'.tr,
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.bold,
@@ -1336,8 +1342,9 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
               children: [
                 Expanded(
                   child: InkWell(
-                    onTap: () =>
-                        setState(() => _selectedMethod = PaymentMethodType.card),
+                    onTap: () => setState(
+                      () => _selectedMethod = PaymentMethodType.card,
+                    ),
                     borderRadius: BorderRadius.circular(12.r),
                     child: Container(
                       padding: EdgeInsets.symmetric(vertical: 10.h),
@@ -1365,7 +1372,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
                           ),
                           SizedBox(width: 6.w),
                           Text(
-                            'Card',
+                            'Card'.tr,
                             style: TextStyle(
                               fontSize: 13.sp,
                               fontWeight: FontWeight.bold,
@@ -1383,7 +1390,8 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
                 Expanded(
                   child: InkWell(
                     onTap: () => setState(
-                        () => _selectedMethod = PaymentMethodType.account),
+                      () => _selectedMethod = PaymentMethodType.account,
+                    ),
                     borderRadius: BorderRadius.circular(12.r),
                     child: Container(
                       padding: EdgeInsets.symmetric(vertical: 10.h),
@@ -1411,11 +1419,12 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
                           ),
                           SizedBox(width: 6.w),
                           Text(
-                            'Account / IBAN',
+                            'Account / IBAN'.tr,
                             style: TextStyle(
                               fontSize: 13.sp,
                               fontWeight: FontWeight.bold,
-                              color: _selectedMethod == PaymentMethodType.account
+                              color:
+                                  _selectedMethod == PaymentMethodType.account
                                   ? const Color(0xFFF99A20)
                                   : AppColors.secondaryText,
                             ),
@@ -1435,7 +1444,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
               TextField(
                 controller: _cardNameController,
                 decoration: InputDecoration(
-                  labelText: 'Cardholder Name',
+                  labelText: 'Cardholder Name'.tr,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.r),
                   ),
@@ -1450,7 +1459,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
                 controller: _cardNumberController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: 'Card Number',
+                  labelText: 'Card Number'.tr,
                   prefixIcon: Icon(Icons.credit_card, size: 20.r),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.r),
@@ -1468,7 +1477,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
                     child: TextField(
                       controller: _cardExpiryController,
                       decoration: InputDecoration(
-                        labelText: 'Expiry (MM/YY)',
+                        labelText: 'Expiry (MM/YY)'.tr,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10.r),
                         ),
@@ -1485,7 +1494,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
                       controller: _cardCvvController,
                       obscureText: true,
                       decoration: InputDecoration(
-                        labelText: 'CVV',
+                        labelText: 'CVV'.tr,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10.r),
                         ),
@@ -1502,7 +1511,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
               DropdownButtonFormField<String>(
                 initialValue: _selectedBank,
                 decoration: InputDecoration(
-                  labelText: 'Select Bank / Mobile Wallet',
+                  labelText: 'Select Bank / Mobile Wallet'.tr,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.r),
                   ),
@@ -1525,7 +1534,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
               TextField(
                 controller: _accountTitleController,
                 decoration: InputDecoration(
-                  labelText: 'Account Title',
+                  labelText: 'Account Title'.tr,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.r),
                   ),
@@ -1539,7 +1548,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
               TextField(
                 controller: _accountNumberController,
                 decoration: InputDecoration(
-                  labelText: 'Account / IBAN Number',
+                  labelText: 'Account / IBAN Number'.tr,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10.r),
                   ),
@@ -1581,7 +1590,7 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
                           ),
                           SizedBox(width: 10.w),
                           Text(
-                            'Processing...',
+                            'Processing...'.tr,
                             style: TextStyle(
                               fontSize: 14.sp,
                               fontWeight: FontWeight.bold,
@@ -1590,7 +1599,8 @@ class _VendorCheckoutModalState extends State<_VendorCheckoutModal> {
                         ],
                       )
                     : Text(
-                        'Send PKR ${_formatAmount(_calculatedAmount)} Payment',
+                        'Send PKR ${_formatAmount(_calculatedAmount)} Payment'
+                            .tr,
                         style: TextStyle(
                           fontSize: 15.sp,
                           fontWeight: FontWeight.bold,

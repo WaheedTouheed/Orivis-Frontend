@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/listing_state_service.dart';
 import '../../../../core/services/notifications_state_service.dart';
@@ -48,7 +50,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   void _showDemoMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(message.tr),
         backgroundColor: AppColors.darkGreen,
         duration: const Duration(seconds: 3),
       ),
@@ -66,17 +68,14 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     // Build a ripeness/health value from the dominantStage hint
     // e.g. 'Ripe 52%' -> 52.0
     double ripenessVal = 52.0;
-    final ripeMatch =
-        RegExp(r'(\d+)').firstMatch(widget.dominantStage);
+    final ripeMatch = RegExp(r'(\d+)').firstMatch(widget.dominantStage);
     if (ripeMatch != null) {
       ripenessVal = double.tryParse(ripeMatch.group(1) ?? '') ?? 52.0;
     }
 
     // Parse estimated fruits, e.g. '1,248' -> 1248
-    final estimatedFruits = int.tryParse(
-          widget.estimatedFruits.replaceAll(',', ''),
-        ) ??
-        0;
+    final estimatedFruits =
+        int.tryParse(widget.estimatedFruits.replaceAll(',', '')) ?? 0;
 
     // Add listing to shared state
     final newListing = ListingModel(
@@ -93,8 +92,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       askingPrice: askingPrice,
       minimumBid: minBid,
       createdAt: DateTime.now(),
-      listingStatus:
-          _openForBids ? ListingStatus.open : ListingStatus.paused,
+      listingStatus: _openForBids ? ListingStatus.open : ListingStatus.paused,
       isAiScanned: true,
       notes: _notesController.text.trim(),
     );
@@ -122,9 +120,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     Future.delayed(const Duration(milliseconds: 800), () {
       if (mounted) {
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (_) => const GrowerDashboardScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const GrowerDashboardScreen()),
           (route) => false,
         );
       }
@@ -133,7 +129,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -147,7 +143,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
+                physics: const ClampingScrollPhysics(),
                 padding: EdgeInsets.only(
                   top: topPadding > 0 ? topPadding + 8.h : 16.h,
                   left: 20.w,
@@ -187,7 +183,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                             ),
                           ),
                           Text(
-                            'Create listing',
+                            'Create listing'.tr,
                             style: TextStyle(
                               fontSize: 22.sp,
                               fontWeight: FontWeight.bold,
@@ -256,7 +252,8 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                   ),
                                   SizedBox(height: 4.h),
                                   Text(
-                                    '~${widget.estimatedFruits} fruits (AI estimate) · ${widget.dominantStage}',
+                                    '~${widget.estimatedFruits} fruits (AI estimate) · ${widget.dominantStage}'
+                                        .tr,
                                     style: TextStyle(
                                       fontSize: 13.sp,
                                       color: AppColors.secondaryText,
@@ -275,7 +272,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                       // 3. FIELD 1 — TREE VARIETY
                       // ==========================================
                       Text(
-                        'Tree variety',
+                        'Tree variety'.tr,
                         style: TextStyle(
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w600,
@@ -290,7 +287,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                           color: AppColors.primaryText,
                         ),
                         decoration: _buildInputDecoration(
-                          hintText: 'Enter tree variety',
+                          hintText: 'Enter tree variety'.tr,
                         ),
                       ),
 
@@ -312,15 +309,15 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                           color: AppColors.primaryText,
                         ),
                         decoration: _buildInputDecoration(
-                          hintText: 'e.g. 200000',
+                          hintText: 'e.g. 200000'.tr,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Please enter asking price.';
+                            return 'Please enter asking price.'.tr;
                           }
                           final parsed = int.tryParse(value.trim());
                           if (parsed == null || parsed <= 0) {
-                            return 'Please enter a valid asking price.';
+                            return 'Please enter a valid asking price.'.tr;
                           }
                           return null;
                         },
@@ -344,21 +341,23 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                           color: AppColors.primaryText,
                         ),
                         decoration: _buildInputDecoration(
-                          hintText: 'e.g. 150000',
+                          hintText: 'e.g. 150000'.tr,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Please enter minimum bid.';
+                            return 'Please enter minimum bid.'.tr;
                           }
                           final parsedMin = int.tryParse(value.trim());
                           if (parsedMin == null || parsedMin <= 0) {
-                            return 'Please enter a valid minimum bid.';
+                            return 'Please enter a valid minimum bid.'.tr;
                           }
                           final askingText = _askingPriceController.text.trim();
                           if (askingText.isNotEmpty) {
                             final parsedAsking = int.tryParse(askingText);
-                            if (parsedAsking != null && parsedMin > parsedAsking) {
-                              return 'Minimum bid cannot exceed asking price.';
+                            if (parsedAsking != null &&
+                                parsedMin > parsedAsking) {
+                              return 'Minimum bid cannot exceed asking price.'
+                                  .tr;
                             }
                           }
                           return null;
@@ -371,7 +370,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                       // 6. FIELD 4 — NOTES FOR BUYERS
                       // ==========================================
                       Text(
-                        'Notes for buyers',
+                        'Notes for buyers'.tr,
                         style: TextStyle(
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w600,
@@ -387,7 +386,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                           color: AppColors.primaryText,
                         ),
                         decoration: _buildInputDecoration(
-                          hintText: 'Harvest timing, access, etc.',
+                          hintText: 'Harvest timing, access, etc.'.tr,
                         ),
                       ),
 
@@ -413,7 +412,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Open for bids',
+                              'Open for bids'.tr,
                               style: TextStyle(
                                 fontSize: 15.sp,
                                 fontWeight: FontWeight.bold,
@@ -436,7 +435,8 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                       SizedBox(height: 8.h),
 
                       Text(
-                        'Vendors see the AI estimate and scan summary. You can pause or close the listing later.',
+                        'Vendors see the AI estimate and scan summary. You can pause or close the listing later.'
+                            .tr,
                         style: TextStyle(
                           fontSize: 12.sp,
                           height: 1.35,
@@ -457,15 +457,15 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                             backgroundColor: const Color(0xFFF99A20), // Orange
                             foregroundColor: AppColors.primaryText,
                             elevation: 2,
-                            shadowColor:
-                                const Color(0xFFF99A20).withValues(alpha: 0.3),
+                            shadowColor: const Color(0xFFF99A20)
+                                .withValues(alpha: 0.3),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16.r),
                             ),
                           ),
                           onPressed: _handlePublishListing,
                           child: Text(
-                            'Publish listing',
+                            'Publish listing'.tr,
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.bold,
@@ -513,13 +513,13 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                     index: 0,
                     iconData: Icons.home_outlined,
                     activeIconData: Icons.home_rounded,
-                    label: 'Home',
+                    label: 'Home'.tr,
                   ),
                   _buildBottomNavItem(
                     index: 1,
                     iconData: Icons.access_time_outlined,
                     activeIconData: Icons.access_time_filled_rounded,
-                    label: 'History',
+                    label: 'History'.tr,
                   ),
                   // Center Elevated Scan Action
                   _buildCenterScanNavItem(),
@@ -527,13 +527,13 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                     index: 3,
                     iconData: Icons.local_offer_outlined,
                     activeIconData: Icons.local_offer_rounded,
-                    label: 'Bids',
+                    label: 'Bids'.tr,
                   ),
                   _buildBottomNavItem(
                     index: 4,
                     iconData: Icons.person_outline_rounded,
                     activeIconData: Icons.person_rounded,
-                    label: 'Profile',
+                    label: 'Profile'.tr,
                   ),
                 ],
               ),
@@ -558,7 +558,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
           ),
           if (isRequired)
             TextSpan(
-              text: ' *',
+              text: ' *'.tr,
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
@@ -573,43 +573,25 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   InputDecoration _buildInputDecoration({required String hintText}) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: TextStyle(
-        fontSize: 15.sp,
-        color: AppColors.placeholderColor,
-      ),
+      hintStyle: TextStyle(fontSize: 15.sp, color: AppColors.placeholderColor),
       filled: true,
       fillColor: Colors.white,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 16.w,
-        vertical: 14.h,
-      ),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.cardBorder, width: 1.w),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.cardBorder, width: 1.w),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.secondaryGreen,
-          width: 1.5.w,
-        ),
+        borderSide: BorderSide(color: AppColors.secondaryGreen, width: 1.5.w),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(
-          color: AppColors.errorRed,
-          width: 1.w,
-        ),
+        borderSide: BorderSide(color: AppColors.errorRed, width: 1.w),
       ),
     );
   }
@@ -626,29 +608,20 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       onTap: () {
         if (index == 0) {
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (_) => const GrowerDashboardScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const GrowerDashboardScreen()),
             (route) => false,
           );
         } else if (index == 1) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ScanHistoryScreen(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ScanHistoryScreen()));
         } else if (index == 3) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ReceivedBidsScreen(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ReceivedBidsScreen()));
         } else if (index == 4) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ProfileScreen(),
-            ),
-          );
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
         } else {
           setState(() => _selectedBottomIndex = index);
           _showDemoMessage('Demo mode: $label tab is not connected yet.');
@@ -671,11 +644,13 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              label,
+              label.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected ? AppColors.darkGreen : AppColors.secondaryText,
+                color: isSelected
+                    ? AppColors.darkGreen
+                    : AppColors.secondaryText,
               ),
             ),
           ],
@@ -687,11 +662,8 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   Widget _buildCenterScanNavItem() {
     return InkWell(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const ScanOrchardScreen(),
-          ),
-        );
+        Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ScanOrchardScreen()));
       },
       borderRadius: BorderRadius.circular(18.r),
       child: Container(
@@ -717,7 +689,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              'Scan',
+              'Scan'.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.bold,

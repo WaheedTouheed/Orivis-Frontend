@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/listing_state_service.dart';
 import '../widgets/vendor_bottom_navigation.dart';
@@ -22,32 +24,31 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
 
   String _formatAmount(double amount) {
     final regex = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
-    return amount.toStringAsFixed(0).replaceAllMapped(
-          regex,
-          (match) => '${match[1]},',
-        );
+    return amount
+        .toStringAsFixed(0)
+        .replaceAllMapped(regex, (match) => '${match[1]},');
   }
 
   String _formatDate(DateTime dt) {
     final now = DateTime.now();
     final diff = now.difference(dt);
     if (diff.inHours < 24 && dt.day == now.day) {
-      return 'Today';
+      return 'Today'.tr;
     } else if (diff.inDays <= 1) {
-      return 'Yesterday';
+      return 'Yesterday'.tr;
     } else {
-      return '${diff.inDays} days ago';
+      return '${diff.inDays} days ago'.tr;
     }
   }
 
   String _statusLabel(VendorBidStatus status) {
     switch (status) {
       case VendorBidStatus.pending:
-        return 'Pending';
+        return 'Pending'.tr;
       case VendorBidStatus.accepted:
-        return 'Accepted';
+        return 'Accepted'.tr;
       case VendorBidStatus.rejected:
-        return 'Rejected';
+        return 'Rejected'.tr;
     }
   }
 
@@ -75,7 +76,7 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnimatedBuilder(
       animation: ListingStateService(),
@@ -133,7 +134,9 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12.r),
                             border: Border.all(
-                                color: AppColors.cardBorder, width: 1.w),
+                              color: AppColors.cardBorder,
+                              width: 1.w,
+                            ),
                           ),
                           child: Icon(
                             Icons.arrow_back_ios_new_rounded,
@@ -144,7 +147,7 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
                       ),
                       SizedBox(width: 16.w),
                       Text(
-                        'Bids History',
+                        'Bids History'.tr,
                         style: TextStyle(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
@@ -188,7 +191,7 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
                             ),
                           ),
                           child: Text(
-                            filter,
+                            filter.tr,
                             style: TextStyle(
                               fontSize: 13.sp,
                               fontWeight: isSelected
@@ -216,11 +219,14 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
                               Icon(
                                 Icons.local_offer_outlined,
                                 size: 52.r,
-                                color: AppColors.secondaryText.withValues(alpha: 0.5),
+                                color: AppColors.secondaryText.withValues(
+                                  alpha: 0.5,
+                                ),
                               ),
                               SizedBox(height: 12.h),
                               Text(
-                                'No ${_selectedFilter.toLowerCase()} bids found.',
+                                'No ${_selectedFilter.toLowerCase()} bids found.'
+                                    .tr,
                                 style: TextStyle(
                                   fontSize: 15.sp,
                                   fontWeight: FontWeight.w600,
@@ -231,14 +237,15 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
                           ),
                         )
                       : ListView.separated(
-                          physics: const BouncingScrollPhysics(),
+                          physics: const ClampingScrollPhysics(),
                           padding: EdgeInsets.only(
                             left: 20.w,
                             right: 20.w,
                             bottom: 24.h,
                           ),
                           itemCount: filteredBids.length,
-                          separatorBuilder: (ctx, idx) => SizedBox(height: 12.h),
+                          separatorBuilder: (ctx, idx) =>
+                              SizedBox(height: 12.h),
                           itemBuilder: (context, index) {
                             final bid = filteredBids[index];
 
@@ -248,7 +255,9 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(20.r),
                                 border: Border.all(
-                                    color: AppColors.cardBorder, width: 1.w),
+                                  color: AppColors.cardBorder,
+                                  width: 1.w,
+                                ),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withValues(alpha: 0.04),
@@ -279,7 +288,8 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
                                             ),
                                             SizedBox(height: 4.h),
                                             Text(
-                                              'Placed ${_formatDate(bid.placedAt)}',
+                                              'Placed ${_formatDate(bid.placedAt)}'
+                                                  .tr,
                                               style: TextStyle(
                                                 fontSize: 12.sp,
                                                 color: AppColors.secondaryText,
@@ -290,11 +300,14 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
                                       ),
                                       Container(
                                         padding: EdgeInsets.symmetric(
-                                            horizontal: 12.w, vertical: 6.h),
+                                          horizontal: 12.w,
+                                          vertical: 6.h,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: _statusBg(bid.status),
-                                          borderRadius:
-                                              BorderRadius.circular(12.r),
+                                          borderRadius: BorderRadius.circular(
+                                            12.r,
+                                          ),
                                         ),
                                         child: Text(
                                           _statusLabel(bid.status),
@@ -310,7 +323,9 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
 
                                   SizedBox(height: 12.h),
                                   const Divider(
-                                      color: AppColors.cardBorder, height: 1),
+                                    color: AppColors.cardBorder,
+                                    height: 1,
+                                  ),
                                   SizedBox(height: 12.h),
 
                                   Row(
@@ -322,7 +337,7 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'Offered Bid Amount',
+                                            'Offered Bid Amount'.tr,
                                             style: TextStyle(
                                               fontSize: 11.sp,
                                               color: AppColors.secondaryText,
@@ -330,7 +345,8 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
                                           ),
                                           SizedBox(height: 2.h),
                                           Text(
-                                            'PKR ${_formatAmount(bid.bidAmount)}',
+                                            'PKR ${_formatAmount(bid.bidAmount)}'
+                                                .tr,
                                             style: TextStyle(
                                               fontSize: 15.sp,
                                               fontWeight: FontWeight.bold,
@@ -340,10 +356,12 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
                                         ],
                                       ),
 
-                                      if (bid.status == VendorBidStatus.accepted)
+                                      if (bid.status ==
+                                          VendorBidStatus.accepted)
                                         ElevatedButton.icon(
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppColors.darkGreen,
+                                            backgroundColor:
+                                                AppColors.darkGreen,
                                             foregroundColor: Colors.white,
                                             elevation: 0,
                                             padding: EdgeInsets.symmetric(
@@ -368,7 +386,7 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
                                             size: 16.r,
                                           ),
                                           label: Text(
-                                            'Send Payment',
+                                            'Send Payment'.tr,
                                             style: TextStyle(
                                               fontSize: 12.sp,
                                               fontWeight: FontWeight.bold,

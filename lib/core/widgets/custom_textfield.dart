@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 
 class CustomTextField extends StatelessWidget {
   final TextEditingController controller;
@@ -32,8 +33,8 @@ class CustomTextField extends StatelessWidget {
       validator: validator,
       style: TextStyle(fontSize: 14.sp),
       decoration: InputDecoration(
-        hintText: hintText,
-        labelText: labelText,
+        hintText: hintText.tr,
+        labelText: labelText?.tr,
         hintStyle: TextStyle(fontSize: 14.sp, color: Colors.grey),
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,

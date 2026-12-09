@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../auth/presentation/screens/forgot_password_screen.dart';
 import '../widgets/vendor_bottom_navigation.dart';
@@ -46,10 +48,8 @@ class _VendorChangePasswordScreenState
     setState(() => _isSubmitting = false);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Vendor account password updated successfully!',
-        ),
+      SnackBar(
+        content: Text('Vendor account password updated successfully!'.tr),
         backgroundColor: AppColors.darkGreen,
         duration: Duration(seconds: 2),
       ),
@@ -68,7 +68,7 @@ class _VendorChangePasswordScreenState
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -139,7 +139,7 @@ class _VendorChangePasswordScreenState
                           borderRadius: BorderRadius.circular(8.r),
                         ),
                         child: Text(
-                          'Vendor Account',
+                          'Vendor Account'.tr,
                           style: TextStyle(
                             fontSize: 11.sp,
                             fontWeight: FontWeight.bold,
@@ -151,7 +151,7 @@ class _VendorChangePasswordScreenState
                   ),
                   SizedBox(height: 16.h),
                   Text(
-                    'Change password',
+                    'Change password'.tr,
                     style: TextStyle(
                       fontSize: 24.sp,
                       fontWeight: FontWeight.bold,
@@ -160,7 +160,8 @@ class _VendorChangePasswordScreenState
                   ),
                   SizedBox(height: 4.h),
                   Text(
-                    'Update password for Al-Noor Traders commercial account.',
+                    'Update password for Al-Noor Traders commercial account.'
+                        .tr,
                     style: TextStyle(
                       fontSize: 13.sp,
                       color: AppColors.secondaryText,
@@ -175,7 +176,7 @@ class _VendorChangePasswordScreenState
             // ==========================================
             Expanded(
               child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
+                physics: const ClampingScrollPhysics(),
                 padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
                 child: Form(
                   key: _formKey,
@@ -194,7 +195,7 @@ class _VendorChangePasswordScreenState
                           fontWeight: FontWeight.w500,
                         ),
                         decoration: _buildPasswordDecoration(
-                          hintText: 'Enter current password',
+                          hintText: 'Enter current password'.tr,
                           isObscured: _obscureCurrent,
                           onToggle: () {
                             setState(() => _obscureCurrent = !_obscureCurrent);
@@ -202,7 +203,7 @@ class _VendorChangePasswordScreenState
                         ),
                         validator: (val) {
                           if (val == null || val.isEmpty) {
-                            return 'Please enter current password.';
+                            return 'Please enter current password.'.tr;
                           }
                           return null;
                         },
@@ -218,9 +219,11 @@ class _VendorChangePasswordScreenState
                           borderRadius: BorderRadius.circular(6.r),
                           child: Padding(
                             padding: EdgeInsets.symmetric(
-                                vertical: 4.h, horizontal: 2.w),
+                              vertical: 4.h,
+                              horizontal: 2.w,
+                            ),
                             child: Text(
-                              'Forgot current password?',
+                              'Forgot current password?'.tr,
                               style: TextStyle(
                                 fontSize: 13.sp,
                                 fontWeight: FontWeight.bold,
@@ -245,7 +248,7 @@ class _VendorChangePasswordScreenState
                           fontWeight: FontWeight.w500,
                         ),
                         decoration: _buildPasswordDecoration(
-                          hintText: 'Enter new password',
+                          hintText: 'Enter new password'.tr,
                           isObscured: _obscureNew,
                           onToggle: () {
                             setState(() => _obscureNew = !_obscureNew);
@@ -253,10 +256,10 @@ class _VendorChangePasswordScreenState
                         ),
                         validator: (val) {
                           if (val == null || val.isEmpty) {
-                            return 'Please enter new password.';
+                            return 'Please enter new password.'.tr;
                           }
                           if (val.length < 8) {
-                            return 'New password must contain at least 8 characters.';
+                            return 'New password must contain at least 8 characters.'.tr;
                           }
                           return null;
                         },
@@ -276,7 +279,7 @@ class _VendorChangePasswordScreenState
                           fontWeight: FontWeight.w500,
                         ),
                         decoration: _buildPasswordDecoration(
-                          hintText: 'Re-enter new password',
+                          hintText: 'Re-enter new password'.tr,
                           isObscured: _obscureConfirm,
                           onToggle: () {
                             setState(() => _obscureConfirm = !_obscureConfirm);
@@ -284,10 +287,10 @@ class _VendorChangePasswordScreenState
                         ),
                         validator: (val) {
                           if (val == null || val.isEmpty) {
-                            return 'Please confirm your new password.';
+                            return 'Please confirm your new password.'.tr;
                           }
                           if (val != _newPasswordController.text) {
-                            return 'Passwords do not match.';
+                            return 'Passwords do not match.'.tr;
                           }
                           return null;
                         },
@@ -318,7 +321,7 @@ class _VendorChangePasswordScreenState
                                 ),
                                 SizedBox(width: 8.w),
                                 Text(
-                                  'Password Requirements',
+                                  'Password Requirements'.tr,
                                   style: TextStyle(
                                     fontSize: 13.sp,
                                     fontWeight: FontWeight.bold,
@@ -330,9 +333,11 @@ class _VendorChangePasswordScreenState
                             SizedBox(height: 8.h),
                             _buildRequirementBullet('Minimum 8 characters'),
                             _buildRequirementBullet(
-                                'Mix of letters, numbers, and special symbols'),
+                              'Mix of letters, numbers, and special symbols',
+                            ),
                             _buildRequirementBullet(
-                                'Protects commercial bidding and payment authorization'),
+                              'Protects commercial bidding and payment authorization',
+                            ),
                           ],
                         ),
                       ),
@@ -348,13 +353,16 @@ class _VendorChangePasswordScreenState
                             backgroundColor: AppColors.darkGreen,
                             foregroundColor: Colors.white,
                             elevation: 2,
-                            shadowColor:
-                                AppColors.darkGreen.withValues(alpha: 0.3),
+                            shadowColor: AppColors.darkGreen.withValues(
+                              alpha: 0.3,
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16.r),
                             ),
                           ),
-                          onPressed: _isSubmitting ? null : _handleUpdatePassword,
+                          onPressed: _isSubmitting
+                              ? null
+                              : _handleUpdatePassword,
                           child: _isSubmitting
                               ? SizedBox(
                                   height: 20.r,
@@ -365,7 +373,7 @@ class _VendorChangePasswordScreenState
                                   ),
                                 )
                               : Text(
-                                  'Update password',
+                                  'Update password'.tr,
                                   style: TextStyle(
                                     fontSize: 16.sp,
                                     fontWeight: FontWeight.bold,
@@ -382,9 +390,6 @@ class _VendorChangePasswordScreenState
             ),
           ],
         ),
-
-        // Fixed Vendor Bottom Navigation
-        bottomNavigationBar: const VendorBottomNavigation(selectedIndex: 4),
       ),
     );
   }
@@ -407,19 +412,13 @@ class _VendorChangePasswordScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '• ',
-            style: TextStyle(
-              fontSize: 12.sp,
-              color: AppColors.secondaryText,
-            ),
+            '• '.tr,
+            style: TextStyle(fontSize: 12.sp, color: AppColors.secondaryText),
           ),
           Expanded(
             child: Text(
               text,
-              style: TextStyle(
-                fontSize: 12.sp,
-                color: AppColors.secondaryText,
-              ),
+              style: TextStyle(fontSize: 12.sp, color: AppColors.secondaryText),
             ),
           ),
         ],
@@ -434,16 +433,10 @@ class _VendorChangePasswordScreenState
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: TextStyle(
-        fontSize: 14.sp,
-        color: const Color(0xFF929A92),
-      ),
+      hintStyle: TextStyle(fontSize: 14.sp, color: const Color(0xFF929A92)),
       filled: true,
       fillColor: Colors.white,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 16.w,
-        vertical: 14.h,
-      ),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       suffixIcon: IconButton(
         icon: Icon(
           isObscured

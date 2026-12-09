@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 
 class VendorEditBusinessDetailsScreen extends StatefulWidget {
@@ -35,8 +37,7 @@ class _VendorEditBusinessDetailsScreenState
   @override
   void initState() {
     super.initState();
-    _companyController =
-        TextEditingController(text: widget.initialCompany);
+    _companyController = TextEditingController(text: widget.initialCompany);
     _regionController = TextEditingController(text: widget.initialRegion);
     _emailController = TextEditingController(text: widget.initialEmail);
     _phoneController = TextEditingController(text: widget.initialPhone);
@@ -72,7 +73,7 @@ class _VendorEditBusinessDetailsScreenState
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -133,7 +134,7 @@ class _VendorEditBusinessDetailsScreenState
                           borderRadius: BorderRadius.circular(8.r),
                         ),
                         child: Text(
-                          'Verified Vendor',
+                          'Verified Vendor'.tr,
                           style: TextStyle(
                             fontSize: 11.sp,
                             fontWeight: FontWeight.bold,
@@ -145,7 +146,7 @@ class _VendorEditBusinessDetailsScreenState
                   ),
                   SizedBox(height: 16.h),
                   Text(
-                    'Edit Business Details',
+                    'Edit Business Details'.tr,
                     style: TextStyle(
                       fontSize: 24.sp,
                       fontWeight: FontWeight.bold,
@@ -154,7 +155,7 @@ class _VendorEditBusinessDetailsScreenState
                   ),
                   SizedBox(height: 4.h),
                   Text(
-                    'Update company name, region, email, and phone number.',
+                    'Update company name, region, email, and phone number.'.tr,
                     style: TextStyle(
                       fontSize: 13.sp,
                       color: AppColors.secondaryText,
@@ -169,7 +170,7 @@ class _VendorEditBusinessDetailsScreenState
             // ==========================================
             Expanded(
               child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
+                physics: const ClampingScrollPhysics(),
                 padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
                 child: Form(
                   key: _formKey,
@@ -187,12 +188,12 @@ class _VendorEditBusinessDetailsScreenState
                           fontWeight: FontWeight.w500,
                         ),
                         decoration: _buildInputDecoration(
-                          hintText: 'e.g. Al-Noor Traders',
+                          hintText: 'e.g. Al-Noor Traders'.tr,
                           prefixIcon: Icons.business_outlined,
                         ),
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) {
-                            return 'Company name cannot be empty.';
+                            return 'Company name cannot be empty.'.tr;
                           }
                           return null;
                         },
@@ -211,12 +212,12 @@ class _VendorEditBusinessDetailsScreenState
                           fontWeight: FontWeight.w500,
                         ),
                         decoration: _buildInputDecoration(
-                          hintText: 'e.g. Sargodha & Bhalwal Region',
+                          hintText: 'e.g. Sargodha & Bhalwal Region'.tr,
                           prefixIcon: Icons.location_on_outlined,
                         ),
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) {
-                            return 'Region cannot be empty.';
+                            return 'Region cannot be empty.'.tr;
                           }
                           return null;
                         },
@@ -236,17 +237,18 @@ class _VendorEditBusinessDetailsScreenState
                           fontWeight: FontWeight.w500,
                         ),
                         decoration: _buildInputDecoration(
-                          hintText: 'e.g. alnoor.traders@orivis.pk',
+                          hintText: 'e.g. alnoor.traders@orivis.pk'.tr,
                           prefixIcon: Icons.email_outlined,
                         ),
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) {
-                            return 'Email address cannot be empty.';
+                            return 'Email address cannot be empty.'.tr;
                           }
-                          final emailRegExp =
-                              RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                          final emailRegExp = RegExp(
+                            r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                          );
                           if (!emailRegExp.hasMatch(val.trim())) {
-                            return 'Please enter a valid email address.';
+                            return 'Please enter a valid email address.'.tr;
                           }
                           return null;
                         },
@@ -266,12 +268,12 @@ class _VendorEditBusinessDetailsScreenState
                           fontWeight: FontWeight.w500,
                         ),
                         decoration: _buildInputDecoration(
-                          hintText: 'e.g. +92 300 9876543',
+                          hintText: 'e.g. +92 300 9876543'.tr,
                           prefixIcon: Icons.phone_outlined,
                         ),
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) {
-                            return 'Phone number cannot be empty.';
+                            return 'Phone number cannot be empty.'.tr;
                           }
                           return null;
                         },
@@ -288,8 +290,8 @@ class _VendorEditBusinessDetailsScreenState
                             backgroundColor: const Color(0xFFF99A20),
                             foregroundColor: AppColors.primaryText,
                             elevation: 2,
-                            shadowColor:
-                                const Color(0xFFF99A20).withValues(alpha: 0.35),
+                            shadowColor: const Color(0xFFF99A20)
+                                .withValues(alpha: 0.35),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16.r),
                             ),
@@ -305,7 +307,7 @@ class _VendorEditBusinessDetailsScreenState
                                   ),
                                 )
                               : Text(
-                                  'Save Changes',
+                                  'Save Changes'.tr,
                                   style: TextStyle(
                                     fontSize: 16.sp,
                                     fontWeight: FontWeight.bold,
@@ -343,21 +345,11 @@ class _VendorEditBusinessDetailsScreenState
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: TextStyle(
-        fontSize: 14.sp,
-        color: const Color(0xFF929A92),
-      ),
-      prefixIcon: Icon(
-        prefixIcon,
-        size: 20.r,
-        color: AppColors.secondaryText,
-      ),
+      hintStyle: TextStyle(fontSize: 14.sp, color: const Color(0xFF929A92)),
+      prefixIcon: Icon(prefixIcon, size: 20.r, color: AppColors.secondaryText),
       filled: true,
       fillColor: Colors.white,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 16.w,
-        vertical: 14.h,
-      ),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
         borderSide: BorderSide(color: AppColors.cardBorder, width: 1.w),

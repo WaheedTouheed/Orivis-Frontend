@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:orivis_fyp/core/services/language_state_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/orchard_state_service.dart';
 import '../../../marketplace/presentation/screens/received_bids_screen.dart';
@@ -21,7 +23,7 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
+    final topPadding = MediaQuery.viewPaddingOf(context).top;
 
     return AnimatedBuilder(
       animation: OrchardStateService(),
@@ -48,9 +50,7 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
                     right: 20.w,
                     bottom: 16.h,
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.warmCream,
-                  ),
+                  decoration: BoxDecoration(color: AppColors.warmCream),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -76,7 +76,7 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
                         ),
                       ),
                       Text(
-                        'My orchards',
+                        'My orchards'.tr,
                         style: TextStyle(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
@@ -93,12 +93,15 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
                 // ==========================================
                 Expanded(
                   child: ListView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+                    physics: const ClampingScrollPhysics(),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 20.w,
+                      vertical: 8.h,
+                    ),
                     children: [
                       // Subtitle
                       Text(
-                        'Scans are linked to the orchard you pick.',
+                        'Scans are linked to the orchard you pick.'.tr,
                         style: TextStyle(
                           fontSize: 13.sp,
                           color: AppColors.secondaryText,
@@ -135,7 +138,7 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
                             );
                           },
                           child: Text(
-                            '+ Add orchard',
+                            '+ Add orchard'.tr,
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.bold,
@@ -173,7 +176,10 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
               child: SafeArea(
                 top: false,
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 8.h,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
@@ -181,13 +187,13 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
                         index: 0,
                         iconData: Icons.home_outlined,
                         activeIconData: Icons.home_rounded,
-                        label: 'Home',
+                        label: 'Home'.tr,
                       ),
                       _buildBottomNavItem(
                         index: 1,
                         iconData: Icons.access_time_outlined,
                         activeIconData: Icons.access_time_filled_rounded,
-                        label: 'History',
+                        label: 'History'.tr,
                       ),
                       // Center Elevated Scan Action
                       _buildCenterScanNavItem(),
@@ -195,13 +201,13 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
                         index: 3,
                         iconData: Icons.local_offer_outlined,
                         activeIconData: Icons.local_offer_rounded,
-                        label: 'Bids',
+                        label: 'Bids'.tr,
                       ),
                       _buildBottomNavItem(
                         index: 4,
                         iconData: Icons.person_outline_rounded,
                         activeIconData: Icons.person_rounded,
-                        label: 'Profile',
+                        label: 'Profile'.tr,
                       ),
                     ],
                   ),
@@ -220,10 +226,7 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: AppColors.cardBorder,
-          width: 1.w,
-        ),
+        border: Border.all(color: AppColors.cardBorder, width: 1.w),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -292,7 +295,10 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
                 ),
                 // Variety Badge
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 4.h,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.lightGreen,
                     borderRadius: BorderRadius.circular(12.r),
@@ -311,11 +317,7 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
 
             SizedBox(height: 14.h),
 
-            Divider(
-              color: AppColors.cardBorder,
-              height: 1.h,
-              thickness: 1.w,
-            ),
+            Divider(color: AppColors.cardBorder, height: 1.h, thickness: 1.w),
 
             SizedBox(height: 14.h),
 
@@ -325,14 +327,16 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
               children: [
                 RichText(
                   text: TextSpan(
-                    text: 'Area: ',
+                    text: 'Area: '.tr,
                     style: TextStyle(
                       fontSize: 14.sp,
                       color: AppColors.secondaryText,
                     ),
                     children: [
                       TextSpan(
-                        text: '${orchard.area.toStringAsFixed(0)} ${orchard.areaUnit}',
+                        text:
+                            '${orchard.area.toStringAsFixed(0)} ${orchard.areaUnit}'
+                                .tr,
                         style: TextStyle(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.bold,
@@ -354,9 +358,12 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
                       },
                       borderRadius: BorderRadius.circular(8.r),
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 4.h,
+                        ),
                         child: Text(
-                          'Edit',
+                          'Edit'.tr,
                           style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.bold,
@@ -376,7 +383,7 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
                             ),
                             backgroundColor: Colors.white,
                             title: Text(
-                              'Delete Orchard?',
+                              'Delete Orchard?'.tr,
                               style: TextStyle(
                                 fontSize: 18.sp,
                                 fontWeight: FontWeight.bold,
@@ -384,7 +391,8 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
                               ),
                             ),
                             content: Text(
-                              'Are you sure you want to delete ${orchard.name}? This will remove its associated scan records.',
+                              'Are you sure you want to delete ${orchard.name}? This will remove its associated scan records.'
+                                  .tr,
                               style: TextStyle(
                                 fontSize: 14.sp,
                                 color: AppColors.secondaryText,
@@ -394,7 +402,7 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
                               TextButton(
                                 onPressed: () => Navigator.of(ctx).pop(),
                                 child: Text(
-                                  'Cancel',
+                                  'Cancel'.tr,
                                   style: TextStyle(
                                     fontSize: 14.sp,
                                     color: AppColors.secondaryText,
@@ -411,17 +419,21 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
                                 ),
                                 onPressed: () {
                                   Navigator.of(ctx).pop();
-                                  OrchardStateService().removeOrchard(orchard.id);
+                                  OrchardStateService().removeOrchard(
+                                    orchard.id,
+                                  );
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text('${orchard.name} deleted.'),
+                                      content: Text(
+                                        '${orchard.name} deleted.'.tr,
+                                      ),
                                       backgroundColor: AppColors.errorRed,
                                       duration: const Duration(seconds: 2),
                                     ),
                                   );
                                 },
                                 child: Text(
-                                  'Delete',
+                                  'Delete'.tr,
                                   style: TextStyle(
                                     fontSize: 14.sp,
                                     color: Colors.white,
@@ -435,9 +447,12 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
                       },
                       borderRadius: BorderRadius.circular(8.r),
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 4.h,
+                        ),
                         child: Text(
-                          'Delete',
+                          'Delete'.tr,
                           style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.bold,
@@ -468,24 +483,20 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
       onTap: () {
         if (index == 0) {
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (_) => const GrowerDashboardScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const GrowerDashboardScreen()),
             (route) => false,
           );
         } else if (index == 3) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => const ReceivedBidsScreen(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const ReceivedBidsScreen()));
         } else if (index == 4) {
           Navigator.of(context).pop();
         } else {
           setState(() => _selectedBottomIndex = index);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Demo mode: $label tab is not connected yet.'),
+              content: Text('Demo mode: $label tab is not connected yet.'.tr),
               duration: const Duration(seconds: 1),
             ),
           );
@@ -508,7 +519,7 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              label,
+              label.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
@@ -526,11 +537,8 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
   Widget _buildCenterScanNavItem() {
     return InkWell(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const ScanOrchardScreen(),
-          ),
-        );
+        Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ScanOrchardScreen()));
       },
       borderRadius: BorderRadius.circular(18.r),
       child: Container(
@@ -556,7 +564,7 @@ class _MyOrchardsScreenState extends State<MyOrchardsScreen> {
             ),
             SizedBox(height: 2.h),
             Text(
-              'Scan',
+              'Scan'.tr,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.bold,
