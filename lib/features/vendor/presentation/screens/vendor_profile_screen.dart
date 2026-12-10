@@ -110,250 +110,269 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
   void _showImageSourceModal() {
     showModalBottomSheet(
       context: context,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: EdgeInsets.all(20.w),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40.w,
-                height: 4.h,
-                margin: EdgeInsets.only(bottom: 16.h),
-                decoration: BoxDecoration(
-                  color: AppColors.cardBorder,
-                  borderRadius: BorderRadius.circular(2.r),
-                ),
-              ),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.9,
+          ),
+          child: Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(20.w),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
             ),
-            Text(
-              'Update Vendor Profile Picture'.tr,
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-                color: AppColors.darkGreen,
-              ),
-            ),
-            SizedBox(height: 4.h),
-            Text(
-              'Select source to upload commercial vendor profile photo:'.tr,
-              style: TextStyle(fontSize: 12.sp, color: AppColors.secondaryText),
-            ),
-            SizedBox(height: 16.h),
-
-            // Option 0: View Profile Picture
-            ListTile(
-              leading: Container(
-                padding: EdgeInsets.all(10.r),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE3F2FD),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.fullscreen_rounded,
-                  color: Color(0xFF1976D2),
-                  size: 20.r,
-                ),
-              ),
-              title: Text(
-                'View Profile Picture'.tr,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryText,
-                ),
-              ),
-              subtitle: Text(
-                'Open full-screen photo view'.tr,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  color: AppColors.secondaryText,
-                ),
-              ),
-              onTap: () {
-                Navigator.pop(ctx);
-                showProfilePictureViewer(
-                  context: context,
-                  imageFile: ProfileStateService().hasProfileImage
-                      ? ProfileStateService().profileImageUrl
-                      : ProfileStateService().profileImageFile,
-                  name: ProfileStateService().userName.contains('Grower')
-                      ? 'Al-Noor Traders'
-                      : ProfileStateService().userName,
-                  onChangePhoto: _showImageSourceModal,
-                );
-              },
-            ),
-            const Divider(color: AppColors.cardBorder, height: 1),
-
-            // Option 1: Camera
-            ListTile(
-              leading: Container(
-                padding: EdgeInsets.all(10.r),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE3EFE6),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.camera_alt_outlined,
-                  color: AppColors.darkGreen,
-                  size: 20.r,
-                ),
-              ),
-              title: Text(
-                'Take Photo (Camera)'.tr,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryText,
-                ),
-              ),
-              subtitle: Text(
-                'Use device camera to capture new photo'.tr,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  color: AppColors.secondaryText,
-                ),
-              ),
-              onTap: () {
-                Navigator.pop(ctx);
-                _pickImage(ImageSource.camera);
-              },
-            ),
-            const Divider(color: AppColors.cardBorder, height: 1),
-
-            // Option 2: Gallery
-            ListTile(
-              leading: Container(
-                padding: EdgeInsets.all(10.r),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFF3E0),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.photo_library_outlined,
-                  color: const Color(0xFFF99A20),
-                  size: 20.r,
-                ),
-              ),
-              title: Text(
-                'Choose from Gallery'.tr,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryText,
-                ),
-              ),
-              subtitle: Text(
-                'Select photo from device photo gallery'.tr,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  color: AppColors.secondaryText,
-                ),
-              ),
-              onTap: () {
-                Navigator.pop(ctx);
-                _pickImage(ImageSource.gallery);
-              },
-            ),
-            const Divider(color: AppColors.cardBorder, height: 1),
-
-            // Option 3: Drive / Files / PC Storage
-            ListTile(
-              leading: Container(
-                padding: EdgeInsets.all(10.r),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE3F2FD),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.cloud_upload_outlined,
-                  color: const Color(0xFF1976D2),
-                  size: 20.r,
-                ),
-              ),
-              title: Text(
-                'Browse Files / Drive / PC Storage'.tr,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryText,
-                ),
-              ),
-              subtitle: Text(
-                'Select file from Google Drive or local storage'.tr,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  color: AppColors.secondaryText,
-                ),
-              ),
-              onTap: () {
-                Navigator.pop(ctx);
-                _pickImage(ImageSource.gallery);
-              },
-            ),
-            if (ProfileStateService().hasProfileImage) ...[
-              const Divider(color: AppColors.cardBorder, height: 1),
-              ListTile(
-                leading: Container(
-                  padding: EdgeInsets.all(10.r),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFFEBEE),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.delete_outline_rounded,
-                    color: AppColors.errorRed,
-                    size: 20.r,
-                  ),
-                ),
-                title: Text(
-                  'Remove Photo'.tr,
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.errorRed,
-                  ),
-                ),
-                subtitle: Text(
-                  'Delete current vendor profile picture'.tr,
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    color: AppColors.secondaryText,
-                  ),
-                ),
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  try {
-                    await ProfileStateService().deleteProfileImage();
-                    if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Vendor profile picture removed successfully.'.tr),
-                        backgroundColor: AppColors.darkGreen,
-                        duration: const Duration(seconds: 2),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40.w,
+                      height: 4.h,
+                      margin: EdgeInsets.only(bottom: 16.h),
+                      decoration: BoxDecoration(
+                        color: AppColors.cardBorder,
+                        borderRadius: BorderRadius.circular(2.r),
                       ),
-                    );
-                  } catch (e) {
-                    if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Could not remove photo: $e'.tr),
-                        backgroundColor: AppColors.errorRed,
+                    ),
+                  ),
+                  Text(
+                    'Update Vendor Profile Picture'.tr,
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.darkGreen,
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    'Select source to upload commercial vendor profile photo:'
+                        .tr,
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: AppColors.secondaryText,
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
+
+                  // Option 0: View Profile Picture
+                  ListTile(
+                    leading: Container(
+                      padding: EdgeInsets.all(10.r),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE3F2FD),
+                        shape: BoxShape.circle,
                       ),
-                    );
-                  }
-                },
+                      child: Icon(
+                        Icons.fullscreen_rounded,
+                        color: Color(0xFF1976D2),
+                        size: 20.r,
+                      ),
+                    ),
+                    title: Text(
+                      'View Profile Picture'.tr,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryText,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Open full-screen photo view'.tr,
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        color: AppColors.secondaryText,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      showProfilePictureViewer(
+                        context: context,
+                        imageFile: ProfileStateService().hasProfileImage
+                            ? ProfileStateService().profileImageUrl
+                            : ProfileStateService().profileImageFile,
+                        name: ProfileStateService().userName.contains('Grower')
+                            ? 'Al-Noor Traders'
+                            : ProfileStateService().userName,
+                        onChangePhoto: _showImageSourceModal,
+                      );
+                    },
+                  ),
+                  const Divider(color: AppColors.cardBorder, height: 1),
+
+                  // Option 1: Camera
+                  ListTile(
+                    leading: Container(
+                      padding: EdgeInsets.all(10.r),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE3EFE6),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.camera_alt_outlined,
+                        color: AppColors.darkGreen,
+                        size: 20.r,
+                      ),
+                    ),
+                    title: Text(
+                      'Take Photo (Camera)'.tr,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryText,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Use device camera to capture new photo'.tr,
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        color: AppColors.secondaryText,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _pickImage(ImageSource.camera);
+                    },
+                  ),
+                  const Divider(color: AppColors.cardBorder, height: 1),
+
+                  // Option 2: Gallery
+                  ListTile(
+                    leading: Container(
+                      padding: EdgeInsets.all(10.r),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFFFF3E0),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.photo_library_outlined,
+                        color: const Color(0xFFF99A20),
+                        size: 20.r,
+                      ),
+                    ),
+                    title: Text(
+                      'Choose from Gallery'.tr,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryText,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Select photo from device photo gallery'.tr,
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        color: AppColors.secondaryText,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _pickImage(ImageSource.gallery);
+                    },
+                  ),
+                  const Divider(color: AppColors.cardBorder, height: 1),
+
+                  // Option 3: Drive / Files / PC Storage
+                  ListTile(
+                    leading: Container(
+                      padding: EdgeInsets.all(10.r),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE3F2FD),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.cloud_upload_outlined,
+                        color: const Color(0xFF1976D2),
+                        size: 20.r,
+                      ),
+                    ),
+                    title: Text(
+                      'Browse Files / Drive / PC Storage'.tr,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryText,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Select file from Google Drive or local storage'.tr,
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        color: AppColors.secondaryText,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _pickImage(ImageSource.gallery);
+                    },
+                  ),
+                  if (ProfileStateService().hasProfileImage) ...[
+                    const Divider(color: AppColors.cardBorder, height: 1),
+                    ListTile(
+                      leading: Container(
+                        padding: EdgeInsets.all(10.r),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFFFEBEE),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.delete_outline_rounded,
+                          color: AppColors.errorRed,
+                          size: 20.r,
+                        ),
+                      ),
+                      title: Text(
+                        'Remove Photo'.tr,
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.errorRed,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Delete current vendor profile picture'.tr,
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          color: AppColors.secondaryText,
+                        ),
+                      ),
+                      onTap: () async {
+                        Navigator.pop(ctx);
+                        try {
+                          await ProfileStateService().deleteProfileImage();
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Vendor profile picture removed successfully.'
+                                    .tr,
+                              ),
+                              backgroundColor: AppColors.darkGreen,
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        } catch (e) {
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Could not remove photo: $e'.tr),
+                              backgroundColor: AppColors.errorRed,
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                  SizedBox(height: 10.h),
+                ],
               ),
-            ],
-            SizedBox(height: 10.h),
-          ],
+            ),
+          ),
         ),
       ),
     );
@@ -367,7 +386,6 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
       animation: ProfileStateService(),
       builder: (context, _) {
         final profileState = ProfileStateService();
-        final vendorImageFile = profileState.profileImageFile;
         final vendorDisplayName = profileState.userName.contains('Grower')
             ? _vendorName
             : profileState.userName;
@@ -426,42 +444,52 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                                       child: ClipOval(
                                         child: profileState.isUploadingImage
                                             ? const Center(
-                                                child: CircularProgressIndicator(
-                                                  color: Colors.white,
-                                                  strokeWidth: 3,
-                                                ),
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      color: Colors.white,
+                                                      strokeWidth: 3,
+                                                    ),
                                               )
                                             : profileState.hasProfileImage
-                                                ? Image.network(
-                                                    profileState.profileImageUrl!,
-                                                    key: ValueKey('vendor_img_${profileState.imageVersion}'),
-                                                    fit: BoxFit.cover,
-                                                    width: 84.r,
-                                                    height: 84.r,
-                                                    errorBuilder: (context, error, stackTrace) {
-                                                      profileState.refreshSignedUrlIfNeeded();
+                                            ? Image.network(
+                                                profileState.profileImageUrl!,
+                                                key: ValueKey(
+                                                  'vendor_img_${profileState.imageVersion}',
+                                                ),
+                                                fit: BoxFit.cover,
+                                                width: 84.r,
+                                                height: 84.r,
+                                                errorBuilder:
+                                                    (
+                                                      context,
+                                                      error,
+                                                      stackTrace,
+                                                    ) {
+                                                      profileState
+                                                          .refreshSignedUrlIfNeeded();
                                                       return Center(
                                                         child: Text(
                                                           'AN'.tr,
                                                           style: TextStyle(
                                                             fontSize: 28.sp,
-                                                            fontWeight: FontWeight.bold,
+                                                            fontWeight:
+                                                                FontWeight.bold,
                                                             color: Colors.white,
                                                           ),
                                                         ),
                                                       );
                                                     },
-                                                  )
-                                                : Center(
-                                                    child: Text(
-                                                      'AN'.tr,
-                                                      style: TextStyle(
-                                                        fontSize: 28.sp,
-                                                        fontWeight: FontWeight.bold,
-                                                        color: Colors.white,
-                                                      ),
-                                                    ),
+                                              )
+                                            : Center(
+                                                child: Text(
+                                                  'AN'.tr,
+                                                  style: TextStyle(
+                                                    fontSize: 28.sp,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.white,
                                                   ),
+                                                ),
+                                              ),
                                       ),
                                     ),
                                   ),
@@ -520,12 +548,15 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                                       size: 16.r,
                                     ),
                                     SizedBox(width: 6.w),
-                                    Text(
-                                      'Verified Commercial Vendor'.tr,
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
+                                    Flexible(
+                                      child: Text(
+                                        'Verified Commercial Vendor'.tr,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -784,12 +815,17 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
               style: TextStyle(fontSize: 13.sp, color: AppColors.secondaryText),
             ),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryText,
+          SizedBox(width: 8.w),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              softWrap: true,
+              style: TextStyle(
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primaryText,
+              ),
             ),
           ),
         ],

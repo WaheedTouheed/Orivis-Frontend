@@ -321,12 +321,16 @@ class _VendorNotificationsScreenState extends State<VendorNotificationsScreen> {
                   SizedBox(height: 12.h),
                   Row(
                     children: [
-                      Text(
-                        'Notifications'.tr,
-                        style: TextStyle(
-                          fontSize: 24.sp,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.darkGreen,
+                      Expanded(
+                        child: Text(
+                          'Notifications'.tr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 24.sp,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.darkGreen,
+                          ),
                         ),
                       ),
                       if (_unreadCount > 0) ...[

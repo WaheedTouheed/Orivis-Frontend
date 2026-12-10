@@ -90,22 +90,22 @@ class VendorBottomNavigation extends StatelessWidget {
             (route) => false,
           );
         } else if (index == 1) {
-          Navigator.of(context).push(
+          Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (_) => const VendorPaymentsScreen()),
           );
         } else if (index == 3) {
-          Navigator.of(context).push(
+          Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (_) => const VendorBidsHistoryScreen()),
           );
         } else if (index == 4) {
-          Navigator.of(context).push(
+          Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (_) => const VendorProfileScreen()),
           );
         }
       },
       borderRadius: BorderRadius.circular(14.r),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 6.h),
+        padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 3.h),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFFE3EFE6) : Colors.transparent,
           borderRadius: BorderRadius.circular(14.r),
@@ -141,13 +141,13 @@ class VendorBottomNavigation extends StatelessWidget {
     return InkWell(
       onTap: () {
         if (isSelected) return;
-        Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => const VendorOrdersScreen()));
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const VendorOrdersScreen()),
+        );
       },
       borderRadius: BorderRadius.circular(18.r),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
+        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
         decoration: BoxDecoration(
           color: const Color(0xFFF99A20),
           borderRadius: BorderRadius.circular(18.r),

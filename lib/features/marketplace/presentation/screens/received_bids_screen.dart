@@ -97,7 +97,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                 borderRadius: BorderRadius.circular(10.r),
               ),
             ),
-            onPressed: () {
+            onPressed: () async {
               final currentListing = isAccept ? _listingForBid(bid) : null;
               if (isAccept &&
                   (currentListing == null ||
@@ -126,7 +126,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                   bid.id,
                   VendorBidStatus.accepted,
                 );
-                NotificationsStateService().addNotification(
+                await NotificationsStateService().addNotification(
                   NotificationItem(
                     id: 'notif_${DateTime.now().millisecondsSinceEpoch}',
                     title: 'Bid Accepted!',
@@ -143,7 +143,7 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                   bid.id,
                   VendorBidStatus.rejected,
                 );
-                NotificationsStateService().addNotification(
+                await NotificationsStateService().addNotification(
                   NotificationItem(
                     id: 'notif_${DateTime.now().millisecondsSinceEpoch}',
                     title: 'Bid Rejected',
@@ -156,8 +156,9 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
                   ),
                 );
               }
-              BidsStateService().removeBid(bid.id);
-              ScaffoldMessenger.of(context).showSnackBar(
+              await BidsStateService().removeBid(bid.id);
+              if (!mounted) return;
+              ScaffoldMessenger.of(this.context).showSnackBar(
                 SnackBar(
                   content: Text(
                     isAccept
@@ -590,5 +591,4 @@ class _ReceivedBidsScreenState extends State<ReceivedBidsScreen> {
       ),
     );
   }
-
 }

@@ -127,12 +127,17 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                           ),
                         ),
                       ),
-                      Text(
-                        'Vendor Payments'.tr,
-                        style: TextStyle(
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.darkGreen,
+                      Expanded(
+                        child: Text(
+                          'Vendor Payments'.tr,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 20.sp,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.darkGreen,
+                          ),
                         ),
                       ),
                       SizedBox(width: 40.r), // Spacer
@@ -256,14 +261,19 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(
-                                        'Overall Payment Progress'.tr,
-                                        style: TextStyle(
-                                          fontSize: 13.sp,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.secondaryText,
+                                      Expanded(
+                                        child: Text(
+                                          'Overall Payment Progress'.tr,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 13.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.secondaryText,
+                                          ),
                                         ),
                                       ),
+                                      SizedBox(width: 8.w),
                                       Container(
                                         padding: EdgeInsets.symmetric(
                                           horizontal: 10.w,
@@ -291,6 +301,8 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                   Text(
                                     'PKR ${_formatAmount(totalPaidAmount)} / PKR ${_formatAmount(totalContractValue)}'
                                         .tr,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: 22.sp,
                                       fontWeight: FontWeight.bold,
@@ -335,12 +347,16 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
                                   size: 20.r,
                                 ),
                                 SizedBox(width: 8.w),
-                                Text(
-                                  'Confirmed Bids (Payment Enabled)'.tr,
-                                  style: TextStyle(
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.darkGreen,
+                                Expanded(
+                                  child: Text(
+                                    'Confirmed Bids (Payment Enabled)'.tr,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.darkGreen,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -639,19 +655,29 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Agreed Bid Amount'.tr,
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  color: AppColors.secondaryText,
+              Expanded(
+                child: Text(
+                  'Agreed Bid Amount'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: AppColors.secondaryText,
+                  ),
                 ),
               ),
-              Text(
-                'PKR ${_formatAmount(schedule.totalAmount)}'.tr,
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.darkGreen,
+              SizedBox(width: 8.w),
+              Flexible(
+                child: Text(
+                  'PKR ${_formatAmount(schedule.totalAmount)}'.tr,
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.darkGreen,
+                  ),
                 ),
               ),
             ],
@@ -677,23 +703,34 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '${schedule.paidPercentage.toStringAsFixed(0)}% Paid (PKR ${_formatAmount(schedule.paidAmount)})'
-                    .tr,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.secondaryText,
+              Expanded(
+                child: Text(
+                  '${schedule.paidPercentage.toStringAsFixed(0)}% Paid (PKR ${_formatAmount(schedule.paidAmount)})'
+                      .tr,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.secondaryText,
+                  ),
                 ),
               ),
-              Text(
-                'Remaining: PKR ${_formatAmount(schedule.remainingAmount)}'.tr,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w600,
-                  color: schedule.remainingAmount > 0
-                      ? const Color(0xFFC2410C)
-                      : AppColors.darkGreen,
+              SizedBox(width: 8.w),
+              Expanded(
+                child: Text(
+                  'Remaining: PKR ${_formatAmount(schedule.remainingAmount)}'
+                      .tr,
+                  textAlign: TextAlign.end,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w600,
+                    color: schedule.remainingAmount > 0
+                        ? const Color(0xFFC2410C)
+                        : AppColors.darkGreen,
+                  ),
                 ),
               ),
             ],
@@ -812,28 +849,35 @@ class _VendorPaymentsScreenState extends State<VendorPaymentsScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                stageTitle,
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryText,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  stageTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primaryText,
+                  ),
                 ),
-              ),
-              SizedBox(height: 2.h),
-              Text(
-                'PKR ${_formatAmount(amount)}'.tr,
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.secondaryText,
+                SizedBox(height: 2.h),
+                Text(
+                  'PKR ${_formatAmount(amount)}'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.secondaryText,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+          SizedBox(width: 8.w),
           if (isPaid)
             Container(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),

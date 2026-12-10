@@ -25,10 +25,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  // Profile local state
-  String _userName = 'Ali Raza';
-  final String _email = 'ali@example.com';
-  String _phoneNumber = '0300 1234567';
   final String _role = 'Grower';
   // Preferences local state
   String _selectedLanguage = 'English';
@@ -314,25 +310,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _navigateToEditProfile() async {
+    final profile = ProfileStateService();
     final result = await Navigator.of(context).push<Map<String, String>>(
       MaterialPageRoute(
         builder: (_) => EditProfileScreen(
-          initialName: _userName,
-          initialEmail: _email,
-          initialPhone: _phoneNumber,
+          initialName: profile.userName,
+          initialEmail: profile.userEmail,
+          initialPhone: profile.userPhone,
         ),
       ),
     );
 
     if (result != null && mounted) {
-      final newName = result['name'] ?? _userName;
-      final newPhone = result['phone'] ?? _phoneNumber;
-      await ProfileStateService().updateProfile(name: newName, phone: newPhone);
+      await profile.updateProfile(
+        name: result['name'],
+        phone: result['phone'],
+      );
       if (!mounted) return;
-      setState(() {
-        _userName = newName;
-        _phoneNumber = newPhone;
-      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Profile updated successfully.'.tr),
@@ -561,7 +555,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ]),
       builder: (context, _) {
         final profileState = ProfileStateService();
-        final imageFile = profileState.profileImageFile;
         final displayName = profileState.userName;
         final displayEmail = profileState.userEmail;
         final initials = displayName.isNotEmpty

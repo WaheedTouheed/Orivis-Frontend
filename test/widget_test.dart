@@ -304,6 +304,45 @@ void main() {
     );
   });
 
+  testWidgets('Edit profile uses the name saved during grower sign-up', (
+    WidgetTester tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(375, 812);
+    tester.view.padding = const FakeViewPadding(top: 24);
+    tester.view.viewPadding = const FakeViewPadding(top: 24);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+
+    await ProfileStateService().updateProfile(
+      name: 'Signup Grower',
+      email: 'grower@example.com',
+      phone: '03001234567',
+    );
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(375, 812),
+        builder: (context, child) =>
+            const MaterialApp(home: ProfileScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit profile'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TextFormField &&
+            widget.controller?.text == 'Signup Grower',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets(
     'Android status bar inset has a fallback when edge-to-edge is zero',
     (WidgetTester tester) async {

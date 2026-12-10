@@ -201,7 +201,7 @@ class ListingStateService extends ChangeNotifier {
       listingId: 'lst_001',
       orchardName: 'Kinnow Block A',
       bidAmount: 182000,
-      status: VendorBidStatus.pending,
+      status: VendorBidStatus.accepted,
       placedAt: DateTime.now().subtract(const Duration(hours: 5)),
     ),
     VendorBidRecord(
@@ -209,7 +209,7 @@ class ListingStateService extends ChangeNotifier {
       listingId: 'lst_002',
       orchardName: 'Block C Mixed',
       bidAmount: 140000,
-      status: VendorBidStatus.rejected,
+      status: VendorBidStatus.accepted,
       placedAt: DateTime.now().subtract(const Duration(hours: 10)),
     ),
   ];

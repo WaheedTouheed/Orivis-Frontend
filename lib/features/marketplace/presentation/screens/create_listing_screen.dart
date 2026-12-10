@@ -56,7 +56,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     );
   }
 
-  void _handlePublishListing() {
+  Future<void> _handlePublishListing() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final askingPrice = int.parse(_askingPriceController.text.trim())
@@ -93,7 +93,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
 
     ListingStateService().addListing(newListing);
 
-    NotificationsStateService().addNotification(
+    await NotificationsStateService().addNotification(
       NotificationItem(
         id: 'notif_${DateTime.now().millisecondsSinceEpoch}',
         title: 'Listing Published!',

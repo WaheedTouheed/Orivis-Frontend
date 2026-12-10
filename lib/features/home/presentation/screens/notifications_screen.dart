@@ -27,8 +27,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     'System',
   ];
 
-  void _markAllAsRead() {
-    NotificationsStateService().markAllAsRead();
+  Future<void> _markAllAsRead() async {
+    await NotificationsStateService().markAllAsRead();
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('All notifications marked as read.'.tr),
@@ -40,7 +41,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void _clearAllNotifications() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.r),
         ),
@@ -60,7 +61,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(
               'Cancel'.tr,
               style: TextStyle(
@@ -77,9 +78,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 borderRadius: BorderRadius.circular(10.r),
               ),
             ),
-            onPressed: () {
-              Navigator.of(context).pop();
-              NotificationsStateService().clearAll();
+            onPressed: () async {
+              Navigator.of(dialogContext).pop();
+              await NotificationsStateService().clearAll();
+              if (!mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('All notifications cleared.'.tr),
@@ -101,8 +103,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
-  void _handleNotificationTap(NotificationItem notification) {
-    NotificationsStateService().markAsRead(notification.id);
+  Future<void> _handleNotificationTap(NotificationItem notification) async {
+    await NotificationsStateService().markAsRead(notification.id);
+    if (!mounted) return;
 
     if (notification.category == 'Bids' ||
         notification.title.toLowerCase().contains('bid')) {
@@ -492,5 +495,4 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       ),
     );
   }
-
 }

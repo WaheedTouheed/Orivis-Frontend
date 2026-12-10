@@ -76,134 +76,170 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
     );
   }
 
+  String _vendorInitials(String name) {
+    final initials = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .take(2)
+        .map((part) => part[0])
+        .join()
+        .toUpperCase();
+    return initials.isEmpty ? 'AN' : initials;
+  }
+
   void _showVendorPhotoModal() {
     showModalBottomSheet(
       context: context,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: EdgeInsets.all(20.w),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40.w,
-                height: 4.h,
-                margin: EdgeInsets.only(bottom: 16.h),
-                decoration: BoxDecoration(
-                  color: AppColors.cardBorder,
-                  borderRadius: BorderRadius.circular(2.r),
-                ),
-              ),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.9,
+          ),
+          child: Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(20.w),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
             ),
-            Text(
-              'Vendor Profile Photo Options'.tr,
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-                color: AppColors.darkGreen,
-              ),
-            ),
-            SizedBox(height: 16.h),
-            ListTile(
-              leading: Icon(
-                Icons.fullscreen_rounded,
-                color: const Color(0xFF1976D2),
-                size: 22.r,
-              ),
-              title: Text(
-                'View Profile Picture'.tr,
-                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-              ),
-              onTap: () {
-                Navigator.pop(ctx);
-                showProfilePictureViewer(
-                  context: context,
-                  imageFile: ProfileStateService().hasProfileImage
-                      ? ProfileStateService().profileImageUrl
-                      : ProfileStateService().profileImageFile,
-                  name: ProfileStateService().userName.contains('Grower')
-                      ? 'Al-Noor Traders'
-                      : ProfileStateService().userName,
-                  onChangePhoto: _showVendorPhotoModal,
-                );
-              },
-            ),
-            ListTile(
-              leading: Icon(
-                Icons.camera_alt_outlined,
-                color: AppColors.darkGreen,
-                size: 22.r,
-              ),
-              title: Text(
-                'Take Photo (Camera)'.tr,
-                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-              ),
-              onTap: () {
-                Navigator.pop(ctx);
-                _pickVendorImage(ImageSource.camera);
-              },
-            ),
-            ListTile(
-              leading: Icon(
-                Icons.photo_library_outlined,
-                color: const Color(0xFFF99A20),
-                size: 22.r,
-              ),
-              title: Text(
-                'Choose from Gallery'.tr,
-                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-              ),
-              onTap: () {
-                Navigator.pop(ctx);
-                _pickVendorImage(ImageSource.gallery);
-              },
-            ),
-            if (ProfileStateService().hasProfileImage)
-              ListTile(
-                leading: Icon(
-                  Icons.delete_outline_rounded,
-                  color: AppColors.errorRed,
-                  size: 22.r,
-                ),
-                title: Text(
-                  'Remove Photo'.tr,
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.errorRed,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40.w,
+                      height: 4.h,
+                      margin: EdgeInsets.only(bottom: 16.h),
+                      decoration: BoxDecoration(
+                        color: AppColors.cardBorder,
+                        borderRadius: BorderRadius.circular(2.r),
+                      ),
+                    ),
                   ),
-                ),
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  await ProfileStateService().deleteProfileImage();
-                },
-              ),
-            ListTile(
-              leading: Icon(
-                Icons.person_outline_rounded,
-                color: AppColors.darkGreen,
-                size: 22.r,
-              ),
-              title: Text(
-                'View Full Vendor Profile'.tr,
-                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
-              ),
-              onTap: () {
-                Navigator.pop(ctx);
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const VendorProfileScreen(),
+                  Text(
+                    'Vendor Profile Photo Options'.tr,
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.darkGreen,
+                    ),
                   ),
-                );
-              },
+                  SizedBox(height: 16.h),
+                  ListTile(
+                    leading: Icon(
+                      Icons.fullscreen_rounded,
+                      color: const Color(0xFF1976D2),
+                      size: 22.r,
+                    ),
+                    title: Text(
+                      'View Profile Picture'.tr,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      showProfilePictureViewer(
+                        context: context,
+                        imageFile: ProfileStateService().hasProfileImage
+                            ? ProfileStateService().profileImageUrl
+                            : ProfileStateService().profileImageFile,
+                        name: ProfileStateService().userName.contains('Grower')
+                            ? 'Al-Noor Traders'
+                            : ProfileStateService().userName,
+                        onChangePhoto: _showVendorPhotoModal,
+                      );
+                    },
+                  ),
+                  ListTile(
+                    leading: Icon(
+                      Icons.camera_alt_outlined,
+                      color: AppColors.darkGreen,
+                      size: 22.r,
+                    ),
+                    title: Text(
+                      'Take Photo (Camera)'.tr,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _pickVendorImage(ImageSource.camera);
+                    },
+                  ),
+                  ListTile(
+                    leading: Icon(
+                      Icons.photo_library_outlined,
+                      color: const Color(0xFFF99A20),
+                      size: 22.r,
+                    ),
+                    title: Text(
+                      'Choose from Gallery'.tr,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _pickVendorImage(ImageSource.gallery);
+                    },
+                  ),
+                  if (ProfileStateService().hasProfileImage)
+                    ListTile(
+                      leading: Icon(
+                        Icons.delete_outline_rounded,
+                        color: AppColors.errorRed,
+                        size: 22.r,
+                      ),
+                      title: Text(
+                        'Remove Photo'.tr,
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.errorRed,
+                        ),
+                      ),
+                      onTap: () async {
+                        Navigator.pop(ctx);
+                        await ProfileStateService().deleteProfileImage();
+                      },
+                    ),
+                  ListTile(
+                    leading: Icon(
+                      Icons.person_outline_rounded,
+                      color: AppColors.darkGreen,
+                      size: 22.r,
+                    ),
+                    title: Text(
+                      'View Full Vendor Profile'.tr,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const VendorProfileScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -643,29 +679,43 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                                                                 25.r,
                                                               ),
                                                           child:
-                                                              profileService.isUploadingImage
+                                                              profileService
+                                                                  .isUploadingImage
                                                               ? const Center(
                                                                   child: CircularProgressIndicator(
-                                                                    color: Colors.white,
-                                                                    strokeWidth: 2,
+                                                                    color: Colors
+                                                                        .white,
+                                                                    strokeWidth:
+                                                                        2,
                                                                   ),
                                                                 )
-                                                              : profileService.hasProfileImage
+                                                              : profileService
+                                                                    .hasProfileImage
                                                               ? Image.network(
-                                                                  profileService.profileImageUrl!,
-                                                                  key: ValueKey('vendor_dash_${profileService.imageVersion}'),
-                                                                  fit: BoxFit.cover,
+                                                                  profileService
+                                                                      .profileImageUrl!,
+                                                                  key: ValueKey(
+                                                                    'vendor_dash_${profileService.imageVersion}',
+                                                                  ),
+                                                                  fit: BoxFit
+                                                                      .cover,
                                                                   width: 50.r,
                                                                   height: 50.r,
                                                                   errorBuilder: (context, error, stackTrace) {
-                                                                    profileService.refreshSignedUrlIfNeeded();
+                                                                    profileService
+                                                                        .refreshSignedUrlIfNeeded();
                                                                     return Center(
                                                                       child: Text(
-                                                                        'AN'.tr,
+                                                                        _vendorInitials(
+                                                                          vendorNameDisplay,
+                                                                        ),
                                                                         style: TextStyle(
-                                                                          fontSize: 18.sp,
-                                                                          fontWeight: FontWeight.bold,
-                                                                          color: Colors.white,
+                                                                          fontSize:
+                                                                              18.sp,
+                                                                          fontWeight:
+                                                                              FontWeight.bold,
+                                                                          color:
+                                                                              Colors.white,
                                                                         ),
                                                                       ),
                                                                     );
@@ -673,7 +723,9 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                                                                 )
                                                               : Center(
                                                                   child: Text(
-                                                                    'AN'.tr,
+                                                                    _vendorInitials(
+                                                                      vendorNameDisplay,
+                                                                    ),
                                                                     style: TextStyle(
                                                                       fontSize:
                                                                           18.sp,
@@ -896,43 +948,49 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                                           ),
                                           SizedBox(height: 12.h),
                                           Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceAround,
                                             children: [
-                                              InkWell(
-                                                onTap: () {
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (_) =>
-                                                          const VendorBidsHistoryScreen(),
-                                                    ),
-                                                  );
-                                                },
-                                                child: _buildBidStat(
-                                                  value: pendingBids.toString(),
-                                                  label: 'Pending bids'.tr,
+                                              Expanded(
+                                                child: InkWell(
+                                                  onTap: () {
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (_) =>
+                                                            const VendorBidsHistoryScreen(),
+                                                      ),
+                                                    );
+                                                  },
+                                                  child: _buildBidStat(
+                                                    value: pendingBids
+                                                        .toString(),
+                                                    label: 'Pending bids'.tr,
+                                                  ),
                                                 ),
                                               ),
                                               _buildVerticalDivider(),
-                                              InkWell(
-                                                onTap: () {
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder: (_) =>
-                                                          const VendorPaymentsScreen(),
-                                                    ),
-                                                  );
-                                                },
+                                              Expanded(
+                                                child: InkWell(
+                                                  onTap: () {
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (_) =>
+                                                            const VendorPaymentsScreen(),
+                                                      ),
+                                                    );
+                                                  },
+                                                  child: _buildBidStat(
+                                                    value: acceptedBids
+                                                        .toString(),
+                                                    label: 'Accepted'.tr,
+                                                  ),
+                                                ),
+                                              ),
+                                              _buildVerticalDivider(),
+                                              Expanded(
                                                 child: _buildBidStat(
-                                                  value: acceptedBids
+                                                  value: openListings
                                                       .toString(),
-                                                  label: 'Accepted'.tr,
+                                                  label: 'Open listings'.tr,
                                                 ),
-                                              ),
-                                              _buildVerticalDivider(),
-                                              _buildBidStat(
-                                                value: openListings.toString(),
-                                                label: 'Open listings'.tr,
                                               ),
                                             ],
                                           ),
@@ -1248,18 +1306,28 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                               Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 20.w),
                                 child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      'Your recent bids'.tr,
-                                      style: TextStyle(
-                                        fontSize: 18.sp,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.darkGreen,
+                                    Expanded(
+                                      child: Text(
+                                        'Your recent bids'.tr,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 18.sp,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.darkGreen,
+                                        ),
                                       ),
                                     ),
                                     TextButton(
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 8.w,
+                                        ),
+                                        minimumSize: Size.zero,
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                      ),
                                       onPressed: () {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
@@ -1322,7 +1390,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                               Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 32.w),
                                 child: Text(
-                                  'Listings and figures are sample data. The bid form uses a PKR 150,000 minimum.'
+                                  'Listings and figures are sample data. Minimum bids are set separately for each listing.'
                                       .tr,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
@@ -1348,7 +1416,7 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                   child: ScrollAwarePinnedHeader(
                     scrollOffset: _headerScrollOffset,
                     backgroundColor: AppColors.darkGreen,
-                    toolbarHeight: 64.h,
+                    toolbarHeight: 72.h,
                     contentPadding: EdgeInsets.only(
                       top: 14.h,
                       left: 20.w,
@@ -1372,7 +1440,6 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
 
   Widget _buildPinnedVendorHeader() {
     final profileService = ProfileStateService();
-    final vendorImageFile = profileService.profileImageFile;
     final vendorNameDisplay = profileService.userName.contains('Grower')
         ? 'Al-Noor Traders'
         : profileService.userName;
@@ -1395,16 +1462,32 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(25.r),
-                  child: vendorImageFile != null
-                      ? Image.file(
-                          vendorImageFile,
+                  child: profileService.hasProfileImage
+                      ? Image.network(
+                          profileService.profileImageUrl!,
+                          key: ValueKey(
+                            'vendor_pinned_${profileService.imageVersion}',
+                          ),
                           fit: BoxFit.cover,
                           width: 50.r,
                           height: 50.r,
+                          errorBuilder: (context, error, stackTrace) {
+                            profileService.refreshSignedUrlIfNeeded();
+                            return Center(
+                              child: Text(
+                                _vendorInitials(vendorNameDisplay),
+                                style: TextStyle(
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            );
+                          },
                         )
                       : Center(
                           child: Text(
-                            'AN'.tr,
+                            _vendorInitials(vendorNameDisplay),
                             style: TextStyle(
                               fontSize: 18.sp,
                               fontWeight: FontWeight.bold,
@@ -1615,12 +1698,16 @@ class _VendorDashboardScreenState extends State<VendorDashboardScreen> {
                           color: AppColors.secondaryText,
                         ),
                         SizedBox(width: 2.w),
-                        Text(
-                          '${listing.location} · ~${_formatCount(listing.estimatedFruitCount)} fruits (AI estimate)'
-                              .tr,
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: AppColors.secondaryText,
+                        Expanded(
+                          child: Text(
+                            '${listing.location} · ~${_formatCount(listing.estimatedFruitCount)} fruits (AI estimate)'
+                                .tr,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: AppColors.secondaryText,
+                            ),
                           ),
                         ),
                       ],

@@ -56,8 +56,10 @@ class BidsStateService extends ChangeNotifier {
   factory BidsStateService() => _instance;
 
   BidsStateService._internal() {
-    loadSavedState();
+    _loadFuture = loadSavedState();
   }
+
+  late final Future<void> _loadFuture;
 
   List<BidItem> _bids = [
     BidItem(
@@ -134,7 +136,8 @@ class BidsStateService extends ChangeNotifier {
     }
   }
 
-  void addBid(BidItem bid) {
+  Future<void> addBid(BidItem bid) async {
+    await _loadFuture;
     _bids.insert(0, bid);
     if (_bids.isNotEmpty) {
       final maxAmount = _bids
@@ -144,11 +147,12 @@ class BidsStateService extends ChangeNotifier {
         b.isHighest = (b.amount == maxAmount);
       }
     }
-    _saveToStorage();
+    await _saveToStorage();
     notifyListeners();
   }
 
-  void removeBid(String id) {
+  Future<void> removeBid(String id) async {
+    await _loadFuture;
     _bids.removeWhere((b) => b.id == id);
     if (_bids.isNotEmpty) {
       final maxAmount = _bids
@@ -158,7 +162,7 @@ class BidsStateService extends ChangeNotifier {
         b.isHighest = (b.amount == maxAmount);
       }
     }
-    _saveToStorage();
+    await _saveToStorage();
     notifyListeners();
   }
 }

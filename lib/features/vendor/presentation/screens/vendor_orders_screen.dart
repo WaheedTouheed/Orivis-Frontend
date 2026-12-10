@@ -45,163 +45,175 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: EdgeInsets.all(24.w),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(28.r),
-            topRight: Radius.circular(28.r),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.9,
           ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Handle bar
-            Center(
-              child: Container(
-                width: 40.w,
-                height: 4.h,
-                margin: EdgeInsets.only(bottom: 20.h),
-                decoration: BoxDecoration(
-                  color: AppColors.cardBorder,
-                  borderRadius: BorderRadius.circular(2.r),
-                ),
+          child: Container(
+            padding: EdgeInsets.fromLTRB(24.w, 24.h, 24.w, 12.h),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(28.r),
+                topRight: Radius.circular(28.r),
               ),
             ),
-
-            // Top Header: Title & Status
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    order.orchardName,
-                    style: TextStyle(
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.darkGreen,
+                Center(
+                  child: Container(
+                    width: 40.w,
+                    height: 4.h,
+                    margin: EdgeInsets.only(bottom: 20.h),
+                    decoration: BoxDecoration(
+                      color: AppColors.cardBorder,
+                      borderRadius: BorderRadius.circular(2.r),
                     ),
                   ),
                 ),
-                _buildStatusBadge(order.status),
-              ],
-            ),
-            SizedBox(height: 6.h),
-            Text(
-              'Order ID: ${order.id}'.tr,
-              style: TextStyle(fontSize: 12.sp, color: AppColors.secondaryText),
-            ),
-
-            SizedBox(height: 20.h),
-            const Divider(color: AppColors.cardBorder),
-            SizedBox(height: 16.h),
-
-            // Details Grid / List
-            _buildDetailRow(
-              icon: Icons.person_outline_rounded,
-              label: 'Grower Information'.tr,
-              value: order.growerName,
-            ),
-            SizedBox(height: 14.h),
-            _buildDetailRow(
-              icon: Icons.scale_outlined,
-              label: 'Quantity'.tr,
-              value: order.quantity,
-            ),
-            SizedBox(height: 14.h),
-            _buildDetailRow(
-              icon: Icons.payments_outlined,
-              label: 'Accepted Bid Amount'.tr,
-              value: 'PKR ${_formatAmount(order.amount)}',
-              valueColor: AppColors.darkGreen,
-              isBold: true,
-            ),
-            SizedBox(height: 14.h),
-            _buildDetailRow(
-              icon: Icons.calendar_today_outlined,
-              label: 'Order Date'.tr,
-              value: _formatDate(order.date),
-            ),
-            if (order.location != null) ...[
-              SizedBox(height: 14.h),
-              _buildDetailRow(
-                icon: Icons.location_on_outlined,
-                label: 'Location'.tr,
-                value: order.location!,
-              ),
-            ],
-            if (order.notes != null) ...[
-              SizedBox(height: 14.h),
-              _buildDetailRow(
-                icon: Icons.notes_outlined,
-                label: 'Notes'.tr,
-                value: order.notes!,
-              ),
-            ],
-
-            SizedBox(height: 24.h),
-
-            // Demo notice banner
-            Container(
-              padding: EdgeInsets.all(12.w),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF8E1),
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: const Color(0xFFFFE082), width: 1.w),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    color: const Color(0xFFF57F17),
-                    size: 20.r,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        order.orchardName,
+                        style: TextStyle(
+                          fontSize: 20.sp,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.darkGreen,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    _buildStatusBadge(order.status),
+                  ],
+                ),
+                SizedBox(height: 6.h),
+                Text(
+                  'Order ID: ${order.id}'.tr,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: AppColors.secondaryText,
                   ),
-                  SizedBox(width: 10.w),
-                  Expanded(
+                ),
+                SizedBox(height: 12.h),
+                const Divider(color: AppColors.cardBorder),
+                SizedBox(height: 12.h),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.only(bottom: 16.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildDetailRow(
+                          icon: Icons.person_outline_rounded,
+                          label: 'Grower Information'.tr,
+                          value: order.growerName,
+                        ),
+                        SizedBox(height: 14.h),
+                        _buildDetailRow(
+                          icon: Icons.scale_outlined,
+                          label: 'Quantity'.tr,
+                          value: order.quantity,
+                        ),
+                        SizedBox(height: 14.h),
+                        _buildDetailRow(
+                          icon: Icons.payments_outlined,
+                          label: 'Accepted Bid Amount'.tr,
+                          value: 'PKR ${_formatAmount(order.amount)}',
+                          valueColor: AppColors.darkGreen,
+                          isBold: true,
+                        ),
+                        SizedBox(height: 14.h),
+                        _buildDetailRow(
+                          icon: Icons.calendar_today_outlined,
+                          label: 'Order Date'.tr,
+                          value: _formatDate(order.date),
+                        ),
+                        if (order.location != null) ...[
+                          SizedBox(height: 14.h),
+                          _buildDetailRow(
+                            icon: Icons.location_on_outlined,
+                            label: 'Location'.tr,
+                            value: order.location!,
+                          ),
+                        ],
+                        if (order.notes != null) ...[
+                          SizedBox(height: 14.h),
+                          _buildDetailRow(
+                            icon: Icons.notes_outlined,
+                            label: 'Notes'.tr,
+                            value: order.notes!,
+                            multiline: true,
+                          ),
+                        ],
+                        SizedBox(height: 24.h),
+                        Container(
+                          padding: EdgeInsets.all(12.w),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF8E1),
+                            borderRadius: BorderRadius.circular(12.r),
+                            border: Border.all(
+                              color: const Color(0xFFFFE082),
+                              width: 1.w,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.info_outline_rounded,
+                                color: const Color(0xFFF57F17),
+                                size: 20.r,
+                              ),
+                              SizedBox(width: 10.w),
+                              Expanded(
+                                child: Text(
+                                  'Frontend prototype demonstration using local dummy data. No real transaction, payment, or delivery occurred.'
+                                      .tr,
+                                  style: TextStyle(
+                                    fontSize: 11.sp,
+                                    color: const Color(0xFF5D4037),
+                                    height: 1.3,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48.h,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.darkGreen,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14.r),
+                      ),
+                      elevation: 0,
+                    ),
+                    onPressed: () => Navigator.of(ctx).pop(),
                     child: Text(
-                      'Frontend prototype demonstration using local dummy data. No real transaction, payment, or delivery occurred.'
-                          .tr,
+                      'Close'.tr,
                       style: TextStyle(
-                        fontSize: 11.sp,
-                        color: const Color(0xFF5D4037),
-                        height: 1.3,
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-
-            SizedBox(height: 20.h),
-
-            // Close button
-            SizedBox(
-              width: double.infinity,
-              height: 48.h,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.darkGreen,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14.r),
-                  ),
-                  elevation: 0,
                 ),
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: Text(
-                  'Close'.tr,
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+              ],
             ),
-            SizedBox(height: 10.h),
-          ],
+          ),
         ),
       ),
     );
@@ -213,7 +225,42 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
     required String value,
     Color? valueColor,
     bool isBold = false,
+    bool multiline = false,
   }) {
+    if (multiline) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20.r, color: AppColors.secondaryText),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label.tr,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    color: AppColors.secondaryText,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text(
+                  value,
+                  softWrap: true,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
+                    color: valueColor ?? AppColors.primaryText,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
     return Row(
       children: [
         Icon(icon, size: 20.r, color: AppColors.secondaryText),
@@ -224,12 +271,17 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
             style: TextStyle(fontSize: 13.sp, color: AppColors.secondaryText),
           ),
         ),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 14.sp,
-            fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-            color: valueColor ?? AppColors.primaryText,
+        SizedBox(width: 8.w),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            softWrap: true,
+            style: TextStyle(
+              fontSize: 14.sp,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
+              color: valueColor ?? AppColors.primaryText,
+            ),
           ),
         ),
       ],
@@ -541,72 +593,87 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'Agreed Amount'.tr,
-                                            style: TextStyle(
-                                              fontSize: 11.sp,
-                                              color: AppColors.secondaryText,
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Agreed Amount'.tr,
+                                              style: TextStyle(
+                                                fontSize: 11.sp,
+                                                color: AppColors.secondaryText,
+                                              ),
                                             ),
-                                          ),
-                                          SizedBox(height: 2.h),
-                                          Text(
-                                            'PKR ${_formatAmount(order.amount)}'
-                                                .tr,
-                                            style: TextStyle(
-                                              fontSize: 15.sp,
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors.darkGreen,
+                                            SizedBox(height: 2.h),
+                                            Text(
+                                              'PKR ${_formatAmount(order.amount)}'
+                                                  .tr,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 15.sp,
+                                                fontWeight: FontWeight.bold,
+                                                color: AppColors.darkGreen,
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'Quantity'.tr,
-                                            style: TextStyle(
-                                              fontSize: 11.sp,
-                                              color: AppColors.secondaryText,
+                                      SizedBox(width: 8.w),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Quantity'.tr,
+                                              style: TextStyle(
+                                                fontSize: 11.sp,
+                                                color: AppColors.secondaryText,
+                                              ),
                                             ),
-                                          ),
-                                          SizedBox(height: 2.h),
-                                          Text(
-                                            order.quantity,
-                                            style: TextStyle(
-                                              fontSize: 14.sp,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColors.primaryText,
+                                            SizedBox(height: 2.h),
+                                            Text(
+                                              order.quantity,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 14.sp,
+                                                fontWeight: FontWeight.w600,
+                                                color: AppColors.primaryText,
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.end,
-                                        children: [
-                                          Text(
-                                            'Date'.tr,
-                                            style: TextStyle(
-                                              fontSize: 11.sp,
-                                              color: AppColors.secondaryText,
+                                      SizedBox(width: 8.w),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: [
+                                            Text(
+                                              'Date'.tr,
+                                              style: TextStyle(
+                                                fontSize: 11.sp,
+                                                color: AppColors.secondaryText,
+                                              ),
                                             ),
-                                          ),
-                                          SizedBox(height: 2.h),
-                                          Text(
-                                            _formatDate(order.date),
-                                            style: TextStyle(
-                                              fontSize: 13.sp,
-                                              fontWeight: FontWeight.w500,
-                                              color: AppColors.secondaryText,
+                                            SizedBox(height: 2.h),
+                                            Text(
+                                              _formatDate(order.date),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              textAlign: TextAlign.end,
+                                              style: TextStyle(
+                                                fontSize: 13.sp,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColors.secondaryText,
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ],
                                   ),

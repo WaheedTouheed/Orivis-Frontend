@@ -332,64 +332,71 @@ class _VendorBidsHistoryScreenState extends State<VendorBidsHistoryScreen> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'Offered Bid Amount'.tr,
-                                            style: TextStyle(
-                                              fontSize: 11.sp,
-                                              color: AppColors.secondaryText,
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Offered Bid Amount'.tr,
+                                              style: TextStyle(
+                                                fontSize: 11.sp,
+                                                color: AppColors.secondaryText,
+                                              ),
                                             ),
-                                          ),
-                                          SizedBox(height: 2.h),
-                                          Text(
-                                            'PKR ${_formatAmount(bid.bidAmount)}'
-                                                .tr,
-                                            style: TextStyle(
-                                              fontSize: 15.sp,
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors.darkGreen,
+                                            SizedBox(height: 2.h),
+                                            Text(
+                                              'PKR ${_formatAmount(bid.bidAmount)}'
+                                                  .tr,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 15.sp,
+                                                fontWeight: FontWeight.bold,
+                                                color: AppColors.darkGreen,
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
 
                                       if (bid.status ==
                                           VendorBidStatus.accepted)
-                                        ElevatedButton.icon(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor:
-                                                AppColors.darkGreen,
-                                            foregroundColor: Colors.white,
-                                            elevation: 0,
-                                            padding: EdgeInsets.symmetric(
-                                              horizontal: 14.w,
-                                              vertical: 8.h,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(10.r),
-                                            ),
-                                          ),
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (_) =>
-                                                    const VendorPaymentsScreen(),
+                                        Padding(
+                                          padding: EdgeInsets.only(left: 8.w),
+                                          child: ElevatedButton.icon(
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor:
+                                                  AppColors.darkGreen,
+                                              foregroundColor: Colors.white,
+                                              elevation: 0,
+                                              padding: EdgeInsets.symmetric(
+                                                horizontal: 14.w,
+                                                vertical: 8.h,
                                               ),
-                                            );
-                                          },
-                                          icon: Icon(
-                                            Icons.payments_outlined,
-                                            size: 16.r,
-                                          ),
-                                          label: Text(
-                                            'Send Payment'.tr,
-                                            style: TextStyle(
-                                              fontSize: 12.sp,
-                                              fontWeight: FontWeight.bold,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(10.r),
+                                              ),
+                                            ),
+                                            onPressed: () {
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (_) =>
+                                                      const VendorPaymentsScreen(),
+                                                ),
+                                              );
+                                            },
+                                            icon: Icon(
+                                              Icons.payments_outlined,
+                                              size: 16.r,
+                                            ),
+                                            label: Text(
+                                              'Send Payment'.tr,
+                                              style: TextStyle(
+                                                fontSize: 12.sp,
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
                                           ),
                                         ),

@@ -112,7 +112,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
     );
 
     ListingStateService().addVendorBid(bid);
-    BidsStateService().addBid(
+    await BidsStateService().addBid(
       BidItem(
         id: bid.id,
         companyName: 'Al-Noor Traders',
@@ -124,7 +124,7 @@ class _VendorBidScreenState extends State<VendorBidScreen> {
         listingId: widget.listing.id,
       ),
     );
-    NotificationsStateService().addNotification(
+    await NotificationsStateService().addNotification(
       NotificationItem(
         id: 'notif_${DateTime.now().millisecondsSinceEpoch}',
         title: 'New bid received!',
